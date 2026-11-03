@@ -2845,6 +2845,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get paiementRefundAction => 'Rembourser';
 
   @override
+  String get paiementRefundError => 'Erreur lors du remboursement';
+
+  @override
   String get paiementRefundedThe => 'Remboursé le';
 
   @override

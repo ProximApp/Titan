@@ -1042,6 +1042,7 @@
   "paiementReceived": "Reçu",
   "paiementRefund": "Remboursement",
   "paiementRefundAction": "Rembourser",
+  "paiementRefundError": "Erreur lors du remboursement",
   "paiementRefundedThe": "Remboursé le",
   "paiementRefuse": "Refuser",
   "paiementRefused": "Refusé",

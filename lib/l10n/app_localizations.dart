@@ -5500,6 +5500,12 @@ abstract class AppLocalizations {
   /// **'Rembourser'**
   String get paiementRefundAction;
 
+  /// No description provided for @paiementRefundError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Erreur lors du remboursement'**
+  String get paiementRefundError;
+
   /// No description provided for @paiementRefundedThe.
   ///
   /// In fr, this message translates to:

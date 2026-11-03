@@ -335,7 +335,7 @@ void main() {
     ).called(1);
     expect(find.byType(ReFundPage), findsOneWidget);
     expect(find.text('Transaction completed'), findsNothing);
-    expect(find.text('Error while deleting'), findsOneWidget);
+    expect(find.text('Error while refunding'), findsOneWidget);
     await drainToast(tester);
   });
 

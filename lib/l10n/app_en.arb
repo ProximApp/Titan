@@ -1034,6 +1034,7 @@
   "paiementReceived": "Received",
   "paiementRefund": "Refund",
   "paiementRefundAction": "Refund",
+  "paiementRefundError": "Error while refunding",
   "paiementRefundedThe": "Refunded on",
   "paiementRefuse": "Refuse",
   "paiementRefused": "Refused",
