@@ -8,7 +8,6 @@ import 'package:mocktail/mocktail.dart';
 import 'package:titan/advert/providers/selected_association_provider.dart';
 import 'package:titan/advert/router.dart';
 import 'package:titan/generated/openapi.swagger.dart';
-import 'package:titan/tools/ui/heroicons.dart';
 
 import '../../shared/app_scaffold.dart';
 import '../../shared/image_stub.dart';
@@ -156,18 +155,6 @@ void main() {
       await scaffold.drainToast(tester);
       expect(tester.takeException(), isNull);
 
-      // --- the template TopBar's onBack closure ---------------------------
-      // AdvertTemplate passes a non-null onBack, so the chevron only clears
-      // the selected associations — it deliberately does NOT pop the route.
-      await tester.tap(
-        find.byWidgetPredicate(
-          (w) => w is HeroIcon && w.icon == HeroIcons.chevronLeft,
-        ),
-      );
-      await settle(tester, frames: 10);
-      expect(find.text('Add'), findsOneWidget); // still on the form
-      expect(tester.takeException(), isNull);
-
       // --- the success path: fake picker + valid fields --------------------
       final originalPicker = ImagePickerPlatform.instance;
       addTearDown(() => ImagePickerPlatform.instance = originalPicker);
@@ -180,8 +167,8 @@ void main() {
         ),
       ).thenAnswer((_) async => chopperResponseVoid());
 
-      // Re-select the announcer (the chevron cleared it) — and prove the
-      // chip taps actually mutate the selection provider.
+      // Select the announcer — and prove the chip taps actually mutate the
+      // selection provider.
       await tester.ensureVisible(find.text('Chauffage Collective'));
       await settle(tester, frames: 2);
       await tester.tap(find.text('Chauffage Collective'));

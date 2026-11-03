@@ -269,15 +269,17 @@ void main() {
       expect(tester.takeException(), isNull);
 
       // --- the template TopBar's onBack closure ----------------------------
-      // AdvertTemplate passes a non-null onBack, so the chevron only clears
-      // the selected associations — it deliberately does NOT pop the route.
+      // AdvertTemplate passes an onBack that clears the selected associations
+      // and then pops the route, like the other module templates.
       await tester.tap(
         find.byWidgetPredicate(
           (w) => w is HeroIcon && w.icon == HeroIcons.chevronLeft,
         ),
       );
       await settle(tester, frames: 10);
-      expect(find.text('Add'), findsOneWidget); // still on the form
+      expect(container.read(selectedAssociationProvider), isEmpty);
+      expect(find.text('Post'), findsOneWidget);
+      expect(find.text('Add'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );

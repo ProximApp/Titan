@@ -96,6 +96,7 @@ void main() {
     await settle(tester, frames: 24);
 
     expect(container.read(associationGroupementProvider).id, '');
+    expect(find.text('Robot Club'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
