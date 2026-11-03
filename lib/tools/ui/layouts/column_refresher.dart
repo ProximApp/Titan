@@ -11,16 +11,21 @@ class ColumnRefresher extends ConsumerWidget {
   final List<Widget> children;
   final Future Function() onRefresh;
   final ScrollController controller;
+
+  /// Whether the browser arm runs. Defaults to [kIsWeb] so a test can reach
+  /// the web branch on the VM by passing `true`.
+  final bool isWeb;
   const ColumnRefresher({
     super.key,
     required this.onRefresh,
     required this.children,
     required this.controller,
+    this.isWeb = kIsWeb,
   });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (kIsWeb) {
+    if (isWeb) {
       return ScrollToHideNavbar(
         controller: controller,
         child: ListView.builder(

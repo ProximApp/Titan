@@ -4,7 +4,8 @@ import 'package:titan/l10n/app_localizations.dart';
 import 'package:titan/tools/ui/builders/waiting_button.dart';
 
 class Consts {
-  Consts._();
+  @visibleForTesting
+  const Consts();
 
   static const double padding = 20.0;
   static const double avatarRadius = 50.0;
