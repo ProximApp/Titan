@@ -102,6 +102,7 @@ dev_dependencies:
       url: https://github.com/maximeroucher/swagger-dart-code-generator.git
       ref: master
   vector_math: ^2.1.2
+  webview_flutter_platform_interface: ^2.15.1
 
 flutter:
   assets:
