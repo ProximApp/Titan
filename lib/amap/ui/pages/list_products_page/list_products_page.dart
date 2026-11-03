@@ -6,6 +6,7 @@ import 'package:titan/amap/ui/amap.dart';
 import 'package:titan/amap/ui/pages/list_products_page/product_choice_button.dart';
 import 'package:titan/amap/ui/pages/list_products_page/list_products.dart';
 import 'package:titan/amap/ui/pages/list_products_page/page_view_dots.dart';
+import 'package:titan/navigation/providers/navbar_visibility_provider.dart';
 
 class ListProductPage extends HookConsumerWidget {
   const ListProductPage({super.key});
@@ -15,6 +16,22 @@ class ListProductPage extends HookConsumerWidget {
     final animation = useAnimationController(
       duration: const Duration(milliseconds: 200),
     )..repeat();
+
+    // The confirm bar and close button sit at the bottom of the page; hide the
+    // floating navbar while this full-screen page is shown so it cannot cover
+    // them.
+    useEffect(() {
+      final navbarNotifier = ref.read(navbarVisibilityProvider.notifier);
+      Future.microtask(() {
+        navbarNotifier.hide();
+      });
+      return () {
+        Future.microtask(() {
+          navbarNotifier.show();
+        });
+      };
+    }, []);
+
     return AmapTemplate(
       child: SizedBox(
         height: MediaQuery.of(context).size.height,
