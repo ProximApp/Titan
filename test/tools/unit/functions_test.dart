@@ -4,18 +4,13 @@ import 'package:titan/tools/config_env.dart';
 import 'package:titan/tools/functions.dart';
 
 /// Unit coverage for the pure date/string helpers in
-/// `lib/tools/functions.dart` (its largest uncovered block). The config
-/// getters that read dart-defines (`getAppFlavor`, `getTitanHost`,
-/// `getTitanURL`, …) degrade to the CI values under `flutter test`, pinned
-/// in the last group. Fourteen lines stay dark because they are decided at
-/// compile time: `getAppFlavor`'s non-null `appFlavor` return (562), the
-/// missing-flavor throw (575), the explicit-flavor return (582),
-/// `getPlausible`'s non-empty host/domain arm (593-594), and the config
-/// `StateError`s / fallback-only arms at 611, 614, 631, 644, 656, 659, 673,
-/// 684 and 700. Test builds set `isFlutterTestEnv` and pass no defines or
-/// `--flavor`, so every one resolves to the fallback. The platform-dialog
-/// wrappers (`getOnlyDayDate` and friends) need a routed context and are
-/// covered by the form round-trips in the integration shells.
+/// `lib/tools/functions.dart`. `resolveAppFlavor` pins every flavor branch,
+/// including the missing-flavor error. The remaining config getters read
+/// compile-time dart-defines and degrade to the CI values under `flutter test`,
+/// pinned in the last group. Their non-fallback branches still depend on build
+/// defines. The platform-dialog wrappers (`getOnlyDayDate` and friends) need a
+/// routed context and are covered by the form round-trips in the integration
+/// shells.
 void main() {
   // The date helpers build DateFormat objects for explicit locales; the
   // integration shells get the symbols from MaterialApp's localization
@@ -311,6 +306,54 @@ void main() {
     });
   });
 
+  group('app flavor resolution', () {
+    test('a build flavor wins and is lower-cased', () {
+      expect(
+        resolveAppFlavor(
+          flavorName: 'ALPHA',
+          definedFlavor: 'dev',
+          isTestEnv: true,
+        ),
+        'alpha',
+      );
+    });
+
+    test('a configured flavor is lower-cased when no build flavor exists', () {
+      expect(
+        resolveAppFlavor(
+          flavorName: null,
+          definedFlavor: 'DEV',
+          isTestEnv: true,
+        ),
+        'dev',
+      );
+    });
+
+    test('tests fall back to prod when no flavor is configured', () {
+      expect(
+        resolveAppFlavor(flavorName: null, definedFlavor: '', isTestEnv: true),
+        'prod',
+      );
+    });
+
+    test('a non-test build without a flavor throws', () {
+      expect(
+        () => resolveAppFlavor(
+          flavorName: null,
+          definedFlavor: '',
+          isTestEnv: false,
+        ),
+        throwsA(
+          isA<StateError>().having(
+            (error) => error.message,
+            'message',
+            'App flavor not set',
+          ),
+        ),
+      );
+    });
+  });
+
   // A bare `flutter test` passes none of the config dart-defines. The
   // getters then fall back to the values CI pins (tool/ci_test_session.sh —
   // plus the shipped assets/emlyon folder for SCHOOL_NAME) instead of
@@ -328,6 +371,7 @@ void main() {
       expect(getTitanPackageName(), 'test.titan');
       expect(getAppName(), 'MyEMApp');
       expect(getBaseSchoolName(), 'emlyon');
+      expect(getCentralisationHost(), 'https://links.myemapp.proximapp.fr/');
     });
 
     test('the flavor-derived helpers follow the fallback', () {
@@ -337,6 +381,154 @@ void main() {
 
     test('getPaymentName falls back to the shipped default', () {
       expect(getPaymentName(), 'ProxiPay');
+    });
+  });
+
+  group('config resolvers', () {
+    test('resolvePlausible rejects empty server or domain', () {
+      expect(
+        resolvePlausible(serverUrl: '', domain: 'myem.fr', flavor: 'prod'),
+        isNull,
+      );
+      expect(
+        resolvePlausible(
+          serverUrl: 'https://plausible.io',
+          domain: '',
+          flavor: 'prod',
+        ),
+        isNull,
+      );
+    });
+
+    test('resolvePlausible accepts prod and alpha only', () {
+      for (final flavor in ['prod', 'alpha']) {
+        final plausible = resolvePlausible(
+          serverUrl: 'https://plausible.io',
+          domain: 'myem.fr',
+          flavor: flavor,
+        );
+        expect(plausible, isNotNull);
+        expect(plausible!.serverUrl, 'https://plausible.io');
+        expect(plausible.domain, 'myem.fr');
+      }
+      expect(
+        resolvePlausible(
+          serverUrl: 'https://plausible.io',
+          domain: 'myem.fr',
+          flavor: 'dev',
+        ),
+        isNull,
+      );
+    });
+
+    test('resolveTitanHost falls back, accepts a slash, rejects bad input', () {
+      expect(
+        resolveTitanHost(definedHost: '', isTestEnv: true),
+        'https://myemapp.com/',
+      );
+      expect(
+        resolveTitanHost(definedHost: 'https://backend.fr/', isTestEnv: false),
+        'https://backend.fr/',
+      );
+      expect(
+        () => resolveTitanHost(definedHost: '', isTestEnv: false),
+        throwsA(isA<StateError>()),
+      );
+      expect(
+        () => resolveTitanHost(
+          definedHost: 'https://backend.fr',
+          isTestEnv: true,
+        ),
+        throwsA(isA<StateError>()),
+      );
+    });
+
+    test('resolveCentralisationHost requires a trailing slash', () {
+      expect(
+        resolveCentralisationHost('https://links.fr/'),
+        'https://links.fr/',
+      );
+      expect(
+        () => resolveCentralisationHost('https://links.fr'),
+        throwsA(isA<StateError>()),
+      );
+    });
+
+    test('resolveBaseSchoolName falls back, accepts a name, rejects empty', () {
+      expect(
+        resolveBaseSchoolName(definedSchool: '', isTestEnv: true),
+        'emlyon',
+      );
+      expect(
+        resolveBaseSchoolName(definedSchool: 'school', isTestEnv: false),
+        'school',
+      );
+      expect(
+        () => resolveBaseSchoolName(definedSchool: '', isTestEnv: false),
+        throwsA(isA<StateError>()),
+      );
+    });
+
+    test('resolveTitanURL falls back and rejects empty or missing slash', () {
+      expect(
+        resolveTitanURL(definedUrl: '', isTestEnv: true),
+        'https://myemapp.com/',
+      );
+      expect(
+        resolveTitanURL(definedUrl: 'https://titan.fr/', isTestEnv: false),
+        'https://titan.fr/',
+      );
+      expect(
+        () => resolveTitanURL(definedUrl: '', isTestEnv: false),
+        throwsA(isA<StateError>()),
+      );
+      expect(
+        () => resolveTitanURL(definedUrl: 'https://titan.fr', isTestEnv: true),
+        throwsA(isA<StateError>()),
+      );
+    });
+
+    test('titanPackageSuffixFor maps each flavor and rejects the rest', () {
+      expect(titanPackageSuffixFor('dev'), 'titan.dev');
+      expect(titanPackageSuffixFor('alpha'), 'titan.alpha');
+      expect(titanPackageSuffixFor('prod'), 'titan');
+      expect(
+        () => titanPackageSuffixFor('other'),
+        throwsA(
+          isA<StateError>().having(
+            (error) => error.message,
+            'message',
+            'Invalid app flavor',
+          ),
+        ),
+      );
+    });
+
+    test('resolveTitanPackageName falls back, prefixes, rejects empty', () {
+      expect(
+        resolveTitanPackageName(definedPrefix: '', isTestEnv: true),
+        'test.titan',
+      );
+      expect(
+        resolveTitanPackageName(definedPrefix: 'app', isTestEnv: false),
+        'app.titan',
+      );
+      expect(
+        () => resolveTitanPackageName(definedPrefix: '', isTestEnv: false),
+        throwsA(isA<StateError>()),
+      );
+    });
+
+    test('resolveAppName falls back, accepts a name, rejects empty', () {
+      expect(resolveAppName(definedName: '', isTestEnv: true), 'MyEMApp');
+      expect(
+        resolveAppName(definedName: 'OtherApp', isTestEnv: false),
+        'OtherApp',
+      );
+      expect(
+        () => resolveAppName(definedName: '', isTestEnv: false),
+        throwsA(isA<StateError>()),
+      );
     });
   });
 }

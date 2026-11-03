@@ -8,26 +8,12 @@ import 'package:titan/super_admin/tools/module_roots.dart';
 /// `enabledNames.contains(root) && roots.contains(m.root)`, so no root it
 /// fails to produce can appear in the user's navigation.
 ///
-/// It had no test in `test/` at all, for a reason that is not its own fault:
-/// every shell hands it an EMPTY permission catalog
-/// (`FakePermissionsNamesListNotifier` returns `[]` in three of four
-/// containers), so `buildPermissionToModuleRootMap` returned an empty map and
-/// every lookup hit its `continue` (ledger #55).
-///
-/// Writing those tests turned up a production defect (bug #56, fixed 2026-10).
-/// `buildPermissionToModuleRootMap` keyed its map by the name with the module
-/// prefix STRIPPED, while `computeUserModuleRoots` looked it up with the FULL
-/// name, so:
-///
-///  - FULL name (`booking.access`) — every lookup missed and every module was
-///    dropped, leaving the user Settings and nothing else;
-///  - BARE name (`access`) — every module collided on the one key, so a grant
-///    resolved to whichever module was listed LAST.
-///
-/// The fix records the full name as the primary key and keeps a bare key only
-/// while it is unambiguous, tightens the access filter to a suffix test, and
-/// maps catalog prefixes that are not their module's route root. The cases
-/// below are the fixed contract.
+/// Hyperion names module access permissions `access_<module>`:
+/// `access_amap`, `access_booking`, `access_feed`, `access_calendar`,
+/// `access_campaign`, `access_raffle`, `access_seed_library`, ... The catalog
+/// lists them as `<prefix>.<permission>` (`booking.access_booking`), while a
+/// user's grants arrive under the bare name (`access_booking`). Both shapes
+/// must resolve, and names that merely contain "access" must not.
 void main() {
   CorePermission permission(
     String name, {
@@ -46,90 +32,109 @@ void main() {
   final staff = user(accountType: enums.AccountType.staff);
 
   group('buildPermissionToModuleRootMap', () {
-    test('a module-prefixed name is keyed by both of its names', () {
-      expect(buildPermissionToModuleRootMap(['booking.access']), {
-        'booking.access': 'booking',
-        'access': 'booking',
+    test('a module-prefixed Hyperion name is keyed by both of its names', () {
+      expect(buildPermissionToModuleRootMap(['booking.access_booking']), {
+        'booking.access_booking': 'booking',
+        'access_booking': 'booking',
       });
     });
 
-    test('a name without a dot is skipped entirely', () {
-      // `continue`, not a map entry with an empty root: an unqualified
-      // permission cannot be attributed to a module.
-      final map = buildPermissionToModuleRootMap(['admin', 'booking.access']);
+    test('a bare access_<module> catalog entry maps directly', () {
+      expect(buildPermissionToModuleRootMap(['access_booking']), {
+        'access_booking': 'booking',
+      });
+    });
+
+    test('a name without a dot or an access name is skipped', () {
+      final map = buildPermissionToModuleRootMap([
+        'admin',
+        'booking.access_booking',
+      ]);
 
       expect(map.containsKey('admin'), isFalse);
-      expect(map, {'booking.access': 'booking', 'access': 'booking'});
+      expect(map, {
+        'booking.access_booking': 'booking',
+        'access_booking': 'booking',
+      });
     });
 
     test('an empty catalog produces an empty map', () {
-      // The state every shell used to hand it, and the reason this function
-      // was untested rather than merely unexercised.
       expect(buildPermissionToModuleRootMap(const []), isEmpty);
     });
 
-    test('the split is at the FIRST dot, not the last', () {
-      // `indexOf('.')` finds the first one, so `a.b.access` is the module `a`
-      // holding `b.access`.
-      expect(buildPermissionToModuleRootMap(['a.b.access']), {
-        'a.b.access': 'a',
-        'b.access': 'a',
-      });
-    });
-
-    test('same-named permissions keep one full key each, and lose the bare one', () {
-      // The old map collapsed all three onto the single key `access`, last
-      // writer winning. Now each module keeps its own full-name entry, and the
-      // bare name — which three modules claim — is dropped rather than
-      // silently granting `amap` to a booking grant.
+    test('several modules keep one full key each and their own bare key', () {
       final map = buildPermissionToModuleRootMap([
-        'booking.access',
-        'feed.access',
-        'amap.access',
+        'booking.access_booking',
+        'feed.access_feed',
+        'amap.access_amap',
       ]);
 
       expect(map, {
-        'booking.access': 'booking',
-        'feed.access': 'feed',
-        'amap.access': 'amap',
+        'booking.access_booking': 'booking',
+        'access_booking': 'booking',
+        'feed.access_feed': 'feed',
+        'access_feed': 'feed',
+        'amap.access_amap': 'amap',
+        'access_amap': 'amap',
       });
-      expect(map.containsKey('access'), isFalse);
     });
 
     test(
-      'a catalog prefix that is not the route root maps to the route root',
+      'a module whose name is not the route root maps to the route root',
       () {
-        // `RaffleRouter.root` is `/tombola` and `SeedLibraryRouter.root` is
-        // `/seed_library`; the catalog spells them after the folder, so without
-        // the table a `raffle.access` grant would name a root no module has.
-        expect(buildPermissionToModuleRootMap(['raffle.access']), {
-          'raffle.access': 'tombola',
-          'access': 'tombola',
+        expect(buildPermissionToModuleRootMap(['raffle.access_raffle']), {
+          'raffle.access_raffle': 'tombola',
+          'access_raffle': 'tombola',
         });
-        expect(buildPermissionToModuleRootMap(['seed-library.access']), {
-          'seed-library.access': 'seed_library',
-          'access': 'seed_library',
+        expect(
+          buildPermissionToModuleRootMap(['seed-library.access_seed_library']),
+          {
+            'seed-library.access_seed_library': 'seed_library',
+            'access_seed_library': 'seed_library',
+          },
+        );
+        expect(buildPermissionToModuleRootMap(['event.access_calendar']), {
+          'event.access_calendar': 'event',
+          'access_calendar': 'event',
         });
-        // A prefix that already IS the route root is passed through.
+        expect(buildPermissionToModuleRootMap(['vote.access_campaign']), {
+          'vote.access_campaign': 'vote',
+          'access_campaign': 'vote',
+        });
+        expect(buildPermissionToModuleRootMap(['payment.access_payment']), {
+          'payment.access_payment': 'mypayment',
+          'access_payment': 'mypayment',
+        });
+        expect(buildPermissionToModuleRootMap(['advert.access_adverts']), {
+          'advert.access_adverts': 'advert',
+          'access_adverts': 'advert',
+        });
+        // A name that already IS the route root is passed through.
         expect(moduleRouteRoot('booking'), 'booking');
       },
     );
   });
 
   group('isModuleAccessPermission', () {
-    test('accepts the bare word and the full name', () {
-      expect(isModuleAccessPermission('access'), isTrue);
-      expect(isModuleAccessPermission('booking.access'), isTrue);
+    test('accepts Hyperion access_<module> names', () {
+      expect(isModuleAccessPermission('access_amap'), isTrue);
+      expect(isModuleAccessPermission('access_booking'), isTrue);
+      expect(isModuleAccessPermission('access_feed'), isTrue);
+      expect(isModuleAccessPermission('access_calendar'), isTrue);
+      expect(isModuleAccessPermission('access_campaign'), isTrue);
+      expect(isModuleAccessPermission('access_raffle'), isTrue);
+      expect(isModuleAccessPermission('access_seed_library'), isTrue);
+      expect(isModuleAccessPermission('access_payment'), isTrue);
+      expect(isModuleAccessPermission('access_adverts'), isTrue);
     });
 
     test('rejects names that merely contain "access"', () {
-      // The filter used to be `contains('access')`, which also accepted
-      // these three — masked only by the lookup bug above. Fixing the lookup
-      // without tightening this would have turned it into a live grant.
+      // `contains('access')` used to accept these.
       expect(isModuleAccessPermission('accessibility'), isFalse);
       expect(isModuleAccessPermission('no_access_revoked'), isFalse);
       expect(isModuleAccessPermission('bypass_access_control'), isFalse);
       expect(isModuleAccessPermission('booking.write'), isFalse);
+      expect(isModuleAccessPermission('access_'), isFalse);
     });
   });
 
@@ -140,7 +145,7 @@ void main() {
           user(
             groups: [CoreGroupSimple(name: 'BDE', id: 'g-1')],
           ),
-          permission('booking.access', groups: ['g-1']),
+          permission('access_booking', groups: ['g-1']),
         ),
         isTrue,
       );
@@ -150,7 +155,7 @@ void main() {
       expect(
         userHasPermission(
           staff,
-          permission('booking.access', types: [enums.AccountType.staff]),
+          permission('access_booking', types: [enums.AccountType.staff]),
         ),
         isTrue,
       );
@@ -164,7 +169,7 @@ void main() {
             groups: [CoreGroupSimple(name: 'BDE', id: 'g-1')],
           ),
           permission(
-            'booking.access',
+            'access_booking',
             groups: ['g-2'],
             types: [enums.AccountType.staff],
           ),
@@ -181,7 +186,7 @@ void main() {
             groups: [CoreGroupSimple(name: 'BDE', id: 'g-1')],
           ),
           permission(
-            'booking.access',
+            'access_booking',
             groups: ['g-1'],
             types: [enums.AccountType.staff],
           ),
@@ -191,12 +196,11 @@ void main() {
     });
 
     test('a user with no groups does not crash the lookup', () {
-      // `(user.groups ?? [])` - `CoreUser.groups` is nullable, and the naive
-      // version threw on a user who has never joined anything.
+      // `(user.groups ?? [])` - `CoreUser.groups` is nullable.
       expect(
         userHasPermission(
           CoreUser.empty(),
-          permission('booking.access', groups: ['g-1']),
+          permission('access_booking', groups: ['g-1']),
         ),
         isFalse,
       );
@@ -204,15 +208,19 @@ void main() {
   });
 
   group('computeUserModuleRoots', () {
-    const catalog = ['booking.access', 'feed.access', 'amap.access'];
+    const catalog = [
+      'booking.access_booking',
+      'feed.access_feed',
+      'amap.access_amap',
+    ];
 
     test('an empty catalog grants nothing, however many permissions', () {
       expect(
         computeUserModuleRoots(
           user: staff,
           permissions: [
-            permission('booking.access', types: [enums.AccountType.staff]),
-            permission('feed.access', types: [enums.AccountType.staff]),
+            permission('access_booking', types: [enums.AccountType.staff]),
+            permission('access_feed', types: [enums.AccountType.staff]),
           ],
           permissionCatalog: const [],
         ),
@@ -236,9 +244,9 @@ void main() {
         computeUserModuleRoots(
           user: staff,
           permissions: [
-            permission('booking.write', types: [enums.AccountType.staff]),
+            permission('write_booking', types: [enums.AccountType.staff]),
           ],
-          permissionCatalog: ['booking.write'],
+          permissionCatalog: ['booking.write_booking'],
         ),
         isEmpty,
       );
@@ -250,7 +258,7 @@ void main() {
           user: staff,
           permissions: [
             permission(
-              'booking.access',
+              'access_booking',
               types: [enums.AccountType.formerStudent],
             ),
           ],
@@ -260,118 +268,114 @@ void main() {
       );
     });
 
-    group('a grant resolves to the module it names (bug #56)', () {
-      test('a FULL permission name resolves to its own module', () {
-        expect(
-          computeUserModuleRoots(
-            user: staff,
-            permissions: [
-              permission('booking.access', types: [enums.AccountType.staff]),
-            ],
-            permissionCatalog: catalog,
-          ),
-          ['booking'],
-        );
-      });
+    test('a Hyperion grant resolves to its own module', () {
+      expect(
+        computeUserModuleRoots(
+          user: staff,
+          permissions: [
+            permission('access_booking', types: [enums.AccountType.staff]),
+          ],
+          permissionCatalog: catalog,
+        ),
+        ['booking'],
+      );
+    });
 
-      test('and does not resolve to whichever module came last', () {
-        // The old behaviour was `['feed']`: every module collided on `access`
-        // and the last catalog entry overwrote the rest.
-        expect(
-          computeUserModuleRoots(
-            user: staff,
-            permissions: [
-              permission('booking.access', types: [enums.AccountType.staff]),
-            ],
-            permissionCatalog: ['booking.access', 'feed.access'],
-          ),
-          isNot(contains('feed')),
-        );
-      });
+    test('a grant does not resolve to another module', () {
+      expect(
+        computeUserModuleRoots(
+          user: staff,
+          permissions: [
+            permission('access_booking', types: [enums.AccountType.staff]),
+          ],
+          permissionCatalog: ['booking.access_booking', 'feed.access_feed'],
+        ),
+        ['booking'],
+      );
+    });
 
-      test('a single-module catalog resolves too', () {
-        expect(
-          computeUserModuleRoots(
-            user: staff,
-            permissions: [
-              permission('booking.access', types: [enums.AccountType.staff]),
-            ],
-            permissionCatalog: ['booking.access'],
-          ),
-          ['booking'],
-        );
-      });
+    test('a bare catalog entry resolves too', () {
+      expect(
+        computeUserModuleRoots(
+          user: staff,
+          permissions: [
+            permission('access_booking', types: [enums.AccountType.staff]),
+          ],
+          permissionCatalog: ['access_booking'],
+        ),
+        ['booking'],
+      );
+    });
 
-      test('several grants resolve to several modules', () {
-        expect(
-          computeUserModuleRoots(
-            user: staff,
-            permissions: [
-              permission('booking.access', types: [enums.AccountType.staff]),
-              permission('amap.access', types: [enums.AccountType.staff]),
-            ],
-            permissionCatalog: catalog,
-          ),
-          ['amap', 'booking'],
-        );
-      });
+    test('several grants resolve to several modules', () {
+      expect(
+        computeUserModuleRoots(
+          user: staff,
+          permissions: [
+            permission('access_booking', types: [enums.AccountType.staff]),
+            permission('access_amap', types: [enums.AccountType.staff]),
+          ],
+          permissionCatalog: catalog,
+        ),
+        ['amap', 'booking'],
+      );
+    });
 
-      test('a BARE grant is accepted while its meaning is unambiguous', () {
-        expect(
-          computeUserModuleRoots(
-            user: staff,
-            permissions: [
-              permission('access', types: [enums.AccountType.staff]),
-            ],
-            permissionCatalog: ['booking.access'],
-          ),
-          ['booking'],
-        );
-      });
+    test('a raffle grant resolves to the /tombola module', () {
+      expect(
+        computeUserModuleRoots(
+          user: staff,
+          permissions: [
+            permission('access_raffle', types: [enums.AccountType.staff]),
+          ],
+          permissionCatalog: ['raffle.access_raffle'],
+        ),
+        ['tombola'],
+      );
+    });
 
-      test('an AMBIGUOUS bare grant grants nothing instead of a guess', () {
-        // Two modules claim the bare name `access`; picking one would hand a
-        // booking grant the amap module.
-        expect(
-          computeUserModuleRoots(
-            user: staff,
-            permissions: [
-              permission('access', types: [enums.AccountType.staff]),
-            ],
-            permissionCatalog: ['booking.access', 'amap.access'],
-          ),
-          isEmpty,
-        );
-      });
+    test('a seed library grant resolves to the /seed_library module', () {
+      expect(
+        computeUserModuleRoots(
+          user: staff,
+          permissions: [
+            permission('access_seed_library', types: [enums.AccountType.staff]),
+          ],
+          permissionCatalog: ['seed-library.access_seed_library'],
+        ),
+        ['seed_library'],
+      );
+    });
 
-      test('a raffle grant resolves to the /tombola module', () {
-        expect(
-          computeUserModuleRoots(
-            user: staff,
-            permissions: [
-              permission('raffle.access', types: [enums.AccountType.staff]),
-            ],
-            permissionCatalog: ['raffle.access'],
-          ),
-          ['tombola'],
-        );
-      });
+    test('calendar and campaign grants resolve to /event and /vote', () {
+      expect(
+        computeUserModuleRoots(
+          user: staff,
+          permissions: [
+            permission('access_calendar', types: [enums.AccountType.staff]),
+            permission('access_campaign', types: [enums.AccountType.staff]),
+          ],
+          permissionCatalog: ['event.access_calendar', 'vote.access_campaign'],
+        ),
+        ['event', 'vote'],
+      );
+    });
 
-      test('a seed-library grant resolves to the /seed_library module', () {
-        expect(
-          computeUserModuleRoots(
-            user: staff,
-            permissions: [
-              permission(
-                'seed-library.access',
-                types: [enums.AccountType.staff],
-              ),
-            ],
-            permissionCatalog: ['seed-library.access'],
-          ),
-          ['seed_library'],
-        );
-      });
+    test('payment and adverts grants resolve to /mypayment and /advert', () {
+      expect(
+        computeUserModuleRoots(
+          user: staff,
+          permissions: [
+            permission('access_payment', types: [enums.AccountType.staff]),
+            permission('access_adverts', types: [enums.AccountType.staff]),
+          ],
+          permissionCatalog: [
+            'payment.access_payment',
+            'advert.access_adverts',
+          ],
+        ),
+        ['advert', 'mypayment'],
+      );
     });
   });
 }
