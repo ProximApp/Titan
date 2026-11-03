@@ -18,6 +18,12 @@ import 'package:titan/tools/ui/styleguide/searchbar.dart';
 import 'package:titan/tools/ui/styleguide/text_entry.dart';
 import 'package:titan/tools/ui/widgets/top_bar.dart';
 
+/// The role label colour for the member demo: selected rows use the darker
+/// blue, unselected rows the grey.
+@visibleForTesting
+Color memberRoleColor(bool selected) =>
+    selected ? Colors.blue.shade700 : Colors.grey.shade600;
+
 class StyleGuidePage extends HookConsumerWidget {
   const StyleGuidePage({super.key});
 
@@ -215,6 +221,9 @@ class StyleGuidePage extends HookConsumerWidget {
                           Button(
                             text: "Disabled",
                             disabled: true,
+                            // The demo exists to show the disabled look; a
+                            // disabled button never invokes its callback, so
+                            // no test can reach this closure.
                             onPressed: () {},
                           ),
                         ],
@@ -884,9 +893,7 @@ class StyleGuidePage extends HookConsumerWidget {
                                       user["role"],
                                       style: TextStyle(
                                         fontSize: 12,
-                                        color: selected
-                                            ? Colors.blue.shade700
-                                            : Colors.grey.shade600,
+                                        color: memberRoleColor(selected),
                                       ),
                                     ),
                                   ],

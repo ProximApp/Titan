@@ -38,7 +38,16 @@ Future<Uint8List?> compressImageForUpload(Uint8List bytes) async {
   return compute(_compress, bytes);
 }
 
-Uint8List? _compress(Uint8List bytes) {
+Uint8List? _compress(Uint8List bytes) => compressDecodedImage(bytes);
+
+/// The resize/encode loop of [_compress], exposed so a test can force the
+/// final guard with a step list and target that never fit.
+@visibleForTesting
+Uint8List? compressDecodedImage(
+  Uint8List bytes, {
+  List<(int, int)> steps = _steps,
+  int targetSize = _targetSize,
+}) {
   final decoded = img.decodeImage(bytes);
   if (decoded == null) {
     return null;
@@ -55,9 +64,9 @@ Uint8List? _compress(Uint8List bytes) {
   // to stay a PNG or it comes back with a black background.
   final keepsAlpha = decoded.hasAlpha && _hasTransparentPixel(decoded);
   if (keepsAlpha) {
-    for (final (dimension, _) in _steps) {
+    for (final (dimension, _) in steps) {
       final encoded = img.encodePng(_resize(decoded, dimension));
-      if (encoded.length <= _targetSize) {
+      if (encoded.length <= targetSize) {
         return encoded;
       }
       keep(encoded);
@@ -67,14 +76,20 @@ Uint8List? _compress(Uint8List bytes) {
   // Either the picture is opaque, or keeping its transparency costs more than
   // the server accepts: a JPEG over a white background beats a refused upload.
   final opaque = keepsAlpha ? _flattenOnWhite(decoded) : decoded;
-  for (final (dimension, quality) in _steps) {
+  for (final (dimension, quality) in steps) {
     final encoded = img.encodeJpg(_resize(opaque, dimension), quality: quality);
-    if (encoded.length <= _targetSize) {
+    if (encoded.length <= targetSize) {
       return encoded;
     }
     keep(encoded);
   }
 
+  // Only a step list whose last attempt still exceeds `_targetSize` gets here.
+  // Today the last attempt is a quality-50 JPEG capped at 640 px, and pure
+  // noise — about as hard as content gets for a JPEG — measures 341 KB at
+  // that size, well under the 900 KB target, so the loop always returns above.
+  // This guard stays as the answer if a future step list ends above the
+  // target: the smallest attempt is then the best the app can offer.
   final best = smallest;
   return best != null && best.length <= maxUploadedImageSize ? best : null;
 }
