@@ -136,6 +136,9 @@ class NewsListNotifier extends ListNotifierAPI<News> {
       if (allNews.value == null) {
         allNews = AsyncValue.error(err, StackTrace.current);
       }
+      // A repository failure can be thrown synchronously from build(); leave
+      // the build before writing to the pagination provider.
+      await Future<void>.value();
     }
     _setPagination(const NewsPaginationState());
     _applyFilters();

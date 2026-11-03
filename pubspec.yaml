@@ -163,4 +163,8 @@ flutter:
         - asset: assets/google_fonts/Roboto-Regular.ttf
 
   uses-material-design: true
-  generate: true
+  # The generated localization files are patched to use material_ui and
+  # cupertino_ui delegates. Automatic generation during pub get would revert
+  # them; run `flutter gen-l10n` manually and reapply the delegate imports
+  # when the ARB files change.
+  generate: false

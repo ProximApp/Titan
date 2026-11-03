@@ -4,7 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:chopper/chopper.dart' as chopper;
 import 'package:http/http.dart' as http;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -244,6 +244,31 @@ void main() {
         expect(find.text('Scan a code'), findsOneWidget);
       },
     );
+
+    testWidgets('a second frame inside five seconds never reaches the backend', (
+      tester,
+    ) async {
+      stubScanFlow(scaffold);
+      final container = await openScanModal(tester);
+
+      fakePlatform.emitScan(scanPayload(tot: 2500));
+      await settle(tester, frames: 10);
+      expect(find.text('Amount'), findsOneWidget);
+
+      // Keep the anti-double-scan stamp but clear the decoded payload, so the
+      // next frame is a genuine candidate: the 5s gate is the only thing that
+      // can drop it. It must drop it before the membership check and the POST.
+      container.read(barcodeProvider.notifier).clearBarcode();
+      fakePlatform.emitScan(scanPayload(tot: 9000));
+      await settle(tester, frames: 10);
+
+      verify(
+        () => scaffold.repository.mypaymentStoresStoreIdScanPost(
+          storeId: 'store-1',
+          body: any(named: 'body'),
+        ),
+      ).called(1);
+    });
 
     testWidgets('Next resets the scan surface for the next sale', (
       tester,

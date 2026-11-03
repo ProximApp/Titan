@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:pdfx/pdfx.dart';
 import 'package:titan/generated/openapi.models.swagger.dart';
 import 'package:titan/ph/providers/ph_list_provider.dart';
 import 'package:titan/ph/providers/ph_pdf_provider.dart';
@@ -16,6 +17,8 @@ import 'package:titan/tools/repository/repository.dart';
 
 import '../../shared/mock_openapi.dart';
 import '../ph_fixtures.dart';
+
+class MockPdfDocument extends Mock implements PdfDocument {}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -204,6 +207,43 @@ void main() {
   });
 
   group('PhPdf', () {
+    test('openPhPdf prepares and opens the document when supported', () async {
+      final document = MockPdfDocument();
+      final bytes = Uint8List.fromList([1, 2, 3]);
+      var prepared = false;
+      Uint8List? opened;
+
+      final result = await openPhPdf(
+        bytes,
+        prepare: () async => prepared = true,
+        supportsPdf: () async => true,
+        openDocument: (data) async {
+          opened = data;
+          return document;
+        },
+      );
+
+      expect(prepared, isTrue);
+      expect(result, same(document));
+      expect(opened, bytes);
+    });
+
+    test('openPhPdf fails inside the future when pdf is unsupported', () async {
+      var opened = false;
+      final future = openPhPdf(
+        Uint8List.fromList([1, 2, 3]),
+        prepare: () async {},
+        supportsPdf: () async => false,
+        openDocument: (_) async {
+          opened = true;
+          return MockPdfDocument();
+        },
+      );
+
+      await expectLater(future, throwsA(isA<UnsupportedError>()));
+      expect(opened, isFalse);
+    });
+
     test('build returns the pdf bytes', () async {
       when(() => repository.phPaperIdPdfGet(paperId: any(named: 'paperId')))
           .thenAnswer(
