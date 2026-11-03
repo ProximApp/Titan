@@ -40,10 +40,10 @@ class NavigationTemplate extends HookConsumerWidget {
     final pathForwarding = ref.watch(pathForwardingProvider);
     final pathForwardingNotifier = ref.read(pathForwardingProvider.notifier);
 
-    Future(() {
+    Future(() async {
       if (!kIsWeb && user.id != "" && shouldSetup) {
-        setUpNotification(ref);
         shouldSetupNotifier.setShouldSetup();
+        await setUpNotification(ref);
       }
     });
 
