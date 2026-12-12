@@ -2,13 +2,13 @@ name: titan
 description: Titan est le frontend d'une application de gestion de la vie associative
 
 publish_to: "none"
-version: 3.3.6+242
+version: 3.4.0+243
 
 minimal_hyperion_version: 6.0.0
 
 environment:
   sdk: ^3.13.5
-  flutter: ^3.47.7
+  flutter: ^3.50.1
 
 dependencies:
   app_links: ^7.0.0
