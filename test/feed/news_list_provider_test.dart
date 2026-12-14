@@ -119,6 +119,44 @@ void main() {
       },
     );
 
+    test('past queries always send start_after, so Hyperion does not default it to five days ago', () async {
+      final fullPast = List.generate(
+        newsPageSize,
+        (i) => news('past-$i', start: anchor.subtract(Duration(days: i + 1))),
+      );
+      stubFetch(upcoming: upcomingPage1, past: fullPast);
+      await provider.loadNewsList();
+      when(
+        () => mockRepository.feedNewsGet(
+          limit: newsPageSize,
+          offset: newsPageSize,
+          order: 'desc',
+          startAfter: any(named: 'startAfter'),
+          startBefore: any(named: 'startBefore'),
+        ),
+      ).thenAnswer((_) async => ok([]));
+      await provider.loadPreviousPage();
+
+      final pastStartAfters = verify(
+        () => mockRepository.feedNewsGet(
+          limit: newsPageSize,
+          offset: any(named: 'offset'),
+          order: 'desc',
+          startAfter: captureAny(named: 'startAfter'),
+          startBefore: any(named: 'startBefore'),
+        ),
+      ).captured;
+      // build() and loadNewsList() each load once, then one previous page.
+      expect(pastStartAfters, hasLength(3));
+      for (final startAfter in pastStartAfters) {
+        expect(startAfter, isNotNull);
+        expect(
+          DateTime.parse(startAfter as String).isBefore(DateTime.utc(2000)),
+          isTrue,
+        );
+      }
+    });
+
     test(
       'loadNextPage appends upcoming events in chronological order',
       () async {

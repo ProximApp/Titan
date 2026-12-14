@@ -9,6 +9,11 @@ const newsPageSize = 10;
 
 const newsUpcomingGracePeriod = Duration(hours: 2);
 
+/// Lower bound sent with every past-news query. Hyperion defaults
+/// `start_after` to five days ago when it is left out, which would hide every
+/// older event, so the past direction must always send an explicit bound.
+final _pastNewsLowerBound = DateTime.utc(1970);
+
 class _FeedPagination {
   int fetched = 0;
   bool hasMore = true;
@@ -102,6 +107,7 @@ class NewsListNotifier extends ListNotifierAPI<News> {
           limit: newsPageSize,
           offset: 0,
           order: _Direction.past.order,
+          startAfter: dateTimeToJson(_pastNewsLowerBound),
           startBefore: dateTimeToJson(anchor),
         ),
       ]);
@@ -166,7 +172,9 @@ class NewsListNotifier extends ListNotifierAPI<News> {
         limit: newsPageSize,
         offset: pagination.fetched,
         order: direction.order,
-        startAfter: isLoadingNext ? dateTimeToJson(anchor) : null,
+        startAfter: dateTimeToJson(
+          isLoadingNext ? anchor : _pastNewsLowerBound,
+        ),
         startBefore: isLoadingNext ? null : dateTimeToJson(anchor),
       );
 
