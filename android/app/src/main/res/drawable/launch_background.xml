@@ -9,7 +9,7 @@
          system splash and this window; nothing else may be drawn on that canvas
          because the platform only paints its inner 192 dp circle.
        * `launch_partner_splash` — the app name with "Proposé par" and the
-         Plug'n'Play logo, the association that serves this app. Overridden per
+         onepoint logo, the provider that serves this app. Overridden per
          flavour because the block carries the name.
 
      Both are overridden per flavour in `src/<flavor>/res/drawable-nodpi/`; the
