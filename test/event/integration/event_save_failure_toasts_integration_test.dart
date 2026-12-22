@@ -6,6 +6,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:titan/event/providers/event_provider.dart';
 import 'package:titan/event/ui/pages/event_pages/add_edit_event_page.dart';
 import 'package:titan/generated/openapi.models.swagger.dart';
+import 'package:titan/tools/ui/widgets/date_entry.dart';
 
 import '../../shared/app_scaffold.dart';
 
@@ -14,9 +15,9 @@ import '../../shared/app_scaffold.dart';
 /// "Event edited"), so the error arms were dark — and an edit that silently
 /// looked saved is exactly the failure a user would not notice.
 ///
-/// Only the edit arm is covered here: the create form's validator refused the
-/// fixture I could build without a description, so its refusal arm stays
-/// uncovered rather than being forced.
+/// Both arms are driven: the edit form reports "Error while editing" when the
+/// PATCH fails, and a full create form reports "Error while adding" when the
+/// POST fails.
 void main() {
   late IntegrationScaffold scaffold;
 
@@ -86,6 +87,60 @@ void main() {
 
     expect(find.textContaining('Error'), findsWidgets);
     // The form stays up so the edition is not lost.
+    expect(find.byType(AddEditEventPage), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pump();
+  });
+
+  testWidgets('a refused create keeps the form and reports the adding error', (
+    tester,
+  ) async {
+    stubLists();
+    final container = scaffold.makeContainer(userId: 'user-1');
+    addTearDown(container.dispose);
+    when(() => scaffold.repository.calendarEventsPost(body: any(named: 'body')))
+        .thenThrow(Exception('post refused'));
+
+    await scaffold.pumpWidgetApp(
+      tester,
+      AddEditEventPage(),
+      container,
+      surface: const ui.Size(900, 1400),
+    );
+    await settle(tester, frames: 4);
+
+    await tester.enterText(find.byType(TextFormField).at(0), 'Soirée Kino');
+    await tester.enterText(find.byType(TextFormField).at(1), 'BDE Info');
+    await tester.enterText(
+      find.byType(TextFormField).at(5),
+      'Deux films, une discussion',
+    );
+    await settle(tester, frames: 2);
+    await tester.tap(find.text('All day'));
+    await settle(tester, frames: 2);
+    await tester.tap(find.text('Room'));
+    await settle(tester, frames: 6);
+    await tester.tap(find.text('Amphi Darwin'));
+    await settle(tester, frames: 2);
+
+    await tester.ensureVisible(find.byType(DateEntry).at(0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(DateEntry).at(0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await settle(tester, frames: 6);
+    await tester.ensureVisible(find.byType(DateEntry).at(1));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(DateEntry).at(1));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await settle(tester, frames: 6);
+
+    await submit(tester, 'Add');
+
+    expect(find.text('Error while adding'), findsOneWidget);
+    expect(find.text('Event added'), findsNothing);
     expect(find.byType(AddEditEventPage), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pump(const Duration(seconds: 4));

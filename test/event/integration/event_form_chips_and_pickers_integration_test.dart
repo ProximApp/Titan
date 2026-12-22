@@ -64,6 +64,9 @@ void main() {
     await pumpForm(tester);
 
     // Not all-day and not recurrent: both entries use the date+time picker.
+    // Each `getFullDate` opens the date dialog first, then the time dialog;
+    // accepting only the date leaves the time dialog covering the form, so
+    // both OKs are needed before the next field can be tapped.
     for (var i = 0; i < 2; i++) {
       await tester.ensureVisible(find.byType(DateEntry).at(i));
       await tester.pumpAndSettle();
@@ -71,17 +74,18 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('OK'), findsOneWidget);
       await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      expect(find.text('OK'), findsOneWidget);
+      await tester.tap(find.text('OK'));
       await settle(tester, frames: 6);
     }
 
-    // The pickers wrote into the two date fields.
+    // The pickers wrote into both date fields.
     final filled = tester
         .widgetList<TextFormField>(find.byType(TextFormField))
         .where((f) => (f.controller?.text ?? '').isNotEmpty)
         .length;
-    // The day+time picker only commits after both halves are accepted, so a
-    // single field is the honest expectation here.
-    expect(filled, greaterThanOrEqualTo(1));
+    expect(filled, 2);
     expect(tester.takeException(), isNull);
   });
 

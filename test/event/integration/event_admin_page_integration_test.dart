@@ -75,6 +75,13 @@ void main() {
     start: now.add(const Duration(days: 6, hours: 14)),
     end: now.add(const Duration(days: 6, hours: 16)),
   );
+  final unknownFuture = EventCompleteTicketUrl.empty().copyWith(
+    id: 'e-unknown',
+    name: 'Inconnu',
+    decision: Decision.swaggerGeneratedUnknown,
+    start: now.add(const Duration(days: 7, hours: 9)),
+    end: now.add(const Duration(days: 7, hours: 11)),
+  );
   final approvedPast = EventCompleteTicketUrl.empty().copyWith(
     id: 'e-past',
     name: 'Vieux bal',
@@ -105,6 +112,7 @@ void main() {
       pendingFuture,
       approvedFuture,
       declinedFuture,
+      unknownFuture,
       approvedPast,
       recurringApproved,
     ]);

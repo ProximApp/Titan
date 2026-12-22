@@ -140,6 +140,39 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('a refused delete reports the error instead of success', (
+    tester,
+  ) async {
+    when(
+      () => scaffold.repository.calendarEventsEventIdDelete(
+        eventId: any(named: 'eventId'),
+      ),
+    ).thenThrow(Exception('delete refused'));
+    final container = scaffold.makeContainer(userId: 'u-1');
+    addTearDown(container.dispose);
+
+    await pumpWidgetAt(
+      tester,
+      EventUi(event: upcoming),
+      container: container,
+      surface: const ui.Size(600, 1400),
+    );
+
+    await tester.tap(find.text('Delete'));
+    await settle(tester, frames: 4);
+    await tester.tap(find.text('Confirm'));
+    await settle(tester, frames: 6);
+
+    verify(
+      () => scaffold.repository.calendarEventsEventIdDelete(eventId: 'e-up'),
+    ).called(1);
+    expect(find.text('Error while deleting'), findsOneWidget);
+    expect(find.text('Event deleted'), findsNothing);
+
+    await tester.pump(const Duration(seconds: 8));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('the admin row callbacks fire, guarded by the decision', (
     tester,
   ) async {

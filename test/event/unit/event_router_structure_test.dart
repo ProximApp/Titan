@@ -111,20 +111,37 @@ void main() {
     tester,
   ) async {
     expect(EventRouter.module.root, EventRouter.root);
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
     String name = '';
     String description = '';
+    late BuildContext captured;
     await pumpWidgetAt(
       tester,
       Builder(
         builder: (context) {
+          captured = context;
           name = EventRouter.module.getName(context);
           description = EventRouter.module.getDescription(context);
           return const SizedBox();
         },
       ),
+      container: container,
       appFonts: false,
     );
     expect(name, isNotEmpty);
     expect(description, isNotEmpty);
+
+    // The route's custom page fades the module in; the closure only runs when
+    // the page transition is built, which a direct router read never does.
+    final route = container.read(_eventRouterProvider).route();
+    final page = route.pageType! as QCustomPage;
+    final transition = page.transitionsBuilder!(
+      captured,
+      const AlwaysStoppedAnimation<double>(1),
+      const AlwaysStoppedAnimation<double>(0),
+      const SizedBox(),
+    );
+    expect(transition, isA<FadeTransition>());
   });
 }
