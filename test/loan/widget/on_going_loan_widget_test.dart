@@ -51,7 +51,7 @@ void main() {
   Loan loanFixture({required String id, required DateTime end}) =>
       Loan.empty().copyWith(
         id: id,
-        start: DateTime(2026, 10, 1),
+        start: end.subtract(const Duration(days: 3)),
         end: end,
         borrower: CoreUserSimple.empty().copyWith(
           id: 'b-1',
@@ -107,9 +107,12 @@ void main() {
   }
 
   testWidgets('lists the loans sorted by end date', (tester) async {
+    // Future end dates keep the cards in the not-yet-due state whatever day
+    // the suite runs; the overdue state has its own fixtures below.
+    final now = DateTime.now();
     final container = containerWith([
-      loanFixture(id: 'l-late', end: DateTime(2026, 12, 1)),
-      loanFixture(id: 'l-early', end: DateTime(2026, 10, 20)),
+      loanFixture(id: 'l-late', end: now.add(const Duration(days: 20))),
+      loanFixture(id: 'l-early', end: now.add(const Duration(days: 10))),
     ]);
     await mount(tester, container);
 
@@ -131,7 +134,7 @@ void main() {
 
   testWidgets('the search bar filters the section list', (tester) async {
     final container = containerWith([
-      loanFixture(id: 'l-1', end: DateTime(2026, 10, 20)),
+      loanFixture(id: 'l-1', end: DateTime.now().add(const Duration(days: 10))),
     ]);
     await mount(tester, container);
 
@@ -161,7 +164,7 @@ void main() {
     ).thenAnswer((_) async => repo.okVoid());
 
     final container = containerWith([
-      loanFixture(id: 'l-1', end: DateTime(2026, 10, 20)),
+      loanFixture(id: 'l-1', end: DateTime.now().add(const Duration(days: 10))),
     ]);
     await mount(tester, container, surface: const ui.Size(700, 1000));
 
@@ -197,7 +200,7 @@ void main() {
         .thenAnswer((_) async => repo.fail<void>(400));
 
     final container = containerWith([
-      loanFixture(id: 'l-1', end: DateTime(2026, 10, 20)),
+      loanFixture(id: 'l-1', end: DateTime.now().add(const Duration(days: 10))),
     ]);
     // Wide surface: at 360 the card's right-hand buttons sit past the
     // viewport edge and tap() misses them.
