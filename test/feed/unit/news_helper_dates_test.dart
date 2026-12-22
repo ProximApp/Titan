@@ -36,6 +36,15 @@ void main() {
   }
 
   final now = DateTime.now();
+
+  /// The same label `formatUserFriendlyDate` prints for [date]: month-day
+  /// inside the current year, month-day-year once the run crosses a year
+  /// boundary (the +30-day fixtures do every December).
+  String friendlyDayLabel(DateTime date) {
+    final pattern = date.year == now.year ? 'MMMd' : 'yMMMMd';
+    return DateFormat(pattern, 'en_US').format(date);
+  }
+
   DateTime daysFromNow(int days, {int hour = 20, int minute = 0}) {
     final day = DateTime(
       now.year,
@@ -136,7 +145,7 @@ void main() {
     expect(subtitle, contains('20:00'));
     expect(subtitle, contains('23:30'));
     // The same day is named ONCE: a range that repeats the date is wrong.
-    final dayLabel = DateFormat.MMMd('en_US').format(start);
+    final dayLabel = friendlyDayLabel(start);
     expect(subtitle.split(dayLabel).length, 2, reason: subtitle);
   });
 
@@ -159,17 +168,15 @@ void main() {
   testWidgets('an open-ended news item shows its start date alone', (
     tester,
   ) async {
-    final news = News.empty().copyWith(start: daysFromNow(30), end: null);
+    final start = daysFromNow(30);
+    final news = News.empty().copyWith(start: start, end: null);
 
     final subtitle = await render(
       tester,
       (c) => getNewsSubtitle(news, context: c),
     );
 
-    expect(
-      subtitle,
-      contains(DateFormat.MMMd('en_US').format(daysFromNow(30))),
-    );
+    expect(subtitle, contains(friendlyDayLabel(start)));
     expect(subtitle, isNot(contains('From')));
   });
 }
