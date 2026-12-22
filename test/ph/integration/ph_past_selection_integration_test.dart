@@ -5,11 +5,12 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:mocktail/mocktail.dart';
+import 'package:titan/generated/openapi.models.swagger.dart';
+import 'package:titan/ph/providers/selected_year_list_provider.dart';
 import 'package:titan/ph/router.dart';
 import 'package:titan/ph/ui/pages/past_ph_selection_page/ph_card.dart';
 
 import '../../shared/app_scaffold.dart';
-import '../ph_fixtures.dart';
 
 /// A valid 1x1 PNG: PhCard renders the cover bytes as an Image.memory, and
 /// invalid image data crashes the codec.
@@ -26,16 +27,30 @@ void main() {
   });
 
   testWidgets(
-    'deep link to /ph/past_ph_selection renders the journal grid for the current year',
+    'deep link to /ph/past_ph_selection renders the journal grid for the selected year',
     (tester) async {
       final container = scaffold.makeContainer();
       addTearDown(container.dispose);
       scaffold.setWideSurface(tester);
+      // Relative to the run date, so the boundary between past and future
+      // never rots: one journal 30 days ago, one 30 days ahead.
+      final now = DateTime.now();
+      final past = now.subtract(const Duration(days: 30));
+      final future = now.add(const Duration(days: 30));
+      final selectedYears = container.read(selectedYearListProvider.notifier);
+      selectedYears.removeYear(now.year);
+      selectedYears.addYear(past.year);
+      PaperComplete paper(String id, String name, DateTime releaseDate) =>
+          PaperComplete.empty().copyWith(
+            id: id,
+            name: name,
+            releaseDate: releaseDate,
+          );
       when(() => scaffold.repository.phGet()).thenAnswer(
         (_) async => chopperListResponse([
           // In the past: shown. In the future: filtered out by the list.
-          paperFixture('p1', 'Journal May', 2026, 5),
-          paperFixture('p2', 'Journal December', 2026, 12),
+          paper('p1', 'Journal passed', past),
+          paper('p2', 'Journal upcoming', future),
         ]),
       );
       // Each card auto-loads its cover and renders the bytes directly.
@@ -60,7 +75,7 @@ void main() {
 
       // The grid shows the year chip and only past journals of that year;
       // the cards are cover-image-only (the name is the download filename).
-      expect(find.text('2026'), findsOneWidget);
+      expect(find.text('${past.year}'), findsOneWidget);
       expect(find.byType(PhCard), findsOneWidget);
     },
   );
