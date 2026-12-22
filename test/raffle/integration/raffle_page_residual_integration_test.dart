@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -7,7 +9,8 @@ import 'package:titan/l10n/app_localizations.dart';
 import 'package:titan/raffle/providers/raffle_id_provider.dart';
 import 'package:titan/raffle/ui/pages/raffle_page/raffle_page.dart';
 import 'package:titan/tools/ui/layouts/refresher.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 
 import '../../shared/app_scaffold.dart';
 import '../raffle_fixtures.dart';
@@ -106,9 +109,8 @@ void main() {
       ),
     ).called(1);
     verify(
-      () => scaffold.repository.tombolaRafflesRaffleIdPrizesGet(
-        raffleId: 'r-1',
-      ),
+      () =>
+          scaffold.repository.tombolaRafflesRaffleIdPrizesGet(raffleId: 'r-1'),
     ).called(1);
   });
 }

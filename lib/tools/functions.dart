@@ -1,5 +1,4 @@
-import 'package:datetime_picker_formfield/datetime_picker_formfield.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:titan/l10n/app_localizations.dart';
@@ -485,8 +484,9 @@ Future getOnlyHourDate(
   final DateTime now = DateTime.now();
   final TimeOfDay? time = await _getTime(context);
 
-  dateController.text = DateFormat.Hm(locale)
-      .format(DateTimeField.combine(now, time));
+  dateController.text = DateFormat.Hm(locale).format(
+    DateTime(now.year, now.month, now.day, time?.hour ?? 0, time?.minute ?? 0),
+  );
 }
 
 Future<DateTime?> pickFullDate(
@@ -506,7 +506,7 @@ Future<DateTime?> pickFullDate(
   if (date == null || !context.mounted) return null;
   final TimeOfDay? time = await _getTime(context);
   if (time == null) return null;
-  return DateTimeField.combine(date, time);
+  return DateTime(date.year, date.month, date.day, time.hour, time.minute);
 }
 
 Future getFullDate(

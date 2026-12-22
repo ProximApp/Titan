@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show AsyncData;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
@@ -67,7 +67,11 @@ void main() {
     bool failPackTickets = false,
     bool holdPackTickets = false,
   }) async {
-    stubCreationData(scaffold, packTickets: packTickets, withRaffleTickets: true);
+    stubCreationData(
+      scaffold,
+      packTickets: packTickets,
+      withRaffleTickets: true,
+    );
     if (failPackTickets) {
       when(
         () => scaffold.repository.tombolaRafflesRaffleIdPackTicketsGet(
@@ -124,9 +128,8 @@ void main() {
       ),
     ).called(1);
     verify(
-      () => scaffold.repository.tombolaRafflesRaffleIdPrizesGet(
-        raffleId: 'r-1',
-      ),
+      () =>
+          scaffold.repository.tombolaRafflesRaffleIdPrizesGet(raffleId: 'r-1'),
     ).called(1);
   });
 
@@ -158,9 +161,7 @@ void main() {
     await pumpCreation(tester);
 
     await tester.tap(
-      find.byWidgetPredicate(
-        (w) => w is HeroIcon && w.icon == HeroIcons.photo,
-      ),
+      find.byWidgetPredicate((w) => w is HeroIcon && w.icon == HeroIcons.photo),
     );
     await settle(tester, frames: 16);
 
@@ -211,9 +212,7 @@ void main() {
     await pumpCreation(tester);
 
     await tester.tap(
-      find.byWidgetPredicate(
-        (w) => w is HeroIcon && w.icon == HeroIcons.photo,
-      ),
+      find.byWidgetPredicate((w) => w is HeroIcon && w.icon == HeroIcons.photo),
     );
     // The compressor runs on a real isolate for a payload over the cap.
     await tester.runAsync(

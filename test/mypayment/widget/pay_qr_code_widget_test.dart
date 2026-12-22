@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:cryptography_plus/cryptography_plus.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 // Prefixed: `qr_flutter` re-exports the `qr` package's own `QrCode`, which

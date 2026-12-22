@@ -1,6 +1,6 @@
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:titan/feed/ui/pages/main_page/scroll_with_refresh_button.dart';
 import 'package:titan/navigation/providers/navbar_visibility_provider.dart';

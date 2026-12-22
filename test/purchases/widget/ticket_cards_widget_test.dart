@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:titan/generated/openapi.models.swagger.dart';
 import 'package:titan/purchases/ui/pages/main_page/custom_button.dart';

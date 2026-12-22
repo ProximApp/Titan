@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:qlevar_router/qlevar_router.dart';
@@ -69,7 +69,11 @@ void main() {
       initialPath: '/tombola/detail/creation/add_edit_prize',
       pumpAndSettle: false,
     );
-    for (var i = 0; i < 40 && find.byType(TextFormField).evaluate().isEmpty; i++) {
+    for (
+      var i = 0;
+      i < 40 && find.byType(TextFormField).evaluate().isEmpty;
+      i++
+    ) {
       await tester.pump(const Duration(milliseconds: 60));
     }
     expect(QR.currentPath, '/tombola/detail/creation/add_edit_prize');

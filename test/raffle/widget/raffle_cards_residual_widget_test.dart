@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -53,13 +53,17 @@ void main() {
     final result = ProviderContainer(
       overrides: [
         repositoryProvider.overrideWithValue(scaffold.repository),
-        raffleListProvider.overrideWith(() => FixedRaffleList(AsyncValue.data(raffles))),
+        raffleListProvider.overrideWith(
+          () => FixedRaffleList(AsyncValue.data(raffles)),
+        ),
         ...extra,
       ],
     );
     addTearDown(result.dispose);
     for (final entry in logos.entries) {
-      result.read(tombolaLogosProvider.notifier).setTData(entry.key, entry.value);
+      result
+          .read(tombolaLogosProvider.notifier)
+          .setTData(entry.key, entry.value);
     }
     return result;
   }
@@ -96,29 +100,32 @@ void main() {
     );
   });
 
-  testWidgets('a ticket card falls back to the placeholder when the logo failed', (
-    tester,
-  ) async {
-    final raffle = raffleFixture('r-1', 'Gala', RaffleStatusType.open);
-    final ticket = raffleTicketFixture('t-1', 'r-1');
-    final container = makeContainer(
-      raffles: [raffle],
-      logos: {'r-1': AsyncValue<List<Image>>.error('no logo', StackTrace.empty)},
-    );
+  testWidgets(
+    'a ticket card falls back to the placeholder when the logo failed',
+    (tester) async {
+      final raffle = raffleFixture('r-1', 'Gala', RaffleStatusType.open);
+      final ticket = raffleTicketFixture('t-1', 'r-1');
+      final container = makeContainer(
+        raffles: [raffle],
+        logos: {
+          'r-1': AsyncValue<List<Image>>.error('no logo', StackTrace.empty),
+        },
+      );
 
-    await scaffold.pumpWidgetApp(
-      tester,
-      TicketWidget(ticket: [ticket], price: 2),
-      container,
-    );
+      await scaffold.pumpWidgetApp(
+        tester,
+        TicketWidget(ticket: [ticket], price: 2),
+        container,
+      );
 
-    expect(
-      find.byWidgetPredicate(
-        (w) => w is HeroIcon && w.icon == HeroIcons.cubeTransparent,
-      ),
-      findsOneWidget,
-    );
-  });
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is HeroIcon && w.icon == HeroIcons.cubeTransparent,
+        ),
+        findsOneWidget,
+      );
+    },
+  );
 
   testWidgets('a raffle card shows zero stats when the stats call failed', (
     tester,
@@ -132,7 +139,11 @@ void main() {
     final raffle = raffleFixture('r-1', 'Gala', RaffleStatusType.open);
     final container = makeContainer(raffles: [raffle]);
 
-    await scaffold.pumpWidgetApp(tester, RaffleWidget(raffle: raffle), container);
+    await scaffold.pumpWidgetApp(
+      tester,
+      RaffleWidget(raffle: raffle),
+      container,
+    );
     await settle(tester, frames: 12);
 
     // The load answered with an error, so the card renders the empty stats
@@ -140,32 +151,30 @@ void main() {
     expect(find.text('0'), findsWidgets);
   });
 
-  testWidgets('a winning ticket card prints the full name of a nicknamed user', (
-    tester,
-  ) async {
-    final ticket = raffleTicketFixture('t-1', 'r-1').copyWith(
-      prize: PrizeSimple.empty().copyWith(id: 'p-1', name: 'Vélo'),
-      user: CoreUserSimple.empty().copyWith(
-        id: 'user-1',
-        firstname: 'Marie',
-        name: 'Dupont',
-        nickname: 'mimi',
-      ),
-    );
-    final container = makeContainer();
+  testWidgets(
+    'a winning ticket card prints the full name of a nicknamed user',
+    (tester) async {
+      final ticket = raffleTicketFixture('t-1', 'r-1').copyWith(
+        prize: PrizeSimple.empty().copyWith(id: 'p-1', name: 'Vélo'),
+        user: CoreUserSimple.empty().copyWith(
+          id: 'user-1',
+          firstname: 'Marie',
+          name: 'Dupont',
+          nickname: 'mimi',
+        ),
+      );
+      final container = makeContainer();
 
-    await scaffold.pumpWidgetApp(
-      tester,
-      WinningTicketUI(ticket: ticket, onEdit: () {}, onDelete: () async {}),
-      container,
-    );
+      await scaffold.pumpWidgetApp(
+        tester,
+        WinningTicketUI(ticket: ticket, onEdit: () {}, onDelete: () async {}),
+        container,
+      );
 
-    expect(
-      autoSizeText(tester, 'Marie Dupont').data,
-      'Marie Dupont',
-    );
-    expect(autoSizeText(tester, 'Vélo').data, 'Vélo');
-  });
+      expect(autoSizeText(tester, 'Marie Dupont').data, 'Marie Dupont');
+      expect(autoSizeText(tester, 'Vélo').data, 'Vélo');
+    },
+  );
 
   testWidgets('a locked raffle card says the raffle is locked', (tester) async {
     final raffle = raffleFixture('r-1', 'Gala', RaffleStatusType.lock);

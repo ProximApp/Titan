@@ -1,5 +1,5 @@
 import 'package:auto_size_text/auto_size_text.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:titan/event/ui/components/edit_delete_button.dart';
 import 'package:titan/event/ui/components/event_ui.dart';

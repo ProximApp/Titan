@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:chopper/chopper.dart' as chopper;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';

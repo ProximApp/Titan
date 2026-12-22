@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' show IconButton;
+import 'package:material_ui/material_ui.dart' show IconButton;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:titan/generated/openapi.models.swagger.dart';

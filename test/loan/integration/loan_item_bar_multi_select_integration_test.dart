@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' show Text;
+import 'package:material_ui/material_ui.dart' show Text;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:titan/generated/openapi.swagger.dart';

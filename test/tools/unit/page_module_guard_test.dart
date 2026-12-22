@@ -1,6 +1,6 @@
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:titan/flappybird/ui/pages/leaderboard_page/leaderboard_page.dart';
 import 'package:titan/mypayment/ui/pages/fund_page/fund_page.dart';

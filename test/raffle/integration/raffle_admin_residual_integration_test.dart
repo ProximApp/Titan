@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -44,20 +44,19 @@ void main() {
   });
 
   void stubRaffleList(List<RaffleComplete> raffles) {
-    when(() => scaffold.repository.tombolaRafflesGet()).thenAnswer(
-      (_) async => chopperListResponse(raffles),
-    );
+    when(() => scaffold.repository.tombolaRafflesGet())
+        .thenAnswer((_) async => chopperListResponse(raffles));
   }
 
   void stubGroups(List<CoreGroupSimple> groups) {
-    when(() => scaffold.repository.groupsGet()).thenAnswer(
-      (_) async => chopperResponse(groups),
-    );
+    when(() => scaffold.repository.groupsGet())
+        .thenAnswer((_) async => chopperResponse(groups));
   }
 
   void stubCash() {
     when(() => scaffold.repository.tombolaUsersCashGet()).thenAnswer(
-      (_) async => chopperListResponse(<AppModulesRaffleSchemasRaffleCashComplete>[]),
+      (_) async =>
+          chopperListResponse(<AppModulesRaffleSchemasRaffleCashComplete>[]),
     );
   }
 
@@ -86,7 +85,9 @@ void main() {
         .read(tombolaLogosProvider.notifier)
         .setTData(
           'r-1',
-          AsyncData([Image.memory(Uint8List.fromList(const [1, 2, 3]))]),
+          AsyncData([
+            Image.memory(Uint8List.fromList(const [1, 2, 3])),
+          ]),
         );
     await settle(tester, frames: 2);
     expect(container.read(tombolaLogosProvider)['r-1'], isNotNull);
@@ -136,9 +137,8 @@ void main() {
   });
 
   testWidgets('the raffle strip reports a failed list', (tester) async {
-    when(() => scaffold.repository.tombolaRafflesGet()).thenAnswer(
-      (_) async => chopperError<List<RaffleComplete>>(500),
-    );
+    when(() => scaffold.repository.tombolaRafflesGet())
+        .thenAnswer((_) async => chopperError<List<RaffleComplete>>(500));
     stubGroups([CoreGroupSimple.empty().copyWith(id: 'g-1', name: 'BDE')]);
     stubCash();
     await pumpAdmin(tester);
@@ -176,9 +176,8 @@ void main() {
     tester,
   ) async {
     stubRaffleList([raffleFixture('r-1', 'Gala', RaffleStatusType.open)]);
-    when(() => scaffold.repository.groupsGet()).thenAnswer(
-      (_) async => chopperError<List<CoreGroupSimple>>(500),
-    );
+    when(() => scaffold.repository.groupsGet())
+        .thenAnswer((_) async => chopperError<List<CoreGroupSimple>>(500));
     stubCash();
     await pumpAdmin(tester);
 
@@ -223,7 +222,9 @@ void main() {
   });
 
   testWidgets('cancelling the creation dialog creates nothing', (tester) async {
-    stubRaffleList([raffleFixture('r-0', 'Tombola : BDE', RaffleStatusType.creation)]);
+    stubRaffleList([
+      raffleFixture('r-0', 'Tombola : BDE', RaffleStatusType.creation),
+    ]);
     stubGroups([CoreGroupSimple.empty().copyWith(id: 'g-2', name: 'BDE Info')]);
     stubCash();
     await pumpAdmin(tester);
