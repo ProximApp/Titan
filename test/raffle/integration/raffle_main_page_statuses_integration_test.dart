@@ -21,48 +21,50 @@ void main() {
     scaffold.shellSetUp();
   });
 
-  testWidgets('a raffle with an unknown or missing status lands in no section', (
-    tester,
-  ) async {
-    when(() => scaffold.repository.tombolaRafflesGet()).thenAnswer(
-      (_) async => chopperListResponse([
-        raffleFixture('r-null', 'Statut nul', null),
-        raffleFixture(
-          'r-unknown',
-          'Statut inconnu',
-          RaffleStatusType.swaggerGeneratedUnknown,
+  testWidgets(
+    'a raffle with an unknown or missing status lands in no section',
+    (tester) async {
+      when(() => scaffold.repository.tombolaRafflesGet()).thenAnswer(
+        (_) async => chopperListResponse([
+          raffleFixture('r-null', 'Statut nul', null),
+          raffleFixture(
+            'r-unknown',
+            'Statut inconnu',
+            RaffleStatusType.swaggerGeneratedUnknown,
+          ),
+        ]),
+      );
+      when(
+        () => scaffold.repository.tombolaUsersUserIdTicketsGet(
+          userId: any(named: 'userId'),
         ),
-      ]),
-    );
-    when(
-      () => scaffold.repository.tombolaUsersUserIdTicketsGet(
-        userId: any(named: 'userId'),
-      ),
-    ).thenAnswer(
-      (_) async =>
-          chopperListResponse(<AppModulesRaffleSchemasRaffleTicketComplete>[]),
-    );
+      ).thenAnswer(
+        (_) async => chopperListResponse(
+          <AppModulesRaffleSchemasRaffleTicketComplete>[],
+        ),
+      );
 
-    await scaffold.pumpApp(
-      tester,
-      scaffold.makeContainer(user: CoreUser.empty().copyWith(id: 'user-1')),
-      initialPath: '/tombola',
-      pumpAndSettle: false,
-    );
-    for (
-      var i = 0;
-      i < 40 && find.text('There is no ongoing raffle').evaluate().isEmpty;
-      i++
-    ) {
-      await tester.pump(const Duration(milliseconds: 60));
-    }
+      await scaffold.pumpApp(
+        tester,
+        scaffold.makeContainer(user: CoreUser.empty().copyWith(id: 'user-1')),
+        initialPath: '/tombola',
+        pumpAndSettle: false,
+      );
+      for (
+        var i = 0;
+        i < 40 && find.text('There is no ongoing raffle').evaluate().isEmpty;
+        i++
+      ) {
+        await tester.pump(const Duration(milliseconds: 60));
+      }
 
-    expect(
-      find.text('Statut nul'),
-      findsNothing,
-      reason: 'visible: ${visibleTexts(tester)}',
-    );
-    expect(find.text('Statut inconnu'), findsNothing);
-    expect(find.text('There is no ongoing raffle'), findsOneWidget);
-  });
+      expect(
+        find.text('Statut nul'),
+        findsNothing,
+        reason: 'visible: ${visibleTexts(tester)}',
+      );
+      expect(find.text('Statut inconnu'), findsNothing);
+      expect(find.text('There is no ongoing raffle'), findsOneWidget);
+    },
+  );
 }
