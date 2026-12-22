@@ -138,7 +138,10 @@ class MyApp extends HookConsumerWidget {
         if (child == null) {
           return const SizedBox();
         }
-        return AppTemplate(child: child);
+        // Some third-party packages still read the legacy Material theme and
+        // localizations.
+        // ignore: deprecated_member_use
+        return MaterialUiCompatibilityBridge(child: AppTemplate(child: child));
       },
       routerDelegate: QRouterDelegate(
         appRouter.routes,
