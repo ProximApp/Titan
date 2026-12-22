@@ -19,7 +19,9 @@ import 'package:titan/tools/ui/styleguide/button.dart';
 import '../../shared/app_scaffold.dart';
 import '../../shared/mock_openapi.dart';
 import '../mypayment_fixtures.dart';
+
 import 'dart:ui' as ui;
+
 import 'package:titan/mypayment/ui/pages/store_stats_page/summary_card.dart';
 
 /// Widget-level tests for the mypayment surfaces the page shells never
@@ -527,11 +529,11 @@ void main() {
     });
   });
 
-  testWidgets('the summary card adds transfers and skips unknown types', (
+  testWidgets('the summary card nets transfers, purchases and refunds', (
     tester,
   ) async {
-    History tx(String id, enums.HistoryType type, int total) => History.empty()
-        .copyWith(
+    History tx(String id, enums.HistoryType type, int total) =>
+        History.empty().copyWith(
           id: id,
           type: type,
           status: enums.TransactionStatus.confirmed,
@@ -551,6 +553,9 @@ void main() {
           tx('h-2', enums.HistoryType.directTransfer, 200),
           tx('h-3', enums.HistoryType.directTransaction, 50),
           tx('h-4', enums.HistoryType.swaggerGeneratedUnknown, 999),
+          // A refund is money leaving the store, so it is subtracted without
+          // counting as a transaction of its own.
+          tx('h-5', enums.HistoryType.refund, 30),
         ],
       ),
       container,
@@ -558,11 +563,11 @@ void main() {
     );
 
     // Totals are cents and the mean divides by the counted transactions:
-    // +100 +200 -50 = 250 over one purchase, so 2.50. The app locale formats
-    // with a comma, so match the number, not the separator.
+    // +100 +200 -50 -30 = 220 over one purchase, so 2.20. The app locale
+    // formats with a comma, so match the number, not the separator.
     expect(
-      anyVisibleTextContains(tester, '2,50') ||
-          anyVisibleTextContains(tester, '2.50'),
+      anyVisibleTextContains(tester, '2,20') ||
+          anyVisibleTextContains(tester, '2.20'),
       isTrue,
       reason: 'visible: ${visibleTexts(tester)}',
     );

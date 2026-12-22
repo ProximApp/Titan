@@ -12,6 +12,7 @@ import 'package:titan/tools/repository/repository.dart';
 
 import '../../shared/app_scaffold.dart';
 import '../mypayment_fixtures.dart';
+
 import 'package:titan/mypayment/ui/pages/stats_page/description_shape.dart';
 
 /// Widget-level coverage for the stats-page summary: `SumUpCard` (the
