@@ -14,9 +14,12 @@ import '../../shared/repository_stubs.dart';
 /// candidate list with running mates is the normal case, and it is the only
 /// thing that renders the member cards and their edit/delete hooks.
 ///
-/// (The card's `onEdit`/`onDelete` closures are deliberately inert here and
-/// `ListCard` is built without `isAdmin`, so those two bodies are unreachable
-/// from this page — not untested.)
+/// Four lines stay dark, and they are dead rather than untested: the
+/// `MemberCard` `onEdit`/`onDelete` closures (`detail_page.dart` 144-145) and
+/// the `ListCard` `onDelete`/`onEdit` closures (`detail_page.dart` 175-176).
+/// Both widgets only invoke those callbacks from the admin sheet, which the
+/// page never enables (`isAdmin` is absent), so the inert bodies are
+/// unreachable from this page.
 void main() {
   late IntegrationScaffold scaffold;
 
