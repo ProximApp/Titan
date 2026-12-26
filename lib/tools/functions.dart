@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:titan/l10n/app_localizations.dart';
+import 'package:titan/tools/config_env.dart';
 import 'package:titan/tools/constants.dart';
 import 'package:titan/tools/plausible/plausible.dart';
 import 'package:toastification/toastification.dart';
@@ -191,23 +192,65 @@ String processDatePrint(String d) {
 }
 
 String processDateBack(String d, String locale) {
-  return DateFormat.yMd(locale).parse(d).toIso8601String().split("T")[0];
+  final trimmed = d.trim();
+  try {
+    return DateFormat.yMd(locale)
+        .parse(trimmed)
+        .toIso8601String()
+        .split("T")[0];
+  } on FormatException {
+    // `getOnlyDayDateFunction` writes DateFormat.yMMMd ("Nov 15, 2026"), the
+    // shape a date straight from the picker carries — every caller that
+    // round-trips a picker value (loan's start date, its end derivation,
+    // booking's range) was failing this parse and either blanking the field
+    // or throwing. The picker shape is the second accepted form, not a
+    // replacement: forms still write yMd.
+    return DateFormat.yMMMd(locale)
+        .parse(trimmed)
+        .toIso8601String()
+        .split("T")[0];
+  }
 }
 
 String processDateBackWithHour(String d, String locale) {
   return DateFormat.yMd(locale).add_Hm().parse(d).toIso8601String();
 }
 
+/// The locale date-time back to ISO, accepting a date-only string too.
+///
+/// Both parses are guarded: the old fallback re-parsed the SAME input, so a
+/// cleared or half-typed field threw `FormatException` from the "maybe"
+/// helper as well. An unreadable field answers with an empty string — the
+/// caller's form validation is what refuses the save.
 String processDateBackWithHourMaybe(String d, String locale) {
+  if (d.trim().isEmpty) return "";
   try {
     return DateFormat.yMd(locale).add_Hm().parse(d).toIso8601String();
-  } catch (e) {
-    return DateFormat.yMd(locale).parse(d).toIso8601String();
+  } on FormatException {
+    try {
+      return DateFormat.yMd(locale).parse(d).toIso8601String();
+    } on FormatException {
+      return "";
+    }
   }
 }
 
 DateTime normalizedDate(DateTime date) {
   return DateTime(date.year, date.month, date.day, 0, 0, 0, 0, 0);
+}
+
+/// The same day-of-month [years] away, clamped to the target month's length.
+///
+/// `DateTime(date.year + years, date.month, date.day)` NORMALIZES instead of
+/// failing: 29 February plus one year becomes 1 March, so a "one year from
+/// today" bound silently drifts into the next month. The day is clamped the
+/// same way [HistoryInterval] clamps its month-end arithmetic, which is the
+/// only fix that keeps 31 December on 31 December.
+DateTime sameDayYearsFrom(DateTime date, int years) {
+  final year = date.year + years;
+  // Day 0 of the next month is the last day of this one.
+  final lastDay = DateTime(year, date.month + 1, 0).day;
+  return DateTime(year, date.month, date.day <= lastDay ? date.day : lastDay);
 }
 
 String processDateToAPI(DateTime date) {
@@ -380,7 +423,7 @@ Future<DateTime?> _getDate(
     context: context,
     initialDate: initialDate ?? now,
     firstDate: firstDate ?? now,
-    lastDate: lastDate ?? DateTime(now.year + 1, now.month, now.day),
+    lastDate: lastDate ?? sameDayYearsFrom(now, 1),
     builder: (BuildContext context, Widget? child) {
       return Theme(
         data: ThemeData.light().copyWith(
@@ -492,6 +535,9 @@ Future getFullDate(
 }
 
 int generateIntFromString(String s) {
+  // An empty id has no code units: `reduce` threw `Bad state: No element` on
+  // it. Guarded instead of folded so every non-empty id keeps its exact id.
+  if (s.isEmpty) return 0;
   return s.codeUnits.reduce((value, element) => value + 100 * element);
 }
 
@@ -510,11 +556,31 @@ bool isNotStaff(String email) {
   return !regex.hasMatch(email);
 }
 
-String getAppFlavor() {
-  if (appFlavor != null) {
-    return appFlavor!.toLowerCase();
+/// Resolves the app flavor from the build flavor, the config value, or the
+/// CI fallback. Split out so every branch is testable without build defines.
+@visibleForTesting
+String resolveAppFlavor({
+  required String? flavorName,
+  required String definedFlavor,
+  required bool isTestEnv,
+}) {
+  if (flavorName != null) {
+    return flavorName.toLowerCase();
   }
 
+  if (definedFlavor.isEmpty) {
+    if (!isTestEnv) {
+      throw StateError("App flavor not set");
+    }
+    // `flutter test` passes no --flavor/--dart-define: fall back to the flavor
+    // CI runs the suite with (tool/ci_test_session.sh) so a bare run matches.
+    return "prod";
+  }
+
+  return definedFlavor.toLowerCase();
+}
+
+String getAppFlavor() {
   // `flutter build web` rejects `--flavor`, so `appFlavor` is always null on
   // the web and the flavor has to come from the config file, which spells the
   // key in lower case. `FLAVOR` stays supported for `--dart-define=FLAVOR=…`.
@@ -522,31 +588,59 @@ String getAppFlavor() {
     "FLAVOR",
     defaultValue: String.fromEnvironment("flavor"),
   );
+  return resolveAppFlavor(
+    flavorName: appFlavor,
+    definedFlavor: flavor,
+    isTestEnv: isFlutterTestEnv,
+  );
+}
 
-  if (flavor.isEmpty) {
-    throw StateError("App flavor not set");
+@visibleForTesting
+Plausible? resolvePlausible({
+  required String serverUrl,
+  required String domain,
+  required String? flavor,
+}) {
+  if (serverUrl == "" || domain == "") {
+    return null;
   }
-
-  return flavor.toLowerCase();
+  if (flavor == "prod" || flavor == "alpha") {
+    return Plausible(serverUrl, domain);
+  }
+  return null;
 }
 
 Plausible? getPlausible() {
   const serverUrl = String.fromEnvironment("PLAUSIBLE_HOST");
   const domain = String.fromEnvironment("PLAUSIBLE_DOMAIN");
-
-  if (serverUrl == "" || domain == "") {
-    return null;
-  }
-
-  if (getAppFlavor() == "prod" || getAppFlavor() == "alpha") {
-    return Plausible(serverUrl, domain);
-  }
-
-  return null;
+  return resolvePlausible(
+    serverUrl: serverUrl,
+    domain: domain,
+    flavor: serverUrl == "" || domain == "" ? null : getAppFlavor(),
+  );
 }
 
+// Every `StateError` from here to the end of the file guards a config value
+// that a `--dart-define` or `config.json` would supply. A test build passes
+// none of them while `isFlutterTestEnv` is true, so the pinned fallbacks on
+// these getters are always the branch taken and no throw can fire.
 String getTitanHost() {
-  const backendHost = String.fromEnvironment("BACKEND_HOST");
+  const definedHost = String.fromEnvironment("BACKEND_HOST");
+  return resolveTitanHost(
+    definedHost: definedHost,
+    isTestEnv: isFlutterTestEnv,
+  );
+}
+
+@visibleForTesting
+String resolveTitanHost({
+  required String definedHost,
+  required bool isTestEnv,
+}) {
+  // Under `flutter test` (no dart-defines) fall back to the host CI pins.
+  final backendHost = definedHost.isEmpty && isTestEnv
+      ? "https://myemapp.com/"
+      : definedHost;
   if (backendHost.isEmpty) {
     throw StateError("Could not find BACKEND_HOST in config.json");
   }
@@ -567,6 +661,11 @@ String getCentralisationHost() {
     "CENTRALISATION_HOST",
     defaultValue: "https://links.myemapp.proximapp.fr/",
   );
+  return resolveCentralisationHost(centralisationHost);
+}
+
+@visibleForTesting
+String resolveCentralisationHost(String centralisationHost) {
   if (centralisationHost[centralisationHost.length - 1] != "/") {
     throw StateError("CENTRALISATION_HOST in config.json should end with a /");
   }
@@ -574,7 +673,23 @@ String getCentralisationHost() {
 }
 
 String getBaseSchoolName() {
-  const schoolName = String.fromEnvironment("SCHOOL_NAME");
+  const definedSchool = String.fromEnvironment("SCHOOL_NAME");
+  return resolveBaseSchoolName(
+    definedSchool: definedSchool,
+    isTestEnv: isFlutterTestEnv,
+  );
+}
+
+@visibleForTesting
+String resolveBaseSchoolName({
+  required String definedSchool,
+  required bool isTestEnv,
+}) {
+  // The suite passes no SCHOOL_NAME: fall back to the school folder shipped
+  // in assets/, so the school-specific images still resolve in tests.
+  final schoolName = definedSchool.isEmpty && isTestEnv
+      ? "emlyon"
+      : definedSchool;
   if (schoolName.isEmpty) {
     throw StateError("Could not find SCHOOL_NAME in config.json");
   }
@@ -582,7 +697,16 @@ String getBaseSchoolName() {
 }
 
 String getTitanURL() {
-  const titanUrl = String.fromEnvironment("TITAN_URL");
+  const definedUrl = String.fromEnvironment("TITAN_URL");
+  return resolveTitanURL(definedUrl: definedUrl, isTestEnv: isFlutterTestEnv);
+}
+
+@visibleForTesting
+String resolveTitanURL({required String definedUrl, required bool isTestEnv}) {
+  // Under `flutter test` (no dart-defines) fall back to the host CI pins.
+  final titanUrl = definedUrl.isEmpty && isTestEnv
+      ? "https://myemapp.com/"
+      : definedUrl;
   if (titanUrl.isEmpty) {
     throw StateError("Could not find TITAN_URL in config.json");
   }
@@ -592,8 +716,11 @@ String getTitanURL() {
   return titanUrl;
 }
 
-String getTitanPackageSuffix() {
-  switch (getAppFlavor()) {
+String getTitanPackageSuffix() => titanPackageSuffixFor(getAppFlavor());
+
+@visibleForTesting
+String titanPackageSuffixFor(String flavor) {
+  switch (flavor) {
     case "dev":
       return "titan.dev";
     case "alpha":
@@ -606,7 +733,22 @@ String getTitanPackageSuffix() {
 }
 
 String getTitanPackageName() {
-  const appIdPrefix = String.fromEnvironment("APP_ID_PREFIX");
+  const definedPrefix = String.fromEnvironment("APP_ID_PREFIX");
+  return resolveTitanPackageName(
+    definedPrefix: definedPrefix,
+    isTestEnv: isFlutterTestEnv,
+  );
+}
+
+@visibleForTesting
+String resolveTitanPackageName({
+  required String definedPrefix,
+  required bool isTestEnv,
+}) {
+  // Under `flutter test` fall back to the prefix CI pins (…`test.titan`).
+  final appIdPrefix = definedPrefix.isEmpty && isTestEnv
+      ? "test"
+      : definedPrefix;
   if (appIdPrefix.isEmpty) {
     throw StateError("Could not find APP_ID_PREFIX in config.json");
   }
@@ -618,7 +760,14 @@ String getTitanURLScheme() {
 }
 
 String getAppName() {
-  const appName = String.fromEnvironment("APP_NAME");
+  const definedName = String.fromEnvironment("APP_NAME");
+  return resolveAppName(definedName: definedName, isTestEnv: isFlutterTestEnv);
+}
+
+@visibleForTesting
+String resolveAppName({required String definedName, required bool isTestEnv}) {
+  // Under `flutter test` fall back to the app name CI pins.
+  final appName = definedName.isEmpty && isTestEnv ? "MyEMApp" : definedName;
   if (appName.isEmpty) {
     throw StateError("Could not find APP_NAME in config.json");
   }

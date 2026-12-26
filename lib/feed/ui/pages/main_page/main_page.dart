@@ -1,3 +1,4 @@
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:qlevar_router/qlevar_router.dart';
@@ -47,6 +48,51 @@ class FeedMainPage extends HookConsumerWidget {
       await newsListNotifier.loadNewsList();
     }
 
+    useEffect(() {
+      if (news.hasValue && news.value!.isNotEmpty) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          final now = DateTime.now();
+          final newsList = [...news.value!]
+            ..sort((a, b) {
+              if (a.start == b.start) {
+                if (a.end == null && b.end == null) return 0;
+                if (a.end == null) return -1;
+                if (b.end == null) return 1;
+                return a.end!.compareTo(b.end!);
+              }
+              return a.start.compareTo(b.start);
+            });
+
+          final upcomingIndex = newsList.indexWhere(
+            (item) =>
+                item.start.isAfter(now) ||
+                (item.end != null && item.end!.isAfter(now)),
+          );
+
+          final targetIndex = upcomingIndex != -1
+              ? upcomingIndex
+              : newsList.length - 1;
+
+          if (scrollController.hasClients) {
+            double scrollPosition = 0.0;
+            for (int i = 0; i < targetIndex; i++) {
+              final currentItem = newsList[i];
+
+              final itemHeight =
+                  (currentItem.actionStart != null ||
+                      isUserAMemberOfAnAssociation)
+                  ? 200.0
+                  : 160.0;
+              scrollPosition += itemHeight;
+            }
+
+            scrollController.jumpTo(scrollPosition);
+          }
+        });
+      }
+      return null;
+    }, [news]);
+
     return FeedTemplate(
       child: Stack(
         children: [
@@ -59,15 +105,18 @@ class FeedMainPage extends HookConsumerWidget {
 
                 Row(
                   children: [
-                    Text(
-                      localizeWithContext.feedNews,
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        color: ColorConstants.title,
+                    Expanded(
+                      child: Text(
+                        localizeWithContext.feedNews,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                          color: ColorConstants.title,
+                        ),
                       ),
                     ),
-                    Spacer(),
                     IconButton(
                       icon: HeroIcon(
                         HeroIcons.adjustmentsHorizontal,
