@@ -13,12 +13,17 @@ class Refresher extends HookConsumerWidget {
   final Future Function() onRefresh;
   final ScrollController controller;
 
+  /// Whether the browser arm runs. Defaults to [kIsWeb] so a test can reach
+  /// the web branch on the VM by passing `true`.
+  final bool isWeb;
+
   const Refresher({
     super.key,
     required this.onRefresh,
     required this.controller,
     this.child,
     this.slivers,
+    this.isWeb = kIsWeb,
   }) : assert(child != null || slivers != null, 'Provide child or slivers');
 
   List<Widget> _slivers(BoxConstraints constraints) {
@@ -35,7 +40,7 @@ class Refresher extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (kIsWeb) {
+    if (isWeb) {
       return ScrollToHideNavbar(
         controller: controller,
         child: LayoutBuilder(

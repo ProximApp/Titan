@@ -8,6 +8,7 @@ import 'package:titan/booking/ui/calendar/calendar_dialog.dart';
 import 'package:titan/generated/openapi.models.swagger.dart';
 import 'package:titan/navigation/providers/is_web_format_provider.dart';
 import 'package:titan/tools/constants.dart';
+import 'package:intl/intl.dart';
 import 'package:syncfusion_flutter_calendar/calendar.dart';
 
 class Calendar extends HookConsumerWidget {
@@ -21,6 +22,10 @@ class Calendar extends HookConsumerWidget {
         : ref.watch(confirmedBookingListProvider);
     final isWebFormat = ref.watch(isWebFormatProvider);
     final CalendarController calendarController = CalendarController();
+    // Syncfusion formats some accessibility labels with DateFormat() and no
+    // locale, so those labels follow Intl.defaultLocale instead of the widget
+    // locale. Keep it in sync with the resolved app locale.
+    Intl.defaultLocale = Localizations.localeOf(context).toString();
 
     void calendarTapped(CalendarTapDetails details, BuildContext context) {
       if (details.targetElement == CalendarElement.appointment ||

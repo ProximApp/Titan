@@ -4,7 +4,8 @@ import 'package:titan/l10n/app_localizations.dart';
 import 'package:titan/tools/ui/builders/waiting_button.dart';
 
 class Consts {
-  Consts._();
+  @visibleForTesting
+  const Consts();
 
   static const double padding = 20.0;
   static const double avatarRadius = 50.0;
@@ -18,12 +19,19 @@ class CustomDialogBox extends StatelessWidget {
   final Function() onYes;
   final Function()? onNo;
 
+  /// What a tap on the dimmed area does. The default closes the route, which
+  /// is right for the `showDialog` call sites this box was written for; a box
+  /// mounted inline (the navigation shell's logout prompt) passes its own, so
+  /// tapping behind it does not pop the page it sits on.
+  final VoidCallback? onBarrierTap;
+
   const CustomDialogBox({
     super.key,
     required this.title,
     required this.descriptions,
     required this.onYes,
     this.onNo,
+    this.onBarrierTap,
     this.yesText,
     this.noText,
   });
@@ -31,9 +39,7 @@ class CustomDialogBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () {
-        Navigator.of(context).pop();
-      },
+      onTap: onBarrierTap ?? () => Navigator.of(context).pop(),
       child: Container(
         color: Colors.black54,
         child: GestureDetector(

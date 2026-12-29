@@ -52,16 +52,13 @@ class HeroIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = this.style ?? HeroIconStyle.outline;
-    final source = switch (style) {
-      HeroIconStyle.outline => icon.outline,
-      HeroIconStyle.solid => icon.solid,
-    };
     assert(
-      source != null,
+      style == HeroIconStyle.outline || icon.solid != null,
       'HeroIcons.${icon.name} has no ${style.name} variant. Add it under '
       '`${style.name}:` in tool/heroicons.yaml and re-run '
       '`dart run tool/gen_heroicons.dart`.',
     );
+    final source = heroIconSource(icon, style);
 
     final size = this.size ?? IconTheme.of(context).size ?? 24.0;
 
@@ -71,10 +68,7 @@ class HeroIcon extends StatelessWidget {
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: SvgPicture.string(
-            // Falling back to the outline drawing keeps a missing variant from
-            // becoming a blank hole in a release build; the assertion above is
-            // what surfaces it during development.
-            source ?? icon.outline,
+            source,
             colorFilter: ColorFilter.mode(
               color ?? IconTheme.of(context).color ?? Colors.black,
               BlendMode.srcIn,
@@ -87,6 +81,18 @@ class HeroIcon extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// Falling back to the outline drawing keeps a missing variant from becoming
+  /// a blank hole in a release build; the assertion above is what surfaces it
+  /// during development.
+  @visibleForTesting
+  static String heroIconSource(HeroIcons icon, HeroIconStyle style) {
+    final source = switch (style) {
+      HeroIconStyle.outline => icon.outline,
+      HeroIconStyle.solid => icon.solid,
+    };
+    return source ?? icon.outline;
   }
 
   @override

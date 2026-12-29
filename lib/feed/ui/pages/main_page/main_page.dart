@@ -59,15 +59,18 @@ class FeedMainPage extends HookConsumerWidget {
 
                 Row(
                   children: [
-                    Text(
-                      localizeWithContext.feedNews,
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        color: ColorConstants.title,
+                    Expanded(
+                      child: Text(
+                        localizeWithContext.feedNews,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                          color: ColorConstants.title,
+                        ),
                       ),
                     ),
-                    Spacer(),
                     IconButton(
                       icon: HeroIcon(
                         HeroIcons.adjustmentsHorizontal,

@@ -8,9 +8,8 @@ class NavbarVisibilityNotifier extends Notifier<bool> {
 
   void _updateState(bool visible) {
     lastRequestedState = visible;
-    if (state != visible) {
-      state = visible;
-    }
+    if (!ref.mounted || state == visible) return;
+    state = visible;
   }
 
   void show() => _updateState(true);
@@ -21,6 +20,7 @@ class NavbarVisibilityNotifier extends Notifier<bool> {
 
   void forceShow() {
     lastRequestedState = true;
+    if (!ref.mounted) return;
     state = true;
   }
 
@@ -30,7 +30,7 @@ class NavbarVisibilityNotifier extends Notifier<bool> {
   }
 
   void showTemporarily() {
-    if (!state) {
+    if (ref.mounted && !state) {
       forceShow();
     }
   }

@@ -87,16 +87,27 @@ class ProductChoiceButton extends HookConsumerWidget {
                       .amapUpdatingError;
                   final addingErrorMsg = AppLocalizations.of(context)!
                       .amapAddingError;
+                  final previousAmount = isEdit
+                      ? ref
+                            .read(userOrderListProvider)
+                            .value
+                            ?.where((e) => e.orderId == order.orderId)
+                            .firstOrNull
+                            ?.amount
+                      : null;
                   final value = isEdit
                       ? await orderListNotifier.updateOrder(newOrder)
                       : await orderListNotifier.addOrder(
                           newOrder.toOrderBase(),
                         );
                   if (value) {
+                    final balanceDelta = isEdit
+                        ? (previousAmount ?? order.amount) - order.amount
+                        : -order.amount;
+                    if (balanceDelta != 0) {
+                      userAmountNotifier.updateCash(balanceDelta.toDouble());
+                    }
                     QR.back();
-                    userAmountNotifier.updateCash(
-                      (order.amount - order.amount).toDouble(),
-                    );
                     if (isEdit) {
                       displayToastWithContext(TypeMsg.msg, updatedOrderMsg);
                     } else {
@@ -112,7 +123,7 @@ class ProductChoiceButton extends HookConsumerWidget {
                 }
               },
               child: Text(
-                "${AppLocalizations.of(context)!.amapConfirm} (${order.amount.toStringAsFixed(2)}€)",
+                "${AppLocalizations.of(context)!.amapConfirm} (${(order.amount / 100).toStringAsFixed(2)}€)",
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w700,

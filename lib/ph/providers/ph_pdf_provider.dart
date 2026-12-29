@@ -1,8 +1,28 @@
 import 'dart:typed_data';
 
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:pdfx/pdfx.dart';
 import 'package:titan/generated/openapi.swagger.dart';
+import 'package:titan/tools/pdfjs/pdf_js.dart';
 import 'package:titan/tools/repository/repository.dart';
+
+/// Opens the PH pdf bytes for a [PdfView], failing inside the returned future
+/// on platforms pdfx does not support instead of throwing asynchronously.
+///
+/// The optional callbacks let tests cover the supported path on hosts where
+/// pdfx itself cannot run.
+Future<PdfDocument> openPhPdf(
+  Uint8List bytes, {
+  Future<void> Function()? prepare,
+  Future<bool> Function()? supportsPdf,
+  Future<PdfDocument> Function(Uint8List)? openDocument,
+}) async {
+  await (prepare ?? ensurePdfJs)();
+  if (!await (supportsPdf ?? hasPdfSupport)()) {
+    throw UnsupportedError('PDF viewing is not supported on this platform');
+  }
+  return (openDocument ?? PdfDocument.openData)(bytes);
+}
 
 class PhPdf extends AsyncNotifier<Uint8List> {
   PhPdf(this.phId);

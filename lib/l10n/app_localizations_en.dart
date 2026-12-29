@@ -2812,6 +2812,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paiementRefundAction => 'Refund';
 
   @override
+  String get paiementRefundError => 'Error while refunding';
+
+  @override
   String get paiementRefundedThe => 'Refunded on';
 
   @override

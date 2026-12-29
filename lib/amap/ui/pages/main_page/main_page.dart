@@ -85,7 +85,7 @@ class AmapMainPage extends HookConsumerWidget {
                     child: AsyncChild(
                       value: balance,
                       builder: (context, s) => Text(
-                        "${AppLocalizations.of(context)!.amapAmount} : ${s.balance.toStringAsFixed(2)}€",
+                        "${AppLocalizations.of(context)!.amapAmount} : ${(s.balance / 100).toStringAsFixed(2)}€",
                         style: const TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
@@ -234,6 +234,8 @@ class AmapMainPage extends HookConsumerWidget {
                               await deliveryProductListNotifier.loadProductList(
                                 delivery.products ?? [],
                               );
+                              animation.value = 0;
+                              showPanel.value = false;
                               QR.to(AmapRouter.root + AmapRouter.listProduct);
                             } else {
                               displayToastWithoutContext(
