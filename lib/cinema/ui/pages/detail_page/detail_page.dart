@@ -20,12 +20,35 @@ import 'package:titan/tools/ui/layouts/horizontal_list_view.dart';
 import 'package:qlevar_router/qlevar_router.dart';
 import 'package:titan/l10n/app_localizations.dart';
 
-class DetailPage extends HookConsumerWidget {
-  const DetailPage({super.key});
+class DetailDeepLinkPage extends HookConsumerWidget {
+  const DetailDeepLinkPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final session = ref.watch(sessionProvider);
+    final sessionId = QR.params['sessionId']?.toString() ?? '';
+    final sessionAsync = ref.watch(sessionByIdProvider(sessionId));
+    return sessionAsync.when(
+      data: (session) => DetailPage(sessionOverride: session),
+      loading: () =>
+          const Scaffold(body: Center(child: CircularProgressIndicator())),
+      error: (error, stackTrace) => Scaffold(
+        body: Center(
+          child: Text(AppLocalizations.of(context)!.cinemaNoSession),
+        ),
+      ),
+    );
+  }
+}
+
+class DetailPage extends HookConsumerWidget {
+  final CineSessionComplete? sessionOverride;
+
+  const DetailPage({super.key, this.sessionOverride});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final CineSessionComplete session =
+        sessionOverride ?? ref.watch(sessionProvider);
     final sessionPoster = ref.watch(
       sessionPosterMapProvider.select((value) => value[session.id]),
     );

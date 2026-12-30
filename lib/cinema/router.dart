@@ -22,6 +22,8 @@ class CinemaRouter {
   static const String admin = '/admin';
   static const String addEdit = '/add_edit';
   static const String detail = '/detail';
+  static String detailPath(String sessionId) =>
+      '$root$detail/${Uri.encodeComponent(sessionId)}';
   static final Module module = Module(
     getName: (context) => AppLocalizations.of(context)!.moduleCinema,
     getDescription: (context) =>
@@ -29,6 +31,20 @@ class CinemaRouter {
     root: CinemaRouter.root,
   );
   CinemaRouter(this.ref);
+
+  QRoute detailRoute() => QRoute(
+    name: "cinema_detail",
+    path: '$root$detail/:sessionId',
+    builder: () => detail_page.DetailDeepLinkPage(),
+    middleware: [
+      AuthenticatedMiddleware(ref),
+      DeferredLoadingMiddleware(detail_page.loadLibrary),
+    ],
+    pageType: QCustomPage(
+      transitionsBuilder: (_, animation, _, child) =>
+          FadeTransition(opacity: animation, child: child),
+    ),
+  );
 
   QRoute route() => QRoute(
     name: "cinema",
