@@ -1740,6 +1740,7 @@
   "ticketsEndDateLabel": "Date de fermeture de la billetterie",
   "ticketsTitleRequired": "Le titre est obligatoire",
   "ticketsStartDateRequired": "La date de début est obligatoire",
+  "ticketsCloseBeforeOpening": "La date de fermeture doit être après la date d'ouverture",
   "ticketsCategoriesRequired": "Au moins une catégorie est obligatoire",
   "ticketsSessionsRequired": "Au moins une session est obligatoire",
   "ticketsSave": "Enregistrer la billetterie",

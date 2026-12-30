@@ -9142,6 +9142,12 @@ abstract class AppLocalizations {
   /// **'La date de début est obligatoire'**
   String get ticketsStartDateRequired;
 
+  /// No description provided for @ticketsCloseBeforeOpening.
+  ///
+  /// In fr, this message translates to:
+  /// **'La date de fermeture doit être après la date d\'ouverture'**
+  String get ticketsCloseBeforeOpening;
+
   /// No description provided for @ticketsCategoriesRequired.
   ///
   /// In fr, this message translates to:

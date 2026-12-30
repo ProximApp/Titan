@@ -4773,6 +4773,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ticketsStartDateRequired => 'La date de début est obligatoire';
 
   @override
+  String get ticketsCloseBeforeOpening =>
+      'La date de fermeture doit être après la date d\'ouverture';
+
+  @override
   String get ticketsCategoriesRequired =>
       'Au moins une catégorie est obligatoire';
 

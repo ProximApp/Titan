@@ -1732,6 +1732,7 @@
   "ticketsEndDateLabel": "Ticketing closing date",
   "ticketsTitleRequired": "Title is required",
   "ticketsStartDateRequired": "Start date is required",
+  "ticketsCloseBeforeOpening": "The closing date must be after the opening date",
   "ticketsCategoriesRequired": "At least one category is required",
   "ticketsSessionsRequired": "At least one session is required",
   "ticketsSave": "Save tickets",

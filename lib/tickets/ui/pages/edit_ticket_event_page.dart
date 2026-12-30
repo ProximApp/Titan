@@ -100,14 +100,14 @@ class _EditTicketEventForm extends HookConsumerWidget {
     final placesController = useTextEditingController(
       text: ticketEvent.quota?.toString() ?? '',
     );
+    final initialStartDate = dateFormatter.format(ticketEvent.openDatetime);
+    final initialEndDate = ticketEvent.closeDatetime != null
+        ? dateFormatter.format(ticketEvent.closeDatetime!)
+        : '';
     final startDateController = useTextEditingController(
-      text: dateFormatter.format(ticketEvent.openDatetime),
+      text: initialStartDate,
     );
-    final endDateController = useTextEditingController(
-      text: ticketEvent.closeDatetime != null
-          ? dateFormatter.format(ticketEvent.closeDatetime!)
-          : '',
-    );
+    final endDateController = useTextEditingController(text: initialEndDate);
     // The date rows show their value as a subtitle, so they have to rebuild
     // when the picker writes back into the controller.
     final startDate = useValueListenable(startDateController).text;
@@ -164,12 +164,28 @@ class _EditTicketEventForm extends HookConsumerWidget {
       final DateTime openDatetime;
       DateTime? closeDatetime;
       try {
-        openDatetime = dateFormatter.parse(startDateController.text);
+        // An untouched date is sent back as it was, seconds included.
+        openDatetime = startDateController.text == initialStartDate
+            ? ticketEvent.openDatetime
+            : dateFormatter.parse(startDateController.text);
         if (endDateController.text.trim().isNotEmpty) {
-          closeDatetime = dateFormatter.parse(endDateController.text);
+          closeDatetime = endDateController.text == initialEndDate
+              ? ticketEvent.closeDatetime
+              : dateFormatter.parse(endDateController.text);
         }
       } catch (e) {
         displayToast(context, TypeMsg.error, "${l10n.othersError}: $e");
+        return;
+      }
+      // Events saved with such dates before they were refused can still be
+      // edited otherwise.
+      final areDatesEdited =
+          openDatetime != ticketEvent.openDatetime ||
+          closeDatetime != ticketEvent.closeDatetime;
+      if (areDatesEdited &&
+          closeDatetime != null &&
+          !closeDatetime.isAfter(openDatetime)) {
+        displayToast(context, TypeMsg.error, l10n.ticketsCloseBeforeOpening);
         return;
       }
       if (!formKey.currentState!.validate()) {

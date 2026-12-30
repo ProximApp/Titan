@@ -4716,6 +4716,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ticketsStartDateRequired => 'Start date is required';
 
   @override
+  String get ticketsCloseBeforeOpening =>
+      'The closing date must be after the opening date';
+
+  @override
   String get ticketsCategoriesRequired => 'At least one category is required';
 
   @override

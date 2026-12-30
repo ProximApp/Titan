@@ -192,6 +192,16 @@ class CreateTicketEventPage extends HookConsumerWidget {
                             );
                           }
 
+                          if (closeDatetime != null &&
+                              !closeDatetime.isAfter(openDatetime)) {
+                            displayToast(
+                              context,
+                              TypeMsg.error,
+                              l10n.ticketsCloseBeforeOpening,
+                            );
+                            return;
+                          }
+
                           // Nombre de places optionnel (null si vide)
                           int? quota;
                           if (placesController.text.trim().isNotEmpty) {

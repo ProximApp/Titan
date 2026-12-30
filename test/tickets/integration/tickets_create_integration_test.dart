@@ -145,6 +145,49 @@ void main() {
     await tester.pump();
   });
 
+  testWidgets('the closing date must be after the opening one', (tester) async {
+    final container = sellerContainer();
+    when(
+      () =>
+          scaffold.repository.ticketsAdminEventsPost(body: any(named: 'body')),
+    ).thenAnswer((_) async => chopperResponse(EventAdmin.empty()));
+
+    await pumpCreate(tester, container);
+
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'Gala 2026');
+    await tester.enterText(fields.at(2), '10/01/2026 18:00');
+    await tester.enterText(fields.at(4), 'Normal');
+    await tester.enterText(fields.at(5), '5');
+    await tester.enterText(fields.at(6), 'Saturday');
+    await tester.enterText(fields.at(7), '10/03/2026 20:00');
+
+    for (final closing in ['09/30/2026 18:00', '10/01/2026 18:00']) {
+      await tester.ensureVisible(fields.at(3));
+      await tester.enterText(fields.at(3), closing);
+      await tapSave(tester);
+
+      expect(
+        find.text('The closing date must be after the opening date'),
+        findsOneWidget,
+      );
+      await scaffold.drainToast(tester);
+    }
+    verifyNever(
+      () =>
+          scaffold.repository.ticketsAdminEventsPost(body: any(named: 'body')),
+    );
+
+    await tester.ensureVisible(fields.at(3));
+    await tester.enterText(fields.at(3), '10/01/2026 18:01');
+    await tapSave(tester);
+    verify(
+      () =>
+          scaffold.repository.ticketsAdminEventsPost(body: any(named: 'body')),
+    ).called(1);
+    await scaffold.drainToast(tester);
+  });
+
   testWidgets('the extra question section collects typed questions', (
     tester,
   ) async {
