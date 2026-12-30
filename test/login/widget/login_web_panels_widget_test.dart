@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
@@ -299,21 +300,23 @@ void main() {
       await scaffold.unmountApp(tester);
     });
 
-    for (final (width, hasRightPanel) in [
-      (1280.0, true),
-      (900.0, true),
-      (899.0, false),
-      (564.0, false),
+    for (final (width, height, hasRightPanel) in [
+      (1280.0, 860.0, true),
+      (1024.0, 768.0, true),
+      (900.0, 750.0, true),
+      (899.0, 700.0, false),
+      // Too tall for the pictures
+      (1024.0, 1366.0, false),
+      (564.0, 860.0, false),
       // The narrowest window that gets the web layout
-      (501.0, false),
+      (501.0, 860.0, false),
     ]) {
       for (final language in ['fr', 'en']) {
-        testWidgets('fits a ${width.toInt()}px window in $language', (
-          tester,
-        ) async {
+        testWidgets('fits a ${width.toInt()}x${height.toInt()} window in '
+            '$language', (tester) async {
           await pumpWebSignIn(
             tester,
-            surface: ui.Size(width, 860),
+            surface: ui.Size(width, height),
             locale: Locale(language),
           );
 
@@ -326,6 +329,20 @@ void main() {
           final l10n = AppLocalizations.of(
             tester.element(find.byType(LeftPanel)),
           )!;
+          // The backdrop covers the window from its left side, and its shape
+          // starts at 38 % of the picture
+          final backdropWidth = math.max(width, height * 3200 / 1829);
+          final limit = hasRightPanel ? backdropWidth * 0.38 : width;
+          final backdrop = tester
+              .widgetList<Container>(find.byType(Container))
+              .map((container) => container.decoration)
+              .whereType<BoxDecoration>()
+              .map((decoration) => decoration.image)
+              .nonNulls;
+          expect(backdrop, hasLength(hasRightPanel ? 1 : 0));
+          if (hasRightPanel) {
+            expect(backdrop.single.alignment, Alignment.centerLeft);
+          }
           for (final text in [
             getAppName(),
             l10n.loginShortDescription,
@@ -333,11 +350,7 @@ void main() {
           ]) {
             final box = tester.getRect(find.text(text));
             expect(box.left, greaterThanOrEqualTo(0), reason: text);
-            expect(
-              box.right,
-              lessThanOrEqualTo(hasRightPanel ? width / 2 : width),
-              reason: text,
-            );
+            expect(box.right, lessThanOrEqualTo(limit), reason: text);
           }
 
           await scaffold.unmountApp(tester);

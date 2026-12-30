@@ -83,29 +83,26 @@ class LeftPanel extends HookConsumerWidget {
                   children: [
                     Image.asset(getTitanLogo(), width: 70, height: 70),
                     const SizedBox(width: 20),
-                    Text(
-                      getAppName(),
-                      style: TextStyle(
-                        fontSize: 30,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(width: 15),
-                    const Text(
-                      "-",
-                      style: TextStyle(
-                        fontSize: 25,
-                        color: ColorConstants.onTertiary,
-                      ),
-                    ),
-                    const SizedBox(width: 15),
-                    Text(
-                      AppLocalizations.of(context)!.loginShortDescription,
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: ColorConstants.onTertiary,
-                      ),
+                    // One below the other, clear of the backdrop on the right
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          getAppName(),
+                          style: const TextStyle(
+                            fontSize: 30,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Text(
+                          AppLocalizations.of(context)!.loginShortDescription,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: ColorConstants.onTertiary,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),

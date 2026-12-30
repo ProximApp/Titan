@@ -10,27 +10,41 @@ class WebSignIn extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SizedBox.expand(
-        child: Stack(
-          children: [
-            Container(
-              decoration: BoxDecoration(
-                image: DecorationImage(
-                  image: AssetImage('assets/${getBaseSchoolName()}/back.webp'),
-                  fit: BoxFit.cover,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            // Narrower, the pictures would squeeze the sign in and the
+            // backdrop would lie under its texts. Taller, the backdrop would
+            // not reach the white title of the pictures
+            final hasPictures =
+                constraints.maxWidth >= 900 &&
+                constraints.maxWidth >= constraints.maxHeight * 1.2;
+            return Stack(
+              children: [
+                if (hasPictures)
+                  Container(
+                    decoration: BoxDecoration(
+                      image: DecorationImage(
+                        image: AssetImage(
+                          'assets/${getBaseSchoolName()}/back.webp',
+                        ),
+                        fit: BoxFit.cover,
+                        // Cut on the right, which keeps its shape clear of
+                        // the sign in when the window is not wide
+                        alignment: Alignment.centerLeft,
+                      ),
+                    ),
+                  )
+                else
+                  const SizedBox.expand(),
+                Row(
+                  children: [
+                    const Expanded(child: LeftPanel()),
+                    if (hasPictures) const Expanded(child: RightPanel()),
+                  ],
                 ),
-              ),
-            ),
-            LayoutBuilder(
-              builder: (context, constraints) => Row(
-                children: [
-                  const Expanded(child: LeftPanel()),
-                  // Only decorative: narrower, it would squeeze the sign in
-                  if (constraints.maxWidth >= 900)
-                    const Expanded(child: RightPanel()),
-                ],
-              ),
-            ),
-          ],
+              ],
+            );
+          },
         ),
       ),
     );
