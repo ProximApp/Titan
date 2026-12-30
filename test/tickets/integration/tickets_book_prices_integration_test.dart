@@ -172,4 +172,80 @@ void main() {
       {'question_id': 'Age', 'answer': 20},
     ]);
   });
+
+  /// The amount on the "Total" line.
+  String total(WidgetTester tester) => tester
+      .widget<Text>(
+        find
+            .descendant(
+              of: find
+                  .ancestor(of: find.text('Total'), matching: find.byType(Row))
+                  .first,
+              matching: find.byType(Text),
+            )
+            .last,
+      )
+      .data!;
+
+  testWidgets('the total follows the answers to paid questions', (
+    tester,
+  ) async {
+    await pumpBook(
+      tester,
+      questions: [question('Name on the card', AnswerType.text, price: 230)],
+    );
+    expect(total(tester), '5.5€');
+    expect(find.text('+ 2.3€'), findsOneWidget);
+
+    await type(tester, 'Alice');
+    expect(total(tester), '7.8€');
+
+    await type(tester, ' ');
+    expect(total(tester), '5.5€');
+  });
+
+  testWidgets('answering No to a paid question is charged like a Yes', (
+    tester,
+  ) async {
+    await pumpBook(
+      tester,
+      questions: [question('Drink?', AnswerType.boolean, price: 200)],
+    );
+    await tester.tap(find.text('No'));
+    await settle(tester, frames: 4);
+
+    expect(total(tester), '7.5€');
+  });
+
+  testWidgets('a free question announces no price', (tester) async {
+    await pumpBook(tester, questions: [question('Name', AnswerType.text)]);
+
+    expect(find.textContaining('+ '), findsNothing);
+  });
+
+  testWidgets('a paid answer on a free category asks for a payment method', (
+    tester,
+  ) async {
+    await pumpBook(
+      tester,
+      categoryPrice: 0,
+      questions: [question('Name', AnswerType.text, price: 300)],
+    );
+    expect(find.text('Payment method'), findsNothing);
+
+    await type(tester, 'Alice');
+    expect(find.text('Payment method'), findsOneWidget);
+  });
+
+  testWidgets('the balance is compared with the whole total', (tester) async {
+    await pumpBook(
+      tester,
+      balance: 600,
+      questions: [question('Name', AnswerType.text, price: 100)],
+    );
+    expect(find.text('Insufficient Funds'), findsNothing);
+
+    await type(tester, 'Alice');
+    expect(find.text('Insufficient Funds'), findsOneWidget);
+  });
 }

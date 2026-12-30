@@ -156,6 +156,13 @@ class _TicketEventContent extends HookConsumerWidget {
       _unreadableAnswer,
     );
 
+    // What the backend charges: the category, plus every question answered,
+    // whatever the answer is.
+    final totalCents = answeredQuestions.fold(
+      selectedCategory.value?.price ?? 0,
+      (total, question) => total + (question.price ?? 0),
+    );
+
     // Helper to build answers list from answersMap
     List<AnswerCreate> buildAnswersList() {
       return answeredQuestions
@@ -579,7 +586,7 @@ class _TicketEventContent extends HookConsumerWidget {
                           ?.copyWith(color: ColorConstants.onTertiary),
                     ),
                     Text(
-                      '${selectedCategory.value!.priceInEuros}€',
+                      '${totalCents / 100}€',
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         color: ColorConstants.main,
                         fontWeight: FontWeight.bold,
@@ -589,7 +596,7 @@ class _TicketEventContent extends HookConsumerWidget {
                 ),
                 const SizedBox(height: 16),
                 // Only show payment method if price > 0
-                if (selectedCategory.value!.priceInEuros > 0) ...[
+                if (totalCents > 0) ...[
                   Text(
                     l10n.ticketsPaymentMethod,
                     style: Theme.of(context).textTheme.labelLarge
@@ -665,10 +672,8 @@ class _TicketEventContent extends HookConsumerWidget {
                             final canPayOk = canPayResult?.success ?? false;
                             final balanceInCents =
                                 walletAsync.value?.balance ?? 0;
-                            final categoryPriceCents =
-                                selectedCategory.value?.price ?? 0;
                             final hasInsufficientBalance =
-                                canPayOk && balanceInCents < categoryPriceCents;
+                                canPayOk && balanceInCents < totalCents;
                             final isDisabled =
                                 !canPayOk || hasInsufficientBalance;
                             final isSelected =
@@ -884,6 +889,7 @@ class _QuestionAnswerField extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final isRequired = question.required;
+    final price = question.price ?? 0;
     final hasError =
         isRequired &&
         (value == null || (value is String && value.trim().isEmpty));
@@ -891,12 +897,30 @@ class _QuestionAnswerField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          '${question.question}${isRequired ? ' *' : ''}',
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: hasError ? ColorConstants.error : ColorConstants.onTertiary,
-            fontWeight: isRequired ? FontWeight.w500 : FontWeight.normal,
-          ),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                '${question.question}${isRequired ? ' *' : ''}',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: hasError
+                      ? ColorConstants.error
+                      : ColorConstants.onTertiary,
+                  fontWeight: isRequired ? FontWeight.w500 : FontWeight.normal,
+                ),
+              ),
+            ),
+            if (price > 0) ...[
+              const SizedBox(width: 8),
+              Text(
+                '+ ${price / 100}€',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: ColorConstants.main,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ],
         ),
         const SizedBox(height: 8),
         _buildAnswerInput(context, l10n, isRequired),
