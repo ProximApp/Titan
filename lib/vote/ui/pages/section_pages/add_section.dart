@@ -7,7 +7,6 @@ import 'package:titan/tools/ui/layouts/add_edit_button_layout.dart';
 import 'package:titan/tools/ui/widgets/align_left_text.dart';
 import 'package:titan/tools/ui/builders/waiting_button.dart';
 import 'package:titan/tools/ui/widgets/text_entry.dart';
-import 'package:titan/vote/providers/sections_list_provider.dart';
 import 'package:titan/vote/providers/sections_provider.dart';
 import 'package:titan/vote/ui/vote.dart';
 import 'package:qlevar_router/qlevar_router.dart';
@@ -18,9 +17,7 @@ class AddSectionPage extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final sectionListNotifier = ref.read(sectionListProvider.notifier);
     final sectionsNotifier = ref.read(sectionsProvider.notifier);
-    final sections = ref.watch(sectionsProvider);
     final key = GlobalKey<FormState>();
     final name = useTextEditingController();
     final description = useTextEditingController();
@@ -68,9 +65,6 @@ class AddSectionPage extends HookConsumerWidget {
                       );
                       if (value) {
                         QR.back();
-                        sections.whenData((value) {
-                          sectionListNotifier.addT(value.last);
-                        });
                         displayVoteToastWithContext(
                           TypeMsg.msg,
                           addedSectionMsg,
