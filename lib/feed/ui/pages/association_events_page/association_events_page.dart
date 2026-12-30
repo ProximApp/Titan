@@ -3,12 +3,16 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:titan/admin/providers/my_association_list_provider.dart';
 import 'package:titan/feed/providers/association_event_list_provider.dart';
+import 'package:titan/feed/providers/feed_requests_provider.dart';
+import 'package:titan/feed/providers/news_list_provider.dart';
 import 'package:titan/feed/ui/feed.dart';
 import 'package:titan/feed/ui/pages/association_events_page/association_event_card.dart';
+import 'package:titan/generated/openapi.enums.swagger.dart';
 import 'package:titan/generated/openapi.models.swagger.dart';
 import 'package:titan/l10n/app_localizations.dart';
 import 'package:titan/navigation/ui/scroll_to_hide_navbar.dart';
 import 'package:titan/tools/constants.dart';
+import 'package:titan/tools/functions.dart';
 import 'package:titan/tools/ui/builders/async_child.dart';
 import 'package:titan/tools/ui/layouts/refresher.dart';
 import 'package:titan/tools/ui/styleguide/horizontal_multi_select.dart';
@@ -35,7 +39,25 @@ class ManageAssociationEventPage extends HookConsumerWidget {
       return null;
     }, [selectedAssociation.value]);
 
+    final canManageEvents = ref.watch(canManageEventsProvider);
+
     final localizeWithContext = AppLocalizations.of(context)!;
+
+    Future<void> deleteEvent(EventCompleteTicketUrl event) async {
+      // The page may be closed before the event is deleted
+      final newsListNotifier = ref.read(newsListProvider.notifier);
+      final deleted = await associationEventsListNotifier.deleteEvent(event);
+      if (context.mounted) {
+        displayToast(
+          context,
+          deleted ? TypeMsg.msg : TypeMsg.error,
+          deleted
+              ? localizeWithContext.eventDeletedEvent
+              : localizeWithContext.eventDeletingError,
+        );
+      }
+      if (deleted) await newsListNotifier.loadNewsList();
+    }
 
     return FeedTemplate(
       child: Refresher(
@@ -99,7 +121,16 @@ class ManageAssociationEventPage extends HookConsumerWidget {
                       child: Column(
                         children: [
                           ...eventList.map(
-                            (event) => AssociationEventCard(event: event),
+                            (event) => AssociationEventCard(
+                              event: event,
+                              // Once answered, an event can only be deleted by
+                              // those who manage the calendar
+                              onDelete:
+                                  event.decision == Decision.pending ||
+                                      canManageEvents
+                                  ? () => deleteEvent(event)
+                                  : null,
+                            ),
                           ),
                           const SizedBox(height: 80),
                         ],
