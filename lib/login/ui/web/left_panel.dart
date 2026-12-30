@@ -129,10 +129,7 @@ class LeftPanel extends HookConsumerWidget {
                   ref
                       .watch(authTokenProvider)
                       .when(
-                        data: (token) async {
-                          // The session builds the navigator again: leave
-                          // this page afterwards
-                          await WidgetsBinding.instance.endOfFrame;
+                        data: (token) {
                           // Waits for the user, then opens the page
                           // asked for
                           QR.to(AppRouter.loading);

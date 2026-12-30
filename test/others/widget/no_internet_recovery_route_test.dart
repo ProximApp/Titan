@@ -58,6 +58,9 @@ void main() {
       await settle(tester, frames: 4);
     }
 
+    // The end of the transition
+    await settle(tester, frames: 30);
+
     expect(QR.currentPath, HomeRouter.root);
     expect(find.byType(HomePage), findsOneWidget);
     expect(find.byType(NoInternetPage), findsNothing);

@@ -54,9 +54,6 @@ class NoInternetPage extends HookConsumerWidget {
                         .restoreSession();
                     if (!isSettled) return;
                   }
-                  // The navigation bar appears with the session, which builds
-                  // the navigator again on this page: leave it afterwards
-                  await WidgetsBinding.instance.endOfFrame;
                   // Waits for the user, then opens the page first asked for
                   QR.to(AppRouter.loading);
                 },

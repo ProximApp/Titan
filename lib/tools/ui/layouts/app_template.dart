@@ -13,17 +13,9 @@ class AppTemplate extends HookConsumerWidget {
     final isLoggedIn = ref.watch(isLoggedInProvider);
     final check = ref.watch(isTitanUpToDateProvider);
 
-    return check.maybeWhen(
-      data: (value) {
-        if (!value) {
-          return child;
-        }
-        if (!isLoggedIn) {
-          return child;
-        }
-        return NavigationTemplate(child: child);
-      },
-      orElse: () => child,
+    return NavigationTemplate(
+      isShown: isLoggedIn && check.value == true && !check.isLoading,
+      child: child,
     );
   }
 }
