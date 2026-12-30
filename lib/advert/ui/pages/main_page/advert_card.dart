@@ -177,11 +177,10 @@ class AdvertCard extends HookConsumerWidget {
     final title = advert.title.trim();
     final content = advert.content.trim();
 
-    final fullText = title.isNotEmpty ? '$title $content' : content;
-
     const maxLength = 100;
 
-    final isLong = fullText.length > maxLength;
+    // The title is always shown in full, only the content is cut.
+    final isLong = content.length > maxLength;
 
     String displayContent;
     if (isLong && !isExpanded.value) {
