@@ -5719,6 +5719,7 @@ UserStore _$UserStoreFromJson(Map<String, dynamic> json) => UserStore(
   canSeeHistory: json['can_see_history'] as bool? ?? false,
   canCancel: json['can_cancel'] as bool? ?? false,
   canManageSellers: json['can_manage_sellers'] as bool? ?? false,
+  canManageEvents: json['can_manage_events'] as bool? ?? false,
 );
 
 Map<String, dynamic> _$UserStoreToJson(UserStore instance) => <String, dynamic>{
@@ -5733,6 +5734,7 @@ Map<String, dynamic> _$UserStoreToJson(UserStore instance) => <String, dynamic>{
   'can_see_history': instance.canSeeHistory,
   'can_cancel': instance.canCancel,
   'can_manage_sellers': instance.canManageSellers,
+  'can_manage_events': instance.canManageEvents,
 };
 
 UserTicket _$UserTicketFromJson(Map<String, dynamic> json) => UserTicket(

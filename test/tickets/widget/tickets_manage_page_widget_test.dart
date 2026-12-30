@@ -42,7 +42,7 @@ void main() {
   });
 
   UserStore store(String id, String name) =>
-      UserStore.empty().copyWith(id: id, name: name);
+      UserStore.empty().copyWith(canManageEvents: true, id: id, name: name);
 
   void stubStoreEvents() {
     when(

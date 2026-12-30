@@ -32749,6 +32749,7 @@ class UserStore {
     canSeeHistory: false,
     canCancel: false,
     canManageSellers: false,
+    canManageEvents: false,
   );
   const UserStore({
     required this.name,
@@ -32762,6 +32763,7 @@ class UserStore {
     required this.canSeeHistory,
     required this.canCancel,
     required this.canManageSellers,
+    required this.canManageEvents,
   });
 
   factory UserStore.fromJson(Map<String, dynamic> json) =>
@@ -32801,6 +32803,8 @@ class UserStore {
     defaultValue: false,
   )
   final bool canManageSellers;
+  @JsonKey(name: 'can_manage_events', includeIfNull: false, defaultValue: false)
+  final bool canManageEvents;
   static const fromJsonFactory = _$UserStoreFromJson;
 
   @override
@@ -32855,6 +32859,11 @@ class UserStore {
                 const DeepCollectionEquality().equals(
                   other.canManageSellers,
                   canManageSellers,
+                )) &&
+            (identical(other.canManageEvents, canManageEvents) ||
+                const DeepCollectionEquality().equals(
+                  other.canManageEvents,
+                  canManageEvents,
                 )));
   }
 
@@ -32874,6 +32883,7 @@ class UserStore {
       const DeepCollectionEquality().hash(canSeeHistory) ^
       const DeepCollectionEquality().hash(canCancel) ^
       const DeepCollectionEquality().hash(canManageSellers) ^
+      const DeepCollectionEquality().hash(canManageEvents) ^
       runtimeType.hashCode;
 }
 
@@ -32890,6 +32900,7 @@ extension $UserStoreExtension on UserStore {
     bool? canSeeHistory,
     bool? canCancel,
     bool? canManageSellers,
+    bool? canManageEvents,
   }) {
     return UserStore(
       name: name ?? this.name,
@@ -32903,6 +32914,7 @@ extension $UserStoreExtension on UserStore {
       canSeeHistory: canSeeHistory ?? this.canSeeHistory,
       canCancel: canCancel ?? this.canCancel,
       canManageSellers: canManageSellers ?? this.canManageSellers,
+      canManageEvents: canManageEvents ?? this.canManageEvents,
     );
   }
 
@@ -32918,6 +32930,7 @@ extension $UserStoreExtension on UserStore {
     Wrapped<bool>? canSeeHistory,
     Wrapped<bool>? canCancel,
     Wrapped<bool>? canManageSellers,
+    Wrapped<bool>? canManageEvents,
   }) {
     return UserStore(
       name: (name != null ? name.value : this.name),
@@ -32937,6 +32950,9 @@ extension $UserStoreExtension on UserStore {
       canManageSellers: (canManageSellers != null
           ? canManageSellers.value
           : this.canManageSellers),
+      canManageEvents: (canManageEvents != null
+          ? canManageEvents.value
+          : this.canManageEvents),
     );
   }
 }

@@ -6,7 +6,6 @@ import 'package:qlevar_router/qlevar_router.dart';
 import 'package:titan/feed/providers/association_event_list_provider.dart';
 import 'package:titan/l10n/app_localizations.dart';
 import 'package:titan/generated/openapi.swagger.dart';
-import 'package:titan/mypayment/providers/my_stores_provider.dart';
 import 'package:titan/navigation/ui/scroll_to_hide_navbar.dart';
 import 'package:titan/tickets/ui/components/session_card.dart';
 import 'package:titan/tickets/ui/components/tarif_card.dart';
@@ -16,6 +15,7 @@ import 'package:titan/tools/functions.dart';
 import 'package:titan/tools/ui/styleguide/horizontal_multi_select.dart';
 import 'package:titan/tools/ui/widgets/date_entry.dart';
 import 'package:titan/tools/ui/widgets/text_entry.dart';
+import 'package:titan/tickets/providers/can_manage_ticket_events_provider.dart';
 import 'package:titan/tickets/providers/ticket_event_list_provider.dart';
 
 class CreateTicketEventPage extends HookConsumerWidget {
@@ -30,13 +30,11 @@ class CreateTicketEventPage extends HookConsumerWidget {
     final formKey = useMemoized(GlobalKey<FormState>.new);
     final titleController = useTextEditingController();
     final placesController = useTextEditingController();
-    final myStores = ref.watch(myStoresProvider);
+    final stores = ref.watch(ticketEventStoresProvider);
     final associationEventsListNotifier = ref.watch(
       associationEventsListProvider.notifier,
     );
-    final selectedStore = useState<UserStore?>(
-      myStores.value?.isNotEmpty ?? false ? myStores.value?.first : null,
-    );
+    final selectedStore = useState<UserStore?>(stores.firstOrNull);
     final categories = useState<List<CategoryCreate>>([]);
     final sessions = useState<List<SessionCreate>>([]);
     final questions = useState<List<_QuestionFormData>>([]);
@@ -61,7 +59,7 @@ class CreateTicketEventPage extends HookConsumerWidget {
                   SizedBox(
                     height: 50,
                     child: HorizontalMultiSelect<UserStore>(
-                      items: myStores.value ?? [],
+                      items: stores,
                       selectedItem: selectedStore.value,
                       onItemSelected: (store) {
                         selectedStore.value = store;

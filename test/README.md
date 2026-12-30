@@ -823,9 +823,10 @@ real window and stays uncovered on the VM.
   construction).
 - `makeContainer` also takes `myStores:` (list of `UserStore`) and
   `storeSellers:` (map store-id → seller list) — the tickets admin gate
-  (`canManageTicketEventsProvider`) chains those two repository-backed
-  providers and the middleware evaluates them at deep-link time, so both
-  must be pre-seeded (the same deep-link-time gate trap).
+  (`canManageTicketEventsProvider`) reads `canManageEvents` on the user's
+  stores, which the scaffold fills from the user's own seller row like the
+  backend does. The middleware evaluates it at deep-link time, so it must be
+  pre-seeded (the same deep-link-time gate trap).
 - **`shellSetUp()`** — the standard preamble (binding init, `QR.reset`,
   shared-prefs mock, `stubInformation` + `stubFeed`); every shell file's
   `setUp` is now `scaffold = IntegrationScaffold(); scaffold.shellSetUp();`

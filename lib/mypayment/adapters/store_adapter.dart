@@ -14,6 +14,7 @@ extension $StoreToUserStore on Store {
       canSeeHistory: false,
       canCancel: false,
       canManageSellers: false,
+      canManageEvents: false,
     );
   }
 }
