@@ -17442,17 +17442,20 @@ Using this endpoint will invalidate existing transfer invitations.''',
   });
 
   ///Create Event
-  Future<chopper.Response<EventAdmin>> ticketsAdminEventsPost({
+  Future<chopper.Response<EventSimple>> ticketsAdminEventsPost({
     required EventCreate? body,
   }) {
-    generatedMapping.putIfAbsent(EventAdmin, () => EventAdmin.fromJsonFactory);
+    generatedMapping.putIfAbsent(
+      EventSimple,
+      () => EventSimple.fromJsonFactory,
+    );
 
     return _ticketsAdminEventsPost(body: body);
   }
 
   ///Create Event
   @POST(path: '/tickets/admin/events', optionalBody: true)
-  Future<chopper.Response<EventAdmin>> _ticketsAdminEventsPost({
+  Future<chopper.Response<EventSimple>> _ticketsAdminEventsPost({
     @Body() required EventCreate? body,
     @chopper.Tag()
     SwaggerMetaData swaggerMetaData = const SwaggerMetaData(

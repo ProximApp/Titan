@@ -25,15 +25,6 @@ extension $EventAdmin on EventAdmin {
     disabled: disabled,
   );
 
-  EventSimple toEventSimple() => EventSimple(
-    id: id,
-    name: name,
-    storeId: storeId,
-    openDatetime: openDatetime,
-    closeDatetime: closeDatetime,
-    disabled: disabled,
-  );
-
   TicketEventStatus get status =>
       _statusFrom(disabled, openDatetime, closeDatetime);
 }

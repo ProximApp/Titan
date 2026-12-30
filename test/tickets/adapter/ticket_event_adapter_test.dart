@@ -12,7 +12,6 @@ void main() {
     test('EventAdmin on EventAdmin runs', () {
       final eventAdmin = MockEventAdmin.any;
       expect(eventAdmin.toEventUpdate(), isNotNull);
-      expect(eventAdmin.toEventSimple(), isNotNull);
       expect(eventAdmin.status, isNotNull);
     });
     test('EventSimple on EventSimple runs', () {

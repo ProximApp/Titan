@@ -94,7 +94,7 @@ void main() {
         () => scaffold.repository.ticketsAdminEventsPost(
           body: any(named: 'body'),
         ),
-      ).thenAnswer((_) async => chopperResponse(EventAdmin.empty()));
+      ).thenAnswer((_) async => chopperResponse(EventSimple.empty()));
 
       await pumpCreate(tester, container);
       final fields = find.byType(TextFormField);
@@ -187,7 +187,7 @@ void main() {
         () => scaffold.repository.ticketsAdminEventsPost(
           body: any(named: 'body'),
         ),
-      ).thenAnswer((_) async => chopperResponse(EventAdmin.empty()));
+      ).thenAnswer((_) async => chopperResponse(EventSimple.empty()));
 
       await pumpCreate(tester, container);
       final fields = find.byType(TextFormField);
