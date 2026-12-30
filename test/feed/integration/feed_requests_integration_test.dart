@@ -299,4 +299,29 @@ void main() {
     expect(find.text('Error while updating'), findsNothing);
     await scaffold.unmountApp(tester);
   });
+
+  testWidgets('opening the page again shows the new requests', (tester) async {
+    var calls = 0;
+    var names = ['Gala'];
+    when(() => scaffold.repository.calendarEventsGet()).thenAnswer((_) async {
+      calls++;
+      return chopperListResponse([
+        for (final name in names) event(name, name, enums.Decision.pending),
+      ]);
+    });
+    await open(tester, ['manage_events']);
+    expect(calls, 1);
+
+    QR.to('/feed');
+    await settle(tester, frames: 12);
+    expect(find.byType(AdminEventCard), findsNothing);
+
+    names = ['Gala', 'Tournoi'];
+    QR.to('/feed/event_handling');
+    await settle(tester, frames: 12);
+    expect(find.text('Gala'), findsOneWidget);
+    expect(find.text('Tournoi'), findsOneWidget);
+    expect(calls, 2);
+    await scaffold.unmountApp(tester);
+  });
 }

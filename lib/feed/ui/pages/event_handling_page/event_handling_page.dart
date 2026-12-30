@@ -37,6 +37,24 @@ class EventHandlingPage extends HookConsumerWidget {
         ref.read(adminNewsListProvider.notifier).loadNewsList(),
     ]);
 
+    // The lists stay in memory once loaded: without this, opening the page
+    // again would not show the requests received in between
+    useEffect(() {
+      final reloads = [
+        if (ref.read(canManageEventsProvider) &&
+            !ref.read(eventListProvider).isLoading)
+          ref.read(eventListProvider.notifier).loadEventList,
+        if (ref.read(isFeedAdminProvider) &&
+            !ref.read(adminNewsListProvider).isLoading)
+          ref.read(adminNewsListProvider.notifier).loadNewsList,
+      ];
+      for (final reload in reloads) {
+        // A provider can't be changed while building
+        Future.microtask(() => reload(keepPrevious: true));
+      }
+      return null;
+    }, const []);
+
     Future<void> answer(FeedRequest request, {required bool approve}) async {
       // The page may be closed before the answer is saved
       final newsListNotifier = ref.read(newsListProvider.notifier);
