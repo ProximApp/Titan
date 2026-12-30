@@ -8,10 +8,10 @@ const int minHelloAssoPrice = 100;
 /// The error to show under the price of a category, or null when it is valid.
 String? categoryPriceError(AppLocalizations l10n, String text) {
   final cents = parseEurosToCents(text);
-  if (cents == null || (cents != 0 && cents < minHelloAssoPrice)) {
-    return l10n.ticketsMinPriceError;
-  }
-  return null;
+  if (cents == null) return l10n.toolInvalidNumber;
+  return cents != 0 && cents < minHelloAssoPrice
+      ? l10n.ticketsMinPriceError
+      : null;
 }
 
 /// The error to show under the price of a question, or null when it is valid.

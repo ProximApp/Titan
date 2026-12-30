@@ -223,13 +223,13 @@ void main() {
 
   testWidgets('an invalid category stays in its sheet, unsent', (tester) async {
     await pumpEdit(scaffold, tester, sellerContainer(scaffold), eventFixture());
-    for (final price in ['abc', '0,50', '5,555']) {
+    for (final (price, error) in [
+      ('abc', 'Invalid number'),
+      ('0,50', 'Price must be 0€ or greater than 1€'),
+      ('5,555', 'Invalid number'),
+    ]) {
       await submitSheet(tester, 'Add category', ['VIP', price]);
-      expect(
-        find.text('Price must be 0€ or greater than 1€'),
-        findsOneWidget,
-        reason: price,
-      );
+      expect(find.text(error), findsOneWidget, reason: price);
     }
     await submitSheet(tester, 'Add category', [' ', '5', 'many']);
     expect(find.text('Please enter a value'), findsOneWidget);

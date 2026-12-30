@@ -491,7 +491,7 @@ void main() {
       await tester.tap(find.text('Add category').last);
       await pumpFrames(tester, 16);
 
-      expect(find.text('Price must be 0€ or greater than 1€'), findsOneWidget);
+      expect(find.text('Invalid number'), findsOneWidget);
       verifyNever(
         () => scaffold.repository.ticketsAdminEventsEventIdCategoriesPost(
           eventId: any(named: 'eventId'),

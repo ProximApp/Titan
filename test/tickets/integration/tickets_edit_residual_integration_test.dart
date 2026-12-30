@@ -199,9 +199,7 @@ void main() {
     await scaffold.drainToast(tester);
   });
 
-  testWidgets('saving an unparseable quota reports the parse error', (
-    tester,
-  ) async {
+  testWidgets('saving an unparseable quota marks its field', (tester) async {
     await pumpEdit(
       scaffold,
       tester,
@@ -215,8 +213,8 @@ void main() {
     await tester.tap(find.text('Save changes'));
     await settle(tester, frames: 10);
 
-    // The catch-all wraps the FormatException in the generic error toast.
-    expect(find.textContaining('An error occurred'), findsOneWidget);
+    expect(find.text('Some fields are invalid'), findsOneWidget);
+    expect(find.text('Invalid number'), findsOneWidget);
     verifyNever(
       () => scaffold.repository.ticketsAdminEventsEventIdPatch(
         eventId: any(named: 'eventId'),

@@ -163,15 +163,11 @@ class _EditTicketEventForm extends HookConsumerWidget {
 
       final DateTime openDatetime;
       DateTime? closeDatetime;
-      final int? quota;
       try {
         openDatetime = dateFormatter.parse(startDateController.text);
         if (endDateController.text.trim().isNotEmpty) {
           closeDatetime = dateFormatter.parse(endDateController.text);
         }
-        quota = placesController.text.trim().isEmpty
-            ? null
-            : int.parse(placesController.text);
       } catch (e) {
         displayToast(context, TypeMsg.error, "${l10n.othersError}: $e");
         return;
@@ -180,6 +176,8 @@ class _EditTicketEventForm extends HookConsumerWidget {
         displayToast(context, TypeMsg.error, l10n.ticketsInvalidFields);
         return;
       }
+      // The form only lets an empty quota or a number through.
+      final quota = int.tryParse(placesController.text);
 
       final success = await ticketEventNotifier.editTicketEvent(
         ticketEvent
