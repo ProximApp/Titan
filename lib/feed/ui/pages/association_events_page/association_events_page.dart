@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:titan/admin/providers/my_association_list_provider.dart';
+import 'package:titan/event/providers/confirmed_event_list_provider.dart';
 import 'package:titan/feed/providers/association_event_list_provider.dart';
 import 'package:titan/feed/providers/feed_requests_provider.dart';
 import 'package:titan/feed/providers/news_list_provider.dart';
@@ -46,6 +47,10 @@ class ManageAssociationEventPage extends HookConsumerWidget {
     Future<void> deleteEvent(EventCompleteTicketUrl event) async {
       // The page may be closed before the event is deleted
       final newsListNotifier = ref.read(newsListProvider.notifier);
+      // The calendar stays in memory once it was opened
+      final calendarNotifier = ref.exists(confirmedEventListProvider)
+          ? ref.read(confirmedEventListProvider.notifier)
+          : null;
       final deleted = await associationEventsListNotifier.deleteEvent(event);
       if (context.mounted) {
         displayToast(
@@ -56,7 +61,12 @@ class ManageAssociationEventPage extends HookConsumerWidget {
               : localizeWithContext.eventDeletingError,
         );
       }
-      if (deleted) await newsListNotifier.loadNewsList();
+      if (deleted) {
+        await Future.wait([
+          newsListNotifier.loadNewsList(),
+          if (calendarNotifier != null) calendarNotifier.loadConfirmedEvent(),
+        ]);
+      }
     }
 
     return FeedTemplate(

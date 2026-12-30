@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:chopper/chopper.dart' as chopper;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:mocktail/mocktail.dart';
 import 'package:qlevar_router/qlevar_router.dart';
+import 'package:titan/event/providers/confirmed_event_list_provider.dart';
 import 'package:titan/feed/ui/pages/event_handling_page/admin_event_card.dart';
 import 'package:titan/generated/openapi.enums.swagger.dart' as enums;
 import 'package:titan/generated/openapi.models.swagger.dart';
@@ -81,7 +83,10 @@ void main() {
       when(() => scaffold.repository.feedAdminNewsGet())
           .thenAnswer((_) async => chopperListResponse(news));
 
-  Future<void> open(WidgetTester tester, List<String> permissions) async {
+  Future<ProviderContainer> open(
+    WidgetTester tester,
+    List<String> permissions,
+  ) async {
     final container = scaffold.makeContainer(
       user: CoreUser.empty().copyWith(
         groups: [CoreGroupSimple.empty().copyWith(id: 'g-1')],
@@ -105,6 +110,7 @@ void main() {
       pumpAndSettle: false,
     );
     await settle(tester, frames: 12);
+    return container;
   }
 
   testWidgets('manage_events alone answers the events from the calendar', (
@@ -340,6 +346,30 @@ void main() {
     expect(find.text('Error while updating'), findsOneWidget);
     expect(find.text('Pulls'), findsOneWidget);
     await tester.pump(const Duration(seconds: 6));
+    await scaffold.unmountApp(tester);
+  });
+
+  testWidgets('an answer updates the calendar, only when it was opened', (
+    tester,
+  ) async {
+    var calls = 0;
+    when(() => scaffold.repository.calendarEventsConfirmedGet())
+        .thenAnswer((_) async {
+          calls++;
+          return chopperListResponse(<EventCompleteTicketUrl>[]);
+        });
+    stubEvents([event('e-1', 'Gala', enums.Decision.pending)]);
+    final container = await open(tester, ['manage_events']);
+    await tester.tap(find.text('Approve'));
+    await settle(tester, frames: 10);
+    expect(calls, 0);
+
+    container.read(confirmedEventListProvider);
+    await settle(tester, frames: 4);
+    expect(calls, 1);
+    await tester.tap(find.text('Reject'));
+    await settle(tester, frames: 10);
+    expect(calls, 2);
     await scaffold.unmountApp(tester);
   });
 

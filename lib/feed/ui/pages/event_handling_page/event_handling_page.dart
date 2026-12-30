@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:titan/event/providers/confirmed_event_list_provider.dart';
 import 'package:titan/event/providers/event_list_provider.dart';
 import 'package:titan/feed/providers/admin_news_list_provider.dart';
 import 'package:titan/feed/providers/feed_requests_provider.dart';
@@ -67,6 +68,10 @@ class EventHandlingPage extends HookConsumerWidget {
     Future<void> answer(FeedRequest request, {required bool approve}) async {
       // The page may be closed before the answer is saved
       final newsListNotifier = ref.read(newsListProvider.notifier);
+      // The calendar stays in memory once it was opened
+      final calendarNotifier = ref.exists(confirmedEventListProvider)
+          ? ref.read(confirmedEventListProvider.notifier)
+          : null;
       final event = request.event;
       if (event != null) {
         final eventListNotifier = ref.read(eventListProvider.notifier);
@@ -84,6 +89,8 @@ class EventHandlingPage extends HookConsumerWidget {
           eventListNotifier.loadEventList(keepPrevious: true),
           if (adminNewsNotifier != null)
             adminNewsNotifier.loadNewsList(keepPrevious: true),
+          if (answered && calendarNotifier != null)
+            calendarNotifier.loadConfirmedEvent(),
         ]);
       } else {
         final adminNewsNotifier = ref.read(adminNewsListProvider.notifier);
