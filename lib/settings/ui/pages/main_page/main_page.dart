@@ -461,7 +461,8 @@ class SettingsMainPage extends HookConsumerWidget {
                   color: Colors.black,
                 ),
               ),
-              const SizedBox(height: 20),
+              // Room for the navigation bar
+              const SizedBox(height: 100),
             ],
           ),
         ),

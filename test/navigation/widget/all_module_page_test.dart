@@ -37,6 +37,9 @@ Module module(String name) => Module(
   root: '/$name',
 );
 
+/// The bar and the margins around it.
+const navbarHeight = 82;
+
 void main() {
   late IntegrationScaffold scaffold;
   late RecordingRouteMock mock;
@@ -50,16 +53,18 @@ void main() {
 
   tearDown(() => QR.settings.mockRoute = null);
 
-  Future<ProviderContainer> pumpPage(WidgetTester tester) async {
+  Future<ProviderContainer> pumpPage(
+    WidgetTester tester, {
+    List<Module>? modules,
+    ui.Size surface = const ui.Size(600, 900),
+  }) async {
     final container = scaffold.makeContainer(
       userId: 'user-1',
       providerOverrides: [
         modulesProvider.overrideWith(
-          () => _FakeModulesNotifier([
-            module('home'),
-            module('feed'),
-            module('loan'),
-          ]),
+          () => _FakeModulesNotifier(
+            modules ?? [module('home'), module('feed'), module('loan')],
+          ),
         ),
       ],
     );
@@ -69,7 +74,7 @@ void main() {
       tester,
       const AllModulePage(),
       container: container,
-      surface: const ui.Size(600, 900),
+      surface: surface,
       appFonts: true,
     );
     return container;
@@ -154,4 +159,26 @@ void main() {
     // The navbar is shown again on arrival, whoever had hidden it.
     expect(tester.takeException(), isNull);
   });
+
+  // With 15 to 17 modules, the list barely scrolls and the bar stays shown
+  for (final count in [15, 17, 18]) {
+    testWidgets('the last of $count modules ends above the navigation bar', (
+      tester,
+    ) async {
+      const surface = ui.Size(1280, 860);
+      await pumpPage(
+        tester,
+        modules: [for (var i = 1; i <= count; i++) module('$i')],
+        surface: surface,
+      );
+
+      await tester.drag(find.byType(Scrollable).last, const Offset(0, -2000));
+      await settle(tester, frames: 40);
+
+      expect(
+        tester.getBottomLeft(find.text('About $count')).dy,
+        lessThan(surface.height - navbarHeight),
+      );
+    });
+  }
 }

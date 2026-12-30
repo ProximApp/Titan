@@ -45,7 +45,8 @@ class AllModulePage extends HookConsumerWidget {
                   physics: const BouncingScrollPhysics(),
                   controller: scrollController,
                   child: Padding(
-                    padding: const EdgeInsets.all(20.0),
+                    // Room for the navigation bar below the last module
+                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 100),
                     child: Column(
                       children: [
                         ...modules.map(
