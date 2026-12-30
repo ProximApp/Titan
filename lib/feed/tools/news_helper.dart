@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:qlevar_router/qlevar_router.dart';
 import 'package:titan/advert/router.dart';
@@ -29,110 +29,108 @@ bool isNewsTerminated(News news) {
   return false;
 }
 
-bool isNewsOngoing(News news) {
-  final now = DateTime.now();
-  if (news.start.isBefore(now) &&
-      (news.end == null || news.end!.isAfter(now))) {
+bool isNewsOngoing(News news, {DateTime? now}) {
+  final date = now ?? DateTime.now();
+  if (news.start.isBefore(date) &&
+      (news.end == null || news.end!.isAfter(date))) {
     return true;
   }
   return false;
 }
 
-String formatUserFriendlyDate(DateTime date, {required BuildContext context}) {
-  final locale = Localizations.localeOf(context).toString();
-  final now = DateTime.now();
-  final today = DateTime(now.year, now.month, now.day);
-  final dateDay = DateTime(date.year, date.month, date.day);
+/// How a sentence names a day: the names of the select cases of the texts.
+String _dayKind(DateTime date, DateTime now) {
+  // In UTC, since a day lasts 23 or 25 hours when the clocks change.
+  final difference = DateTime.utc(
+    date.year,
+    date.month,
+    date.day,
+  ).difference(DateTime.utc(now.year, now.month, now.day)).inDays;
 
-  final timeFormat = DateFormat.Hm(locale);
-  final time = timeFormat.format(date);
-
-  final connector = AppLocalizations.of(context)!.dateAt;
-
-  final difference = dateDay.difference(today).inDays;
-
-  if (difference == 0) {
-    return "${_capitalize(AppLocalizations.of(context)!.dateToday)} $connector $time";
-  } else if (difference == -1) {
-    return "${_capitalize(AppLocalizations.of(context)!.dateYesterday)} $connector $time";
-  } else if (difference == 1) {
-    return "${_capitalize(AppLocalizations.of(context)!.dateTomorrow)} $connector $time";
-  } else if (difference > 1 && difference < 7) {
-    final dayName = _capitalize(DateFormat.EEEE(locale).format(date));
-    return "$dayName $connector $time";
-  } else if (difference < 0 && difference > -7) {
-    final dayName = _capitalize(DateFormat.EEEE(locale).format(date));
-    final prefix = AppLocalizations.of(context)!.dateLast;
-
-    final prefixWithSpace = prefix.isEmpty ? '' : _capitalize('$prefix ');
-    return "$prefixWithSpace$dayName $connector $time";
-  } else {
-    if (date.year == now.year) {
-      final monthDay = _capitalize(DateFormat.MMMd(locale).format(date));
-      return "$monthDay $connector $time";
-    } else {
-      final monthDayYear = _capitalize(DateFormat.yMMMMd(locale).format(date));
-      return "$monthDayYear $connector $time";
-    }
-  }
+  return switch (difference) {
+    0 => 'today',
+    -1 => 'yesterday',
+    1 => 'tomorrow',
+    > 1 && < 7 => 'weekday',
+    < 0 && > -7 => 'lastWeekday',
+    _ => 'date',
+  };
 }
 
-String getNewsSubtitle(News news, {required BuildContext context}) {
+/// The weekday of a close date, or its day and month, with the year if it is
+/// not the current one.
+String _dayName(DateTime date, DateTime now, String locale) =>
+    switch (_dayKind(date, now)) {
+      'weekday' || 'lastWeekday' => DateFormat.EEEE(locale).format(date),
+      _ when date.year == now.year => DateFormat.MMMd(locale).format(date),
+      _ => DateFormat.yMMMMd(locale).format(date),
+    };
+
+String formatUserFriendlyDate(
+  DateTime date, {
+  required BuildContext context,
+  DateTime? now,
+}) {
   final locale = Localizations.localeOf(context).toString();
-  String subtitle = '';
+  final today = now ?? DateTime.now();
 
-  final startDate = news.start.toLocal();
+  return _capitalize(
+    AppLocalizations.of(context)!.newsDateAt(
+      _dayKind(date, today),
+      _dayName(date, today, locale),
+      DateFormat.Hm(locale).format(date),
+    ),
+  );
+}
 
-  if (isNewsOngoing(news) && news.end != null) {
-    final untilText = _capitalize(AppLocalizations.of(context)!.dateUntil);
-    subtitle =
-        "$untilText ${formatUserFriendlyDate(news.end!.toLocal(), context: context)}";
-  } else if (news.end == null) {
-    subtitle = formatUserFriendlyDate(startDate, context: context);
-  } else {
-    final endDate = news.end!.toLocal();
-    bool sameDay =
-        startDate.year == endDate.year &&
-        startDate.month == endDate.month &&
-        startDate.day == endDate.day;
+/// All day events end at 23:59. The older ones end when they start.
+bool _isAllDay(DateTime start, DateTime end) =>
+    DateUtils.isSameDay(start, end) &&
+    start.hour == 0 &&
+    start.minute == 0 &&
+    (end.isAtSameMomentAs(start) || (end.hour == 23 && end.minute == 59));
 
-    if (sameDay) {
-      final connector = AppLocalizations.of(context)!.dateAt;
-
-      String dateStr = formatUserFriendlyDate(
-        startDate,
-        context: context,
-      ).split(' $connector ')[0];
-
-      final startTime = DateFormat.Hm(locale).format(startDate);
-      final endTime = DateFormat.Hm(locale).format(endDate);
-
-      final fromWord = AppLocalizations.of(context)!.dateFrom;
-      final toWord = AppLocalizations.of(context)!.dateTo;
-
-      subtitle = '$dateStr $fromWord $startTime $toWord $endTime';
-    } else {
-      final fromWord = _capitalize(AppLocalizations.of(context)!.dateFrom);
-
-      final now = DateTime.now();
-      final today = DateTime(now.year, now.month, now.day);
-      final endDateTime = DateTime(endDate.year, endDate.month, endDate.day);
-      final difference = endDateTime.difference(today).inDays;
-
-      final toWord = (difference >= -1 && difference <= 1)
-          ? (AppLocalizations.of(context)!.dateTo)
-          : (AppLocalizations.of(context)!.dateBetweenDays);
-
-      subtitle =
-          '$fromWord ${formatUserFriendlyDate(startDate, context: context)} $toWord ${formatUserFriendlyDate(endDate, context: context)}';
-    }
+String getNewsSubtitle(
+  News news, {
+  required BuildContext context,
+  DateTime? now,
+}) {
+  final today = now ?? DateTime.now();
+  final start = news.start.toLocal();
+  final end = news.end?.toLocal();
+  if (end == null) {
+    return formatUserFriendlyDate(start, context: context, now: today);
   }
 
-  if (subtitle.isEmpty) {
-    subtitle = news.entity;
-  }
+  final l10n = AppLocalizations.of(context)!;
+  final locale = Localizations.localeOf(context).toString();
+  final timeFormat = DateFormat.Hm(locale);
+  final startKind = _dayKind(start, today);
+  final startDay = _dayName(start, today, locale);
+  final endKind = _dayKind(end, today);
+  final endDay = _dayName(end, today, locale);
+  final endTime = timeFormat.format(end);
 
-  return subtitle;
+  if (_isAllDay(start, end)) {
+    return _capitalize(l10n.newsDateAllDay(startKind, startDay));
+  }
+  if (isNewsOngoing(news, now: today)) {
+    return l10n.newsDateUntil(endKind, endDay, endTime);
+  }
+  final startTime = timeFormat.format(start);
+  if (DateUtils.isSameDay(start, end)) {
+    return _capitalize(
+      l10n.newsDateSameDay(startKind, startDay, startTime, endTime),
+    );
+  }
+  return l10n.newsDateRange(
+    startKind,
+    startDay,
+    startTime,
+    endKind,
+    endDay,
+    endTime,
+  );
 }
 
 String getActionTitle(News news, BuildContext context) {

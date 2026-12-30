@@ -10,34 +10,80 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
-  String get dateToday => 'Aujourd\'hui';
-
-  @override
-  String get dateYesterday => 'Hier';
-
-  @override
-  String get dateTomorrow => 'Demain';
-
-  @override
-  String get dateAt => 'à';
-
-  @override
-  String get dateFrom => 'de';
-
-  @override
-  String get dateTo => 'à';
-
-  @override
-  String get dateBetweenDays => 'au';
-
-  @override
   String get dateStarting => 'Commence';
 
   @override
-  String get dateLast => '';
+  String newsDateAt(String day, String date, String time) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'today': 'aujourd\'hui',
+      'yesterday': 'hier',
+      'tomorrow': 'demain',
+      'other': '$date',
+    });
+    return '$_temp0 à $time';
+  }
 
   @override
-  String get dateUntil => 'Jusqu\'au';
+  String newsDateAllDay(String day, String date) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'today': 'aujourd\'hui',
+      'yesterday': 'hier',
+      'tomorrow': 'demain',
+      'other': '$date',
+    });
+    return '$_temp0, toute la journée';
+  }
+
+  @override
+  String newsDateUntil(String day, String date, String time) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'today': 'Jusqu\'à aujourd\'hui',
+      'tomorrow': 'Jusqu\'à demain',
+      'weekday': 'Jusqu\'à $date',
+      'other': 'Jusqu\'au $date',
+    });
+    return '$_temp0 à $time';
+  }
+
+  @override
+  String newsDateSameDay(
+    String day,
+    String date,
+    String startTime,
+    String endTime,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'today': 'aujourd\'hui',
+      'yesterday': 'hier',
+      'tomorrow': 'demain',
+      'other': '$date',
+    });
+    return '$_temp0 de $startTime à $endTime';
+  }
+
+  @override
+  String newsDateRange(
+    String startDay,
+    String startDate,
+    String startTime,
+    String endDay,
+    String endDate,
+    String endTime,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(startDay, {
+      'today': 'D\'aujourd\'hui',
+      'yesterday': 'D\'hier',
+      'tomorrow': 'De demain',
+      'other': 'Du $startDate',
+    });
+    String _temp1 = intl.Intl.selectLogic(endDay, {
+      'today': 'à aujourd\'hui',
+      'yesterday': 'à hier',
+      'tomorrow': 'à demain',
+      'other': 'au $endDate',
+    });
+    return '$_temp0 à $startTime $_temp1 à $endTime';
+  }
 
   @override
   String get feedFilterAll => 'Tous';

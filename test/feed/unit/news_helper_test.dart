@@ -11,13 +11,6 @@ import 'package:titan/l10n/app_localizations.dart';
 /// (today/yesterday/tomorrow/weekday/last-weekday/this-year/other-year), the
 /// subtitle composition and the action title/button mappings per module.
 ///
-/// One arm stays dark, and it is dead code rather than untested behaviour:
-/// `getNewsSubtitle`'s `if (subtitle.isEmpty) subtitle = news.entity;`
-/// (lines 130-132) cannot run. Every path through the function assigns a
-/// subtitle — ongoing-with-end, no-end, same-day range, and multi-day range —
-/// and `formatUserFriendlyDate` always returns a date followed by a
-/// connector and a time.
-///
 /// The context-dependent helpers run inside a real MaterialApp with the
 /// app's localization delegates; `now` is whatever the test machine's
 /// clock says, so date fixtures are expressed relative to DateTime.now().
@@ -219,9 +212,7 @@ void main() {
       contains('Today'),
     );
 
-    // A terminated window still composes a real date range — the subtitle is
-    // never left to the `subtitle.isEmpty` fallback (see the note in the file
-    // header: that fallback is unreachable).
+    // A terminated window still composes a real date range.
     final terminated = newsOf(
       start: today.subtract(const Duration(days: 400)),
       end: today.subtract(const Duration(days: 399)),

@@ -10,34 +10,86 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get dateToday => 'Today';
-
-  @override
-  String get dateYesterday => 'Yesterday';
-
-  @override
-  String get dateTomorrow => 'Tomorrow';
-
-  @override
-  String get dateAt => 'at';
-
-  @override
-  String get dateFrom => 'from';
-
-  @override
-  String get dateTo => 'to';
-
-  @override
-  String get dateBetweenDays => 'to';
-
-  @override
   String get dateStarting => 'Starting';
 
   @override
-  String get dateLast => 'Last';
+  String newsDateAt(String day, String date, String time) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'today': 'today',
+      'yesterday': 'yesterday',
+      'tomorrow': 'tomorrow',
+      'lastWeekday': 'last $date',
+      'other': '$date',
+    });
+    return '$_temp0 at $time';
+  }
 
   @override
-  String get dateUntil => 'Until';
+  String newsDateAllDay(String day, String date) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'today': 'today',
+      'yesterday': 'yesterday',
+      'tomorrow': 'tomorrow',
+      'lastWeekday': 'last $date',
+      'other': '$date',
+    });
+    return '$_temp0, all day';
+  }
+
+  @override
+  String newsDateUntil(String day, String date, String time) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'today': 'today',
+      'yesterday': 'yesterday',
+      'tomorrow': 'tomorrow',
+      'lastWeekday': 'last $date',
+      'other': '$date',
+    });
+    return 'Until $_temp0 at $time';
+  }
+
+  @override
+  String newsDateSameDay(
+    String day,
+    String date,
+    String startTime,
+    String endTime,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'today': 'today',
+      'yesterday': 'yesterday',
+      'tomorrow': 'tomorrow',
+      'lastWeekday': 'last $date',
+      'other': '$date',
+    });
+    return '$_temp0 from $startTime to $endTime';
+  }
+
+  @override
+  String newsDateRange(
+    String startDay,
+    String startDate,
+    String startTime,
+    String endDay,
+    String endDate,
+    String endTime,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(startDay, {
+      'today': 'today',
+      'yesterday': 'yesterday',
+      'tomorrow': 'tomorrow',
+      'lastWeekday': 'last $startDate',
+      'other': '$startDate',
+    });
+    String _temp1 = intl.Intl.selectLogic(endDay, {
+      'today': 'today',
+      'yesterday': 'yesterday',
+      'tomorrow': 'tomorrow',
+      'lastWeekday': 'last $endDate',
+      'other': '$endDate',
+    });
+    return 'From $_temp0 at $startTime to $_temp1 at $endTime';
+  }
 
   @override
   String get feedFilterAll => 'All';

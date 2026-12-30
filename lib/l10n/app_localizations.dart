@@ -94,65 +94,53 @@ abstract class AppLocalizations {
     Locale('fr'),
   ];
 
-  /// No description provided for @dateToday.
-  ///
-  /// In fr, this message translates to:
-  /// **'Aujourd\'hui'**
-  String get dateToday;
-
-  /// No description provided for @dateYesterday.
-  ///
-  /// In fr, this message translates to:
-  /// **'Hier'**
-  String get dateYesterday;
-
-  /// No description provided for @dateTomorrow.
-  ///
-  /// In fr, this message translates to:
-  /// **'Demain'**
-  String get dateTomorrow;
-
-  /// No description provided for @dateAt.
-  ///
-  /// In fr, this message translates to:
-  /// **'à'**
-  String get dateAt;
-
-  /// No description provided for @dateFrom.
-  ///
-  /// In fr, this message translates to:
-  /// **'de'**
-  String get dateFrom;
-
-  /// No description provided for @dateTo.
-  ///
-  /// In fr, this message translates to:
-  /// **'à'**
-  String get dateTo;
-
-  /// No description provided for @dateBetweenDays.
-  ///
-  /// In fr, this message translates to:
-  /// **'au'**
-  String get dateBetweenDays;
-
   /// No description provided for @dateStarting.
   ///
   /// In fr, this message translates to:
   /// **'Commence'**
   String get dateStarting;
 
-  /// No description provided for @dateLast.
+  /// No description provided for @newsDateAt.
   ///
   /// In fr, this message translates to:
-  /// **''**
-  String get dateLast;
+  /// **'{day, select, today{aujourd\'hui} yesterday{hier} tomorrow{demain} other{{date}}} à {time}'**
+  String newsDateAt(String day, String date, String time);
 
-  /// No description provided for @dateUntil.
+  /// No description provided for @newsDateAllDay.
   ///
   /// In fr, this message translates to:
-  /// **'Jusqu\'au'**
-  String get dateUntil;
+  /// **'{day, select, today{aujourd\'hui} yesterday{hier} tomorrow{demain} other{{date}}}, toute la journée'**
+  String newsDateAllDay(String day, String date);
+
+  /// No description provided for @newsDateUntil.
+  ///
+  /// In fr, this message translates to:
+  /// **'{day, select, today{Jusqu\'à aujourd\'hui} tomorrow{Jusqu\'à demain} weekday{Jusqu\'à {date}} other{Jusqu\'au {date}}} à {time}'**
+  String newsDateUntil(String day, String date, String time);
+
+  /// No description provided for @newsDateSameDay.
+  ///
+  /// In fr, this message translates to:
+  /// **'{day, select, today{aujourd\'hui} yesterday{hier} tomorrow{demain} other{{date}}} de {startTime} à {endTime}'**
+  String newsDateSameDay(
+    String day,
+    String date,
+    String startTime,
+    String endTime,
+  );
+
+  /// No description provided for @newsDateRange.
+  ///
+  /// In fr, this message translates to:
+  /// **'{startDay, select, today{D\'aujourd\'hui} yesterday{D\'hier} tomorrow{De demain} other{Du {startDate}}} à {startTime} {endDay, select, today{à aujourd\'hui} yesterday{à hier} tomorrow{à demain} other{au {endDate}}} à {endTime}'**
+  String newsDateRange(
+    String startDay,
+    String startDate,
+    String startTime,
+    String endDay,
+    String endDate,
+    String endTime,
+  );
 
   /// No description provided for @feedFilterAll.
   ///
