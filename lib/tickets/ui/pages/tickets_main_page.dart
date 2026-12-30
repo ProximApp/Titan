@@ -117,9 +117,6 @@ class TicketsMainPage extends HookConsumerWidget {
               ],
             ),
           ),
-          // Section title
-          SectionTitle(icon: HeroIcons.ticket, title: l10n.ticketsMyTickets),
-          const SizedBox(height: 12),
           // TicketEvent list with refresher
           Expanded(
             child: Refresher(
@@ -133,6 +130,11 @@ class TicketsMainPage extends HookConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  SectionTitle(
+                    icon: HeroIcons.ticket,
+                    title: l10n.ticketsMyTickets,
+                  ),
+                  const SizedBox(height: 12),
                   AsyncChild<List<AppCoreTicketsSchemasTicketsTicketComplete>>(
                     value: userTicketsAsync,
                     builder: (context, tickets) {

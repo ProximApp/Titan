@@ -11,6 +11,7 @@ import 'package:titan/l10n/app_localizations.dart';
 import 'package:titan/router.dart';
 import 'package:titan/tools/providers/path_forwarding_provider.dart';
 import 'package:titan/tools/repository/repository.dart';
+import 'package:titan/tools/ui/layouts/refresher.dart';
 import 'package:titan/user/providers/user_provider.dart';
 import 'package:titan/version/providers/titan_version_provider.dart';
 import 'package:titan/version/providers/version_verifier_provider.dart';
@@ -134,7 +135,15 @@ void main() {
 
       // Page header, section title and both ticket cards from the API.
       expect(find.text('Tickets'), findsOneWidget);
-      expect(find.text('My tickets'), findsOneWidget);
+      // The section title scrolls away with its tickets: left on screen, it
+      // would name the open ticketings too.
+      expect(
+        find.descendant(
+          of: find.byType(Refresher),
+          matching: find.text('My tickets'),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Gala'), findsNWidgets(2));
       expect(find.text('15.0€'), findsNWidgets(2));
       verify(() => mockRepository.ticketsUserMeTicketsGet())
