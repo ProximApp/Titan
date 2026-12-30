@@ -28,6 +28,8 @@ class PurchasesRouter {
   static const String history = '/history';
   static const String ticket = '/ticket';
   static const String purchase = '/purchase';
+  static String purchaseDetailPath(String purchaseId) =>
+      '$root$history$purchase/${Uri.encodeComponent(purchaseId)}';
   static final Module module = Module(
     getName: (context) => AppLocalizations.of(context)!.modulePurchases,
     getDescription: (context) =>
@@ -35,6 +37,20 @@ class PurchasesRouter {
     root: PurchasesRouter.root,
   );
   PurchasesRouter(this.ref);
+
+  QRoute purchaseDetailRoute() => QRoute(
+    name: "purchases_purchase_detail",
+    path: '$root$history$purchase/:purchaseId',
+    builder: () => purchase_page.PurchaseDeepLinkPage(),
+    middleware: [
+      AuthenticatedMiddleware(ref),
+      DeferredLoadingMiddleware(purchase_page.loadLibrary),
+    ],
+    pageType: QCustomPage(
+      transitionsBuilder: (_, animation, _, child) =>
+          FadeTransition(opacity: animation, child: child),
+    ),
+  );
 
   QRoute route() => QRoute(
     name: "purchases",
