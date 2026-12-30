@@ -12,9 +12,8 @@ import '../../shared/app_scaffold.dart';
 import '../mypayment_fixtures.dart';
 
 /// The stats page's month header: it folds the month's confirmed history into
-/// one signed total. Three term kinds feed the sum (a direct transaction and a
-/// refund count as money out, a request as money in) plus the state where the
-/// history has not resolved yet.
+/// one signed total, credits minus debits, plus the state where the history has
+/// not resolved yet.
 void main() {
   late IntegrationScaffold scaffold;
   final month = DateTime(2026, 10, 1);
@@ -27,18 +26,16 @@ void main() {
   History history({
     required String id,
     enums.HistoryType type = enums.HistoryType.requestTransfer,
+    enums.HistoryDirection direction = enums.HistoryDirection.credited,
     enums.TransactionStatus status = enums.TransactionStatus.confirmed,
     int total = 1000,
-    int? refundTotal,
     DateTime? creation,
   }) => History.empty().copyWith(
     id: id,
     type: type,
     status: status,
+    direction: direction,
     total: total,
-    refund: refundTotal == null
-        ? null
-        : HistoryRefund.empty().copyWith(total: refundTotal),
     creation: creation ?? DateTime(2026, 10, 5),
   );
 
@@ -74,21 +71,28 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('spending and refunds subtract from the month', (tester) async {
+  testWidgets('a refund gives back a part of the spending', (tester) async {
     final container = containerWithHistory([
-      // Money out: the payment itself.
-      history(id: 'h1', type: enums.HistoryType.directTransaction, total: 500),
-      // A refund's net is the payment minus what came back.
+      history(
+        id: 'h1',
+        type: enums.HistoryType.directTransaction,
+        direction: enums.HistoryDirection.debited,
+        total: 500,
+      ),
+      // A refunded purchase keeps its own line, and the money that came back
+      // is another one, which the API sends without a `refund`.
       history(
         id: 'h2',
-        type: enums.HistoryType.refund,
+        type: enums.HistoryType.requestTransaction,
+        direction: enums.HistoryDirection.debited,
+        status: enums.TransactionStatus.refunded,
         total: 1000,
-        refundTotal: 200,
       ),
+      history(id: 'h3', type: enums.HistoryType.refund, total: 200),
       // Ignored: neither confirmed nor refunded.
-      history(id: 'h3', status: enums.TransactionStatus.pending, total: 99999),
+      history(id: 'h4', status: enums.TransactionStatus.pending, total: 99999),
       // Ignored: another month.
-      history(id: 'h4', creation: DateTime(2026, 9, 5), total: 99999),
+      history(id: 'h5', creation: DateTime(2026, 9, 5), total: 99999),
     ]);
 
     await scaffold.pumpWidgetApp(
@@ -99,11 +103,11 @@ void main() {
       appFonts: true,
     );
 
-    // 500 out plus an 800 net refund leaves the month negative. Had the
-    // pending or the September row counted, their 99999 would have flipped it
-    // positive, so the sign alone proves both were filtered.
-    expect(find.textContaining('-'), findsOneWidget);
-    expect(find.textContaining('+'), findsNothing);
+    final formatter = NumberFormat.currency(
+      locale: container.read(localeProvider).toString(),
+      symbol: 'ʍ',
+    );
+    expect(find.textContaining(formatter.format(-13)), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

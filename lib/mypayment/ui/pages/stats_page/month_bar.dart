@@ -32,11 +32,9 @@ class MonthBar extends HookConsumerWidget {
           0,
           (previousValue, element) =>
               previousValue +
-              (element.type == HistoryType.directTransaction
-                  ? -element.total
-                  : element.type == HistoryType.refund
-                  ? -element.total + element.refund!.total
-                  : element.total),
+              (element.direction == HistoryDirection.credited
+                  ? element.total
+                  : -element.total),
         );
       },
     );
