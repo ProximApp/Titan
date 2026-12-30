@@ -2703,6 +2703,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Accept the Terms of Service to pay and top up your account.';
 
   @override
+  String get paiementTosNotAccepted =>
+      'The terms could not be accepted. Please try again.';
+
+  @override
   String get paiementReadTos => 'Read the terms';
 
   @override

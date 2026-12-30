@@ -2732,6 +2732,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Acceptez les Conditions Générales d\'Utilisation pour payer et recharger votre compte.';
 
   @override
+  String get paiementTosNotAccepted =>
+      'Les conditions n\'ont pas pu être acceptées. Veuillez réessayer.';
+
+  @override
   String get paiementReadTos => 'Lire les CGU';
 
   @override

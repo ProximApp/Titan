@@ -92,4 +92,42 @@ void main() {
     expect(find.text('Read the terms'), findsNothing);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('refused terms are reported and read again', (tester) async {
+    stubMainPage(scaffold);
+    var latest = 2;
+    when(() => scaffold.repository.mypaymentUsersMeTosGet()).thenAnswer(
+      (_) async => chopperResponse(
+        tos().copyWith(acceptedTosVersion: 0, latestTosVersion: latest),
+      ),
+    );
+    final signed = <int>[];
+    when(
+      () =>
+          scaffold.repository.mypaymentUsersMeTosPost(body: any(named: 'body')),
+    ).thenAnswer((invocation) async {
+      final body = invocation.namedArguments[#body] as TOSSignature;
+      signed.add(body.acceptedTosVersion);
+      return body.acceptedTosVersion == 3
+          ? chopper.Response(http.Response('', 204), null)
+          : chopperError(400);
+    });
+
+    await openMyPayment(tester);
+    latest = 3;
+    await tester.tap(find.text('Accept'));
+    await settle(tester, frames: 12);
+    expect(
+      find.text('The terms could not be accepted. Please try again.'),
+      findsOneWidget,
+    );
+    expect(find.text('New Terms of Service'), findsOneWidget);
+    await scaffold.drainToast(tester);
+
+    await tester.tap(find.text('Accept'));
+    await settle(tester, frames: 16);
+    expect(signed, [2, 3]);
+    expect(find.text('New Terms of Service'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 }

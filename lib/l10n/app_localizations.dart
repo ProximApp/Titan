@@ -5290,6 +5290,12 @@ abstract class AppLocalizations {
   /// **'Acceptez les Conditions Générales d\'Utilisation pour payer et recharger votre compte.'**
   String get paiementTosNeeded;
 
+  /// No description provided for @paiementTosNotAccepted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les conditions n\'ont pas pu être acceptées. Veuillez réessayer.'**
+  String get paiementTosNotAccepted;
+
   /// No description provided for @paiementReadTos.
   ///
   /// In fr, this message translates to:
