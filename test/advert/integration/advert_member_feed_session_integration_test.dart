@@ -18,7 +18,7 @@ final longAdvert = AdvertComplete.empty().copyWith(
   // whole paragraph is then one recogniser span, so a tap at the
   // paragraph's centre lands on it (spaces between links could land on a
   // recognizer-less separator span).
-  content: 'https://example.org${'x' * 120}',
+  content: 'https://example.org${'x' * 120} see you there',
   advertiserId: 'asso-1',
   date: DateTime(2026, 5, 1),
 );

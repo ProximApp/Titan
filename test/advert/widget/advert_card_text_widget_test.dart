@@ -96,4 +96,43 @@ void main() {
 
     expect(body(tester).trim(), '${'c' * 99}😀...');
   });
+
+  List<String?> links(WidgetTester tester) =>
+      bodySpans(tester)
+          .whereType<TextSpan>()
+          .where((span) => span.recognizer is TapGestureRecognizer)
+          .map((span) => span.text)
+          .toList();
+
+  testWidgets('a link ends with its line', (tester) async {
+    const content = 'Tickets:\nhttps://example.com/a\nSee  you\nthere';
+    await pumpCard(tester, content: content);
+
+    expect(links(tester), ['https://example.com/a']);
+    expect(body(tester), content);
+  });
+
+  testWidgets('a link across the limit is left out until expanded', (
+    tester,
+  ) async {
+    final link = 'https://example.com/${'a' * 40}';
+    await pumpCard(tester, content: '${'c' * 80} $link end');
+    expect(links(tester), isEmpty);
+    expect(body(tester).trim(), '${'c' * 80}...');
+
+    await tester.tap(find.text('voir plus'));
+    await tester.pump();
+    expect(links(tester), [link]);
+  });
+
+  testWidgets('a long link opening the content is kept whole', (tester) async {
+    final link = 'https://example.com/${'a' * 100}';
+    await pumpCard(tester, content: link);
+    expect(links(tester), [link]);
+    expect(find.text('voir plus'), findsNothing);
+
+    await pumpCard(tester, content: '$link and more');
+    expect(body(tester).trim(), startsWith(link));
+    expect(find.text('voir plus'), findsOneWidget);
+  });
 }
