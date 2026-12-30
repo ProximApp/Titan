@@ -188,7 +188,7 @@ class PaymentMainPage extends HookConsumerWidget {
                       );
                     }
                     // An outdated version would be refused again and again.
-                    await tosNotifier.getTOS();
+                    await tosNotifier.refreshTOS();
                   },
                   onNo: () {
                     shouldDisplayTosDialogNotifier.update(false);

@@ -161,4 +161,28 @@ void main() {
 
     expect(find.text('No transaction'), findsOneWidget);
   });
+
+  testWidgets('terms accepted while offline stay on screen', (tester) async {
+    stubMainPage(scaffold);
+    stubTerms();
+    when(
+      () =>
+          scaffold.repository.mypaymentUsersMeTosPost(body: any(named: 'body')),
+    ).thenThrow(Exception('offline'));
+
+    await openMyPayment(tester);
+    when(() => scaffold.repository.mypaymentUsersMeTosGet())
+        .thenThrow(Exception('offline'));
+    await tester.tap(find.text('Accept'));
+    await settle(tester, frames: 12);
+
+    expect(
+      find.text('The terms could not be accepted. Please try again.'),
+      findsOneWidget,
+    );
+    expect(find.text('New Terms of Service'), findsOneWidget);
+    expect(find.textContaining('Some terms'), findsOneWidget);
+    await scaffold.drainToast(tester);
+    expect(tester.takeException(), isNull);
+  });
 }
