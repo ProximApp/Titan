@@ -485,12 +485,13 @@ class AddEditEventPage extends HookConsumerWidget {
                         return;
                       }
                       if (key.currentState!.validate()) {
+                        final endDate = processDateBackWithHourMaybe(
+                          endDateController.text,
+                          locale.toString(),
+                        );
                         if (endDateController.text.contains("/") &&
                             isDateBefore(
-                              processDateBackWithHourMaybe(
-                                endDateController.text,
-                                locale.toString(),
-                              ),
+                              endDate,
                               processDateBackWithHourMaybe(
                                 startDateController.text,
                                 locale.toString(),
@@ -502,6 +503,7 @@ class AddEditEventPage extends HookConsumerWidget {
                             localizeWithContext.eventInvalidDates,
                           );
                         } else {
+                          final end = DateTime.parse(endDate);
                           final newEvent = EventCompleteTicketUrl(
                             id: syncEvent.id,
                             start: DateTime.parse(
@@ -510,12 +512,11 @@ class AddEditEventPage extends HookConsumerWidget {
                                 locale.toString(),
                               ),
                             ),
-                            end: DateTime.parse(
-                              processDateBackWithHourMaybe(
-                                endDateController.text,
-                                locale.toString(),
-                              ),
-                            ),
+                            // Ending at midnight, the event would be over
+                            // before its last day.
+                            end: allDay.value
+                                ? DateTime(end.year, end.month, end.day, 23, 59)
+                                : end,
                             location: locationController.text,
                             ticketUrlOpening:
                                 useExistingTicketEvent.value ||
