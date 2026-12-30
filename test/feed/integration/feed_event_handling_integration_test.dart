@@ -27,13 +27,16 @@ void main() {
     'deep link to /feed/event_handling shows pending events and approves one through the real endpoint',
     (tester) async {
       final container = scaffold.makeContainer(
+        permissions: [
+          CorePermission(
+            permissionName: 'manage_feed',
+            groups: ['g-feed'],
+            accountTypes: [],
+          ),
+        ],
+        seedAsyncUser: true,
         user: CoreUser.empty().copyWith(
-          groups: [
-            CoreGroupSimple.empty().copyWith(
-              id: '59e3c4c2-e60f-44b6-b0d2-fa1b248423bb', // admin_feed
-              name: 'admin_feed',
-            ),
-          ],
+          groups: [CoreGroupSimple.empty().copyWith(id: 'g-feed')],
         ),
       );
       addTearDown(container.dispose);
@@ -98,13 +101,16 @@ void main() {
     'the filter chips re-filter the list and the rejected filter shows its empty state',
     (tester) async {
       final container = scaffold.makeContainer(
+        permissions: [
+          CorePermission(
+            permissionName: 'manage_feed',
+            groups: ['g-feed'],
+            accountTypes: [],
+          ),
+        ],
+        seedAsyncUser: true,
         user: CoreUser.empty().copyWith(
-          groups: [
-            CoreGroupSimple.empty().copyWith(
-              id: '59e3c4c2-e60f-44b6-b0d2-fa1b248423bb',
-              name: 'admin_feed',
-            ),
-          ],
+          groups: [CoreGroupSimple.empty().copyWith(id: 'g-feed')],
         ),
       );
       addTearDown(container.dispose);

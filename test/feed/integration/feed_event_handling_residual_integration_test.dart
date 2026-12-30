@@ -47,13 +47,16 @@ void main() {
   );
 
   ProviderContainer adminContainer() => scaffold.makeContainer(
+    permissions: [
+      CorePermission(
+        permissionName: 'manage_feed',
+        groups: ['g-feed'],
+        accountTypes: [],
+      ),
+    ],
+    seedAsyncUser: true,
     user: CoreUser.empty().copyWith(
-      groups: [
-        CoreGroupSimple.empty().copyWith(
-          id: '59e3c4c2-e60f-44b6-b0d2-fa1b248423bb', // admin_feed
-          name: 'admin_feed',
-        ),
-      ],
+      groups: [CoreGroupSimple.empty().copyWith(id: 'g-feed')],
     ),
   );
 
