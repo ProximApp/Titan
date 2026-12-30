@@ -15,14 +15,12 @@ import '../../shared/image_stub.dart';
 import '../../shared/repository_stubs.dart';
 import '../vote_fixtures.dart';
 
-/// Editing a list WITH a new picture, plus the member row's edit hook.
+/// Editing a list WITH a new picture, plus the member row's delete-only modal.
 ///
 /// The edit-side logo branch uploads to the list being edited (the create
 /// test covers the other one), and it is the only path that runs the
 /// `orElse`-free `listList.maybeWhen(data: …)` arm before the upload. The
-/// member card's `onEdit` is an empty closure in production code, but it
-/// still has to be invoked for the modal's Edit button to do nothing rather
-/// than throw.
+/// form has no member edit action, so its member modal offers Delete only.
 void main() {
   late IntegrationScaffold scaffold;
 
@@ -99,8 +97,8 @@ void main() {
       }
       expect(find.byType(ImagePickerOnTap), findsOneWidget);
 
-      // A member row: its modal's Edit button calls the page's empty onEdit,
-      // which must be a no-op rather than an unhandled callback.
+      // A member row: the form has no member edit, so the modal offers Delete
+      // only and opens without an error.
       container.read(listMembersProvider.notifier).setMembers([
         ListMemberComplete(
           userId: 'u-1',
@@ -116,11 +114,7 @@ void main() {
       await tester.tap(find.text('Jane Doe'));
       await tester.pump(const Duration(milliseconds: 200));
       await tester.pumpAndSettle();
-      // The form's own submit is also labelled Edit, so the modal's button is
-      // the last one in the tree.
       expect(find.text('Delete'), findsOneWidget);
-      await tester.tap(find.text('Edit').last);
-      await settle(tester, frames: 6);
       expect(tester.takeException(), isNull);
       await scaffold.closeModal(tester);
 
