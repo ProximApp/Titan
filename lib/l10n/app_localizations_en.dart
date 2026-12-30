@@ -4861,6 +4861,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ticketsMyTickets => 'My tickets';
 
   @override
+  String get ticketsOpenTicketings => 'Open ticketings';
+
+  @override
+  String get ticketsNoOpenTicketing => 'No ticketing is open right now';
+
+  @override
+  String get ticketsOpenTicketingsError =>
+      'The open ticketings could not be loaded';
+
+  @override
+  String ticketsClosesOn(String date) {
+    return 'Closes on $date';
+  }
+
+  @override
   String get ticketsNoTicketsSubtitle => 'Book your seat for an event!';
 
   @override

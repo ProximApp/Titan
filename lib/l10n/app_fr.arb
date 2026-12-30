@@ -1810,6 +1810,17 @@
   "ticketsReservationSuccess": "Billeterie créée avec succès !",
   "ticketsBookSuccess": "Billet réservé !",
   "ticketsMyTickets": "Mes billets",
+  "ticketsOpenTicketings": "Billetteries ouvertes",
+  "ticketsNoOpenTicketing": "Aucune billetterie n'est ouverte pour le moment",
+  "ticketsOpenTicketingsError": "Les billetteries ouvertes n'ont pas pu être chargées",
+  "ticketsClosesOn": "Ferme le {date}",
+  "@ticketsClosesOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "ticketsNoTicketsSubtitle": "Réservez votre place pour un événement !",
   "ticketsViewResults": "Voir les résultats",
   "ticketsMinPriceError": "Le prix doit être 0€ ou supérieur à 1€",

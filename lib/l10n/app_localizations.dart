@@ -9418,6 +9418,30 @@ abstract class AppLocalizations {
   /// **'Mes billets'**
   String get ticketsMyTickets;
 
+  /// No description provided for @ticketsOpenTicketings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Billetteries ouvertes'**
+  String get ticketsOpenTicketings;
+
+  /// No description provided for @ticketsNoOpenTicketing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune billetterie n\'est ouverte pour le moment'**
+  String get ticketsNoOpenTicketing;
+
+  /// No description provided for @ticketsOpenTicketingsError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les billetteries ouvertes n\'ont pas pu être chargées'**
+  String get ticketsOpenTicketingsError;
+
+  /// No description provided for @ticketsClosesOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ferme le {date}'**
+  String ticketsClosesOn(String date);
+
   /// No description provided for @ticketsNoTicketsSubtitle.
   ///
   /// In fr, this message translates to:

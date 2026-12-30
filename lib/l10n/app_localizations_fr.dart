@@ -4920,6 +4920,22 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ticketsMyTickets => 'Mes billets';
 
   @override
+  String get ticketsOpenTicketings => 'Billetteries ouvertes';
+
+  @override
+  String get ticketsNoOpenTicketing =>
+      'Aucune billetterie n\'est ouverte pour le moment';
+
+  @override
+  String get ticketsOpenTicketingsError =>
+      'Les billetteries ouvertes n\'ont pas pu être chargées';
+
+  @override
+  String ticketsClosesOn(String date) {
+    return 'Ferme le $date';
+  }
+
+  @override
   String get ticketsNoTicketsSubtitle =>
       'Réservez votre place pour un événement !';
 

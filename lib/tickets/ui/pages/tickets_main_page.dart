@@ -8,8 +8,11 @@ import 'package:titan/advert/ui/components/special_action_button.dart';
 import 'package:titan/l10n/app_localizations.dart';
 import 'package:titan/tickets/providers/can_manage_ticket_events_provider.dart';
 import 'package:titan/generated/openapi.swagger.dart';
+import 'package:titan/tickets/providers/open_ticket_event_list_provider.dart';
 import 'package:titan/tickets/providers/user_tickets_provider.dart';
 import 'package:titan/tickets/router.dart';
+import 'package:titan/tickets/ui/components/open_ticket_events_section.dart';
+import 'package:titan/tickets/ui/components/section_title.dart';
 import 'package:titan/tickets/ui/components/user_ticket_card.dart';
 import 'package:titan/tickets/ui/tickets_module.dart';
 import 'package:titan/tools/constants.dart';
@@ -28,6 +31,9 @@ class TicketsMainPage extends HookConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final userTicketsAsync = ref.watch(userTicketsProvider);
     final userTicketsNotifier = ref.watch(userTicketsProvider.notifier);
+    final openTicketEventsNotifier = ref.watch(
+      openTicketEventListProvider.notifier,
+    );
     final canManageTicketEvents = ref.watch(canManageTicketEventsProvider);
     final scrollController = useScrollController();
     final pathForwarding = ref.watch(pathForwardingProvider);
@@ -44,6 +50,7 @@ class TicketsMainPage extends HookConsumerWidget {
         });
       }
       userTicketsNotifier.loadUserTickets();
+      openTicketEventsNotifier.loadOpenTicketEvents();
       return null;
     }, [pathForwarding.queryParameters?['code']]);
 
@@ -111,36 +118,21 @@ class TicketsMainPage extends HookConsumerWidget {
             ),
           ),
           // Section title
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Row(
-              children: [
-                HeroIcon(
-                  HeroIcons.ticket,
-                  size: 24,
-                  color: ColorConstants.gradient1,
-                ),
-                const SizedBox(width: 10),
-                Text(
-                  l10n.ticketsMyTickets,
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: ColorConstants.title,
-                  ),
-                ),
-              ],
-            ),
-          ),
+          SectionTitle(icon: HeroIcons.ticket, title: l10n.ticketsMyTickets),
           const SizedBox(height: 12),
           // TicketEvent list with refresher
           Expanded(
             child: Refresher(
               controller: scrollController,
               onRefresh: () async {
-                await userTicketsNotifier.loadUserTickets();
+                await Future.wait([
+                  userTicketsNotifier.loadUserTickets(),
+                  openTicketEventsNotifier.loadOpenTicketEvents(),
+                ]);
               },
-              child:
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
                   AsyncChild<List<AppCoreTicketsSchemasTicketsTicketComplete>>(
                     value: userTicketsAsync,
                     builder: (context, tickets) {
@@ -178,6 +170,10 @@ class TicketsMainPage extends HookConsumerWidget {
                       );
                     },
                   ),
+                  const OpenTicketEventsSection(),
+                  const SizedBox(height: 80),
+                ],
+              ),
             ),
           ),
         ],
