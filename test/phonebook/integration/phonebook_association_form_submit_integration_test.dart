@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:chopper/chopper.dart' as chopper;
@@ -7,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:qlevar_router/qlevar_router.dart';
 import 'package:titan/generated/openapi.models.swagger.dart';
 import 'package:titan/phonebook/providers/association_groupement_provider.dart';
 import 'package:titan/phonebook/providers/association_list_provider.dart';
@@ -243,6 +245,41 @@ void main() {
     // form stays put.
     await expectToast(tester, 'Association added');
     expect(find.byType(AssociationAddEditPage), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('leaving the form while it creates opens nothing', (
+    tester,
+  ) async {
+    final post = Completer<chopper.Response<AssociationComplete>>();
+    when(
+      () => scaffold.repository.phonebookAssociationsPost(
+        body: any(named: 'body'),
+      ),
+    ).thenAnswer((_) => post.future);
+    final container = await pumpAddEdit(
+      tester,
+      initialAssociations: [association('a-0', 'Seed Club')],
+    );
+    container
+        .read(associationGroupementProvider.notifier)
+        .setAssociationGroupement(groupement('grp-1', 'Clubs'));
+    await settle(tester);
+    await tester.enterText(find.byType(TextFormField).at(0), 'Robotics Club');
+    await tester.ensureVisible(submitButton('Add'));
+    await tester.tap(submitButton('Add'));
+    await settle(tester, frames: 2);
+
+    QR.back();
+    await settle(tester, frames: 12);
+    expect(find.byType(AssociationAddEditPage), findsNothing);
+    final page = QR.currentPath;
+    post.complete(scaffold.repository.ok(association('a-9', 'Robotics')));
+    await settle(tester, frames: 12);
+
+    expect(find.byType(AssociationAddEditPage), findsNothing);
+    // The page reached in the meantime is not closed in turn.
+    expect(QR.currentPath, page);
     expect(tester.takeException(), isNull);
   });
 

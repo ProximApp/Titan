@@ -1,11 +1,15 @@
+import 'dart:async';
+
 import 'package:chopper/chopper.dart' as chopper;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:mocktail/mocktail.dart';
+import 'package:qlevar_router/qlevar_router.dart';
 import 'package:titan/cinema/providers/session_provider.dart';
 import 'package:titan/cinema/router.dart';
+import 'package:titan/cinema/ui/pages/session_pages/add_edit_session.dart';
 import 'package:titan/generated/openapi.models.swagger.dart';
 import 'package:titan/tools/ui/builders/waiting_button.dart';
 import 'package:titan/tools/ui/heroicons.dart';
@@ -25,13 +29,9 @@ import '../cinema_fixtures.dart';
 ///    fields", no poster at all → "No poster") and both error arms
 ///    ("Error while adding" / "Error while editing").
 ///
-/// Three lines of `add_edit_session.dart` stay uncovered on purpose, and none
-/// of them is a branch a test can reach:
-///  - `loading: () {}` in the TMDB `.when`: the future has ONE outcome, so the
-///    arm only exists because `AsyncValue.when` demands it;
-///  - the two `orElse: () {}` arms of the post-save `sessionList.maybeWhen`:
-///    the save can only succeed against a resolved list, so by then the list
-///    is `data` — the orElse is the compiler's share, not a user's.
+/// One line of `add_edit_session.dart` stays uncovered on purpose:
+/// `loading: () {}` in the TMDB `.when`. The future has ONE outcome, so the arm
+/// only exists because `AsyncValue.when` demands it.
 ///
 /// The happy POST/PATCH paths and the seeded-poster-map branch live in
 /// cinema_add_session / cinema_edit_session; this file drives the poster
@@ -378,6 +378,47 @@ void main() {
     await settle(tester, frames: 8);
 
     await expectToast(tester, 'Error while editing');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('leaving the form while it saves still sends the poster', (
+    tester,
+  ) async {
+    stubSessions(sessions: [shortSession('c-1', 'Blade Runner')]);
+    final post = Completer<chopper.Response<CineSessionComplete>>();
+    when(() => scaffold.repository.cinemaSessionsPost(body: any(named: 'body')))
+        .thenAnswer((_) => post.future);
+    when(
+      () => scaffold.repository.cinemaSessionsSessionIdPosterPost(
+        sessionId: any(named: 'sessionId'),
+        image: any(named: 'image'),
+      ),
+    ).thenAnswer(
+      (_) async => chopperResponse(AppTypesStandardResponsesResult.empty()),
+    );
+    await pumpForm(tester, makeAdminContainer());
+    await fetchPoster(tester);
+    await fillRequired(tester);
+    final save = find.widgetWithText(WaitingButton, 'Add');
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await settle(tester, frames: 2);
+
+    QR.back();
+    await settle(tester, frames: 12);
+    expect(find.byType(AddEditSessionPage), findsNothing);
+    final page = QR.currentPath;
+    post.complete(chopperResponse(shortSession('c-new', 'Dune')));
+    await settle(tester, frames: 12);
+
+    verify(
+      () => scaffold.repository.cinemaSessionsSessionIdPosterPost(
+        sessionId: 'c-new',
+        image: any(named: 'image'),
+      ),
+    ).called(1);
+    // The page reached in the meantime is not closed in turn.
+    expect(QR.currentPath, page);
     expect(tester.takeException(), isNull);
   });
 }
