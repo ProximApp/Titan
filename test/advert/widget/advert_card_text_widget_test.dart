@@ -90,4 +90,10 @@ void main() {
     await tester.pump();
     expect(body(tester).trim(), '${'c' * 100}...');
   });
+
+  testWidgets('an emoji on the limit is kept whole', (tester) async {
+    await pumpCard(tester, content: '${'c' * 99}😀 and more');
+
+    expect(body(tester).trim(), '${'c' * 99}😀...');
+  });
 }
