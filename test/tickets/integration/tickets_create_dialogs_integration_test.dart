@@ -115,7 +115,7 @@ void main() {
       );
 
       // The closing row takes the same path (its own tap handler).
-      await pickDate(tester, 'Ticketing closing date (optional)');
+      await pickDate(tester, 'Ticketing closing date (Optional)');
 
       // Deterministic values for the payload: overwrite both rows, keep the
       // END one non-empty so the optional-close branch is the one exercised.
@@ -125,6 +125,7 @@ void main() {
       await tester.enterText(fields.at(4), 'Normal');
       await tester.enterText(fields.at(5), '5');
       await tester.enterText(fields.at(6), 'Saturday');
+      await tester.enterText(fields.at(7), '10/03/2026 20:00');
       await settle(tester, frames: 4);
 
       await tapSave(tester);
@@ -161,6 +162,7 @@ void main() {
     await tester.enterText(fields.at(4), 'Normal');
     await tester.enterText(fields.at(5), '5');
     await tester.enterText(fields.at(6), 'Saturday');
+    await tester.enterText(fields.at(7), '10/03/2026 20:00');
     await settle(tester, frames: 4);
 
     // Validation passes (the row is non-empty), then DateTime.parse throws:
@@ -196,6 +198,7 @@ void main() {
       await tester.enterText(fields.at(4), 'Normal');
       await tester.enterText(fields.at(5), '5');
       await tester.enterText(fields.at(6), 'Saturday');
+      await tester.enterText(fields.at(7), '10/03/2026 20:00');
 
       await scrollTo(tester, find.text('Add a question'));
       await tester.tap(find.text('Add a question'));

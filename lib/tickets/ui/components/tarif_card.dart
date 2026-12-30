@@ -3,6 +3,8 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:titan/tools/ui/heroicons.dart';
 import 'package:titan/l10n/app_localizations.dart';
 import 'package:titan/generated/openapi.swagger.dart';
+import 'package:titan/tickets/tools/prices.dart';
+import 'package:titan/tools/amount.dart';
 import 'package:titan/tools/constants.dart';
 import 'package:titan/tools/ui/widgets/text_entry.dart';
 
@@ -24,11 +26,9 @@ class TarifCard extends HookWidget {
             (e) => CategoryCreate(
               name: e['label']!.text,
               // The UI works in euros; the backend stores price in cents.
-              price:
-                  ((double.tryParse(e['value']!.text.replaceAll(',', '.')) ??
-                              0) *
-                          100)
-                      .round(),
+              // An unreadable price only transits here: the form refuses to be
+              // sent until the field is corrected.
+              price: parseEurosToCents(e['value']!.text) ?? 0,
               quota: int.tryParse(e['quota']!.text),
               requiredMembership: null,
             ),
@@ -67,6 +67,7 @@ class TarifCard extends HookWidget {
                       child: TextEntry(
                         label: l10n.ticketsTariffLabel(i + 1),
                         controller: entries.value[i]['label']!,
+                        noValueError: l10n.othersNoValue,
                         textCapitalization: TextCapitalization.sentences,
                         onChanged: (_) => notify(),
                       ),
@@ -80,18 +81,9 @@ class TarifCard extends HookWidget {
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
                         ),
-                        isDouble: true,
+                        noValueError: l10n.othersNoValue,
                         onChanged: (_) => notify(),
-                        validator: (value) {
-                          if (value.isEmpty) return null;
-                          final price = double.tryParse(
-                            value.replaceAll(',', '.'),
-                          );
-                          if (price == null || (price != 0 && price < 1)) {
-                            return l10n.ticketsMinPriceError;
-                          }
-                          return null;
-                        },
+                        validator: (value) => categoryPriceError(l10n, value),
                       ),
                     ),
                     if (entries.value.length > 1)

@@ -6,6 +6,7 @@ import 'package:titan/generated/openapi.models.swagger.dart' as models;
 import 'package:titan/generated/openapi.swagger.dart';
 
 import '../../shared/app_scaffold.dart';
+import '../../shared/repository_test_support.dart' show chopperError;
 
 /// The create page (`/tickets/create`, 180 executable lines) with its
 /// TarifCard / SessionCard / extra-question sub-editors.
@@ -88,7 +89,7 @@ void main() {
     expect(find.text('BDE'), findsOneWidget);
     expect(find.text('Ticketing title *'), findsOneWidget);
     expect(find.text('Ticket opening date *'), findsOneWidget);
-    expect(find.text('Ticketing closing date (optional)'), findsOneWidget);
+    expect(find.text('Ticketing closing date (Optional)'), findsOneWidget);
     expect(find.text('Categories'), findsOneWidget);
     expect(find.text('Sessions'), findsOneWidget);
     expect(find.text('Add a question'), findsOneWidget);
@@ -115,6 +116,7 @@ void main() {
     await tester.enterText(fields.at(4), 'Normal');
     await tester.enterText(fields.at(5), '5');
     await tester.enterText(fields.at(6), 'Saturday');
+    await tester.enterText(fields.at(7), '10/03/2026 20:00');
     await tester.enterText(fields.at(8), '100');
 
     await tapSave(tester);
@@ -135,6 +137,7 @@ void main() {
     expect(captured.categories.single.price, 500);
     expect(captured.sessions.single.name, 'Saturday');
     expect(captured.sessions.single.quota, 100);
+    expect(captured.sessions.single.startDatetime, DateTime(2026, 10, 3, 20));
     expect(find.text('Ticketing created successfully!'), findsOneWidget);
     // Drain the success toast (autoClose 2500ms + 400ms animation).
     await tester.pump(const Duration(seconds: 3));
@@ -156,7 +159,9 @@ void main() {
     await tester.enterText(fields.at(0), 'Gala 2026');
     await tester.enterText(fields.at(2), '10/01/2026 18:00');
     await tester.enterText(fields.at(4), 'Normal');
+    await tester.enterText(fields.at(5), '0');
     await tester.enterText(fields.at(6), 'Saturday');
+    await tester.enterText(fields.at(7), '10/03/2026 20:00');
 
     // Add one extra question and make it required.
     await tester.scrollUntilVisible(
@@ -335,5 +340,49 @@ void main() {
 
     expect(find.text('Allergies?'), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  /// Fills everything the page requires, with [price] as the tariff's.
+  Future<void> fillForm(WidgetTester tester, {required String price}) async {
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'Gala 2026');
+    await tester.enterText(fields.at(2), '10/01/2026 18:00');
+    await tester.enterText(fields.at(4), 'Normal');
+    await tester.enterText(fields.at(5), price);
+    await tester.enterText(fields.at(6), 'Saturday');
+    await tester.enterText(fields.at(7), '10/03/2026 20:00');
+  }
+
+  testWidgets('an unreadable price is refused instead of creating a free '
+      'tariff', (tester) async {
+    await pumpCreate(tester, sellerContainer());
+
+    for (final price in ['abc', '0,50', '']) {
+      await fillForm(tester, price: price);
+      await tapSave(tester);
+      expect(find.text('Some fields are invalid'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pump();
+    }
+    verifyNever(
+      () =>
+          scaffold.repository.ticketsAdminEventsPost(body: any(named: 'body')),
+    );
+  });
+
+  testWidgets('a creation the backend refuses is reported', (tester) async {
+    when(
+      () =>
+          scaffold.repository.ticketsAdminEventsPost(body: any(named: 'body')),
+    ).thenAnswer((_) async => chopperError<EventAdmin>(500));
+    await pumpCreate(tester, sellerContainer());
+
+    await fillForm(tester, price: '5,50');
+    await tapSave(tester);
+
+    expect(find.text('Error while creating the ticketing'), findsOneWidget);
+    expect(find.text('Ticketing created successfully!'), findsNothing);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump();
   });
 }

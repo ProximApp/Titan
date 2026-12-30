@@ -78,6 +78,7 @@ class SessionCard extends HookWidget {
                           TextEntry(
                             label: l10n.ticketsSessionLabelNumbered(i + 1),
                             controller: entries.value[i]['label']!,
+                            noValueError: l10n.othersNoValue,
                             textCapitalization: TextCapitalization.sentences,
                             onChanged: (_) => notify(),
                           ),
@@ -107,6 +108,7 @@ class SessionCard extends HookWidget {
                                   controller: entries.value[i]['quota']!,
                                   keyboardType: TextInputType.number,
                                   isInt: true,
+                                  canBeEmpty: true,
                                   onChanged: (_) => notify(),
                                 ),
                               ),

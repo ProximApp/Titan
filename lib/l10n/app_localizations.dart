@@ -9376,6 +9376,12 @@ abstract class AppLocalizations {
   /// **'Le prix doit être 0€ ou supérieur à 1€'**
   String get ticketsMinPriceError;
 
+  /// No description provided for @ticketsCreateError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Erreur lors de la création de la billeterie'**
+  String get ticketsCreateError;
+
   /// No description provided for @ticketsInvalidFields.
   ///
   /// In fr, this message translates to:

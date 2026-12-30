@@ -109,6 +109,7 @@ class CreateTicketEventPage extends HookConsumerWidget {
                   DateEntry(
                     label: l10n.ticketsEndDateLabel,
                     controller: endDateController,
+                    canBeEmpty: true,
                     onTap: () => getFullDate(context, endDateController),
                   ),
 
@@ -165,6 +166,15 @@ class CreateTicketEventPage extends HookConsumerWidget {
                           return;
                         }
 
+                        if (!formKey.currentState!.validate()) {
+                          displayToast(
+                            context,
+                            TypeMsg.error,
+                            l10n.ticketsInvalidFields,
+                          );
+                          return;
+                        }
+
                         try {
                           final openDatetime = DateTime.parse(
                             processDateBackWithHourMaybe(
@@ -217,7 +227,14 @@ class CreateTicketEventPage extends HookConsumerWidget {
                                 ),
                               );
 
-                          if (success && context.mounted) {
+                          if (!context.mounted) return;
+                          if (!success) {
+                            displayToast(
+                              context,
+                              TypeMsg.error,
+                              l10n.ticketsCreateError,
+                            );
+                          } else {
                             displayToast(
                               context,
                               TypeMsg.msg,

@@ -4896,6 +4896,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ticketsMinPriceError => 'Le prix doit être 0€ ou supérieur à 1€';
 
   @override
+  String get ticketsCreateError =>
+      'Erreur lors de la création de la billeterie';
+
+  @override
   String get ticketsInvalidFields => 'Certains champs sont invalides';
 
   @override

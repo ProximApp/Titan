@@ -517,7 +517,7 @@ void main() {
     );
 
     expect(rowFor('Ticket opening date *').subtitle, '10/01/2026 18:00');
-    expect(rowFor('Ticketing closing date (optional)').subtitle, 'Not set');
+    expect(rowFor('Ticketing closing date (Optional)').subtitle, 'Not set');
     // The label renders once, on the closing row.
     expect(find.text('Not set'), findsOneWidget);
   });

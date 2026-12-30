@@ -375,7 +375,7 @@ class _EditTicketEventForm extends HookConsumerWidget {
                   onTap: () => pickDate(startDateController),
                 ),
                 DateEntry(
-                  title: l10n.ticketsEndDateLabel,
+                  title: l10n.globalOptionnal(l10n.ticketsEndDateLabel),
                   subtitle: endDate.isEmpty ? l10n.ticketsDateNotSet : endDate,
                   onTap: () => pickDate(endDateController),
                 ),

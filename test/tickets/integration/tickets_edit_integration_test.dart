@@ -216,7 +216,7 @@ void main() {
     // picker.
     for (final row in [
       'Ticket opening date *',
-      'Ticketing closing date (optional)',
+      'Ticketing closing date (Optional)',
     ]) {
       await scrollTo(tester, find.text(row));
       await tester.tap(find.text(row));
