@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:titan/advert/ui/pages/admin_page/admin_page.dart'
     deferred as admin_page;
+import 'package:titan/advert/ui/pages/detail_page/advert_detail_page.dart'
+    deferred as detail_page;
 import 'package:titan/advert/ui/pages/form_page/add_edit_advert_page.dart'
     deferred as add_edit_advert_page;
 import 'package:titan/advert/ui/pages/main_page/main_page.dart'
@@ -20,6 +22,9 @@ class AdvertRouter {
   static const String root = '/advert';
   static const String admin = '/admin';
   static const String addEditAdvert = '/add_edit_advert';
+  static const String detail = '/detail/:advertId';
+  static String detailPath(String advertId) =>
+      '$root/detail/${Uri.encodeComponent(advertId)}';
   static final Module module = Module(
     getName: (context) => AppLocalizations.of(context)!.moduleAdvert,
     getDescription: (context) =>
@@ -27,6 +32,20 @@ class AdvertRouter {
     root: AdvertRouter.root,
   );
   AdvertRouter(this.ref);
+
+  QRoute detailRoute() => QRoute(
+    name: "advert_detail",
+    path: AdvertRouter.root + AdvertRouter.detail,
+    builder: () => detail_page.AdvertDetailPage(),
+    middleware: [
+      AuthenticatedMiddleware(ref),
+      DeferredLoadingMiddleware(detail_page.loadLibrary),
+    ],
+    pageType: QCustomPage(
+      transitionsBuilder: (_, animation, _, child) =>
+          FadeTransition(opacity: animation, child: child),
+    ),
+  );
 
   QRoute route() => QRoute(
     name: "advert",

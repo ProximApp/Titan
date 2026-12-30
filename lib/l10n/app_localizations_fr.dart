@@ -860,6 +860,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get advertNoMoreAnnouncer => 'Aucun annonceur n\'est disponible';
 
   @override
+  String get advertNotFound => 'Annonce introuvable';
+
+  @override
   String get advertNotification => 'Envoyer une notification';
 
   @override

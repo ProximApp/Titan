@@ -848,6 +848,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get advertNoMoreAnnouncer => 'No more announcers available';
 
   @override
+  String get advertNotFound => 'Advert not found';
+
+  @override
   String get advertNotification => 'Send a notification';
 
   @override
