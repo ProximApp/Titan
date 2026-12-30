@@ -14,9 +14,10 @@ import '../vote_fixtures.dart';
 /// The add-list form's member row and its two failure toasts
 /// (`add_edit_list.dart` lines 183-197, 304-307, 310-314, plus the whole
 /// MemberCard admin modal — 22 uncovered lines of its own): a seeded member
-/// renders as an admin MemberCard whose tap opens the Edit/Delete bottom
-/// modal, Delete empties the row back to the "No member" state, and the
-/// submit reports a failed validate() and a failed POST differently.
+/// renders as an admin MemberCard whose tap opens the Delete-only bottom
+/// modal (the form has no edit action, so no Edit button is offered), Delete
+/// empties the row back to the "No member" state, and the submit reports a
+/// failed validate() and a failed POST differently.
 ///
 /// vote_add_edit_list / vote_edit_list own the successful round trips —
 /// this file is the members branch and the two error arms.
@@ -91,13 +92,14 @@ void main() {
       expect(find.text('Treasurer'), findsOneWidget);
       expect(find.text('No member'), findsNothing);
 
-      // The tap opens the admin's Edit/Delete bottom modal — 150ms AFTER
+      // The tap opens the admin's Delete-only bottom modal — 150ms AFTER
       // the card's own debounce future, which pumpAndSettle alone never
-      // crosses (a timer schedules no frames).
+      // crosses (a timer schedules no frames). The form offers no member
+      // edit, so the modal must not show a dead Edit button.
       await tester.tap(find.text('Jane Doe'));
       await tester.pump(const Duration(milliseconds: 200));
       await tester.pumpAndSettle();
-      expect(find.text('Edit'), findsOneWidget);
+      expect(find.text('Edit'), findsNothing);
       expect(find.text('Delete'), findsOneWidget);
 
       // Delete runs removeMember: the row empties back to the copy.

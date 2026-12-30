@@ -9,12 +9,13 @@ import 'package:titan/user/extensions/core_user_simple.dart';
 
 class MemberCard extends ConsumerWidget {
   final ListMemberComplete member;
-  final Function() onEdit, onDelete;
+  final Function()? onEdit;
+  final Function() onDelete;
   final bool isAdmin;
   const MemberCard({
     super.key,
     required this.member,
-    required this.onEdit,
+    this.onEdit,
     required this.onDelete,
     this.isAdmin = false,
   });
@@ -40,11 +41,13 @@ class MemberCard extends ConsumerWidget {
                   child: Column(
                     children: [
                       const SizedBox(height: 20),
-                      Button(
-                        text: AppLocalizations.of(context)!.voteEdit,
-                        onPressed: onEdit,
-                      ),
-                      const SizedBox(height: 20),
+                      if (onEdit != null) ...[
+                        Button(
+                          text: AppLocalizations.of(context)!.voteEdit,
+                          onPressed: onEdit!,
+                        ),
+                        const SizedBox(height: 20),
+                      ],
                       Button.danger(
                         text: AppLocalizations.of(context)!.voteDelete,
                         onPressed: onDelete,

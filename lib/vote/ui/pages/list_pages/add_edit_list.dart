@@ -188,7 +188,6 @@ class AddEditListPage extends HookConsumerWidget {
                                 (e) => MemberCard(
                                   member: e,
                                   isAdmin: true,
-                                  onEdit: () {}, // TODO: maybe hide
                                   onDelete: () async {
                                     membersNotifier.removeMember(e);
                                   },
