@@ -345,6 +345,9 @@ class _ExtraQuestionsSection extends StatelessWidget {
                             maxLines: 1,
                             label: l10n.ticketsQuestionLabel(i + 1),
                             controller: question.controller,
+                            // A row left empty is dropped when saving.
+                            canBeEmpty: true,
+                            displayOptionnal: false,
                             onChanged: (_) {},
                           ),
                         ),

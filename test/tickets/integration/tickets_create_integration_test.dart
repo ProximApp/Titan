@@ -385,4 +385,34 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
     await tester.pump();
   });
+
+  testWidgets('a question row left empty is dropped', (tester) async {
+    when(
+      () =>
+          scaffold.repository.ticketsAdminEventsPost(body: any(named: 'body')),
+    ).thenAnswer((_) async => chopperResponse(EventAdmin.empty()));
+    await pumpCreate(tester, sellerContainer());
+    await fillForm(tester, price: '5');
+    await tester.scrollUntilVisible(
+      find.text('Add a question'),
+      400,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(find.text('Add a question'));
+    await tester.tap(find.text('Add a question'));
+    await settle(tester, frames: 8);
+
+    await tapSave(tester);
+
+    final captured =
+        verify(
+              () => scaffold.repository.ticketsAdminEventsPost(
+                body: captureAny(named: 'body'),
+              ),
+            ).captured.single
+            as EventCreate;
+    expect(captured.questions, isEmpty);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump();
+  });
 }
