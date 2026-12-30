@@ -49,6 +49,16 @@ final canManageTicketEventsProvider = Provider<bool>((ref) {
   );
 });
 
+/// Whether [canManageTicketEventsProvider] still depends on a pending request:
+/// the user, their stores, then the sellers of each of them.
+final areTicketEventRightsLoadingProvider = Provider<bool>((ref) {
+  final myStores = ref.watch(myStoresProvider);
+  if (ref.watch(asyncUserProvider).isLoading || myStores.isLoading) return true;
+  return (myStores.value ?? []).any(
+    (store) => ref.watch(sellerStoreProvider(store.id)).isLoading,
+  );
+});
+
 /// Whether the current user can link a feed event to an existing ticketing
 /// for the given association (requires manage-events on its MyEmpay store).
 final canManageTicketEventsForAssociationProvider =

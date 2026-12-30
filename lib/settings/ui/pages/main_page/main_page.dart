@@ -36,7 +36,7 @@ class SettingsMainPage extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final titanVersion = ref.watch(titanVersionProvider);
+    final titanVersion = ref.watch(titanVersionProvider).value ?? "";
     void displayToastWithContext(TypeMsg type, String msg) {
       displayToast(context, type, msg);
     }
@@ -461,7 +461,8 @@ class SettingsMainPage extends HookConsumerWidget {
                   color: Colors.black,
                 ),
               ),
-              const SizedBox(height: 20),
+              // Room for the navigation bar
+              const SizedBox(height: 100),
             ],
           ),
         ),

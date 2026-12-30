@@ -135,6 +135,14 @@ class OpenIdTokenProvider extends Notifier<AsyncValue<models.TokenResponse>> {
     }
   }
 
+  /// Reads the stored session again after a network outage. Answers false when
+  /// it could not be renewed yet but is still worth another try.
+  Future<bool> restoreSession() async {
+    await getTokenFromStorage();
+    if (!ref.mounted || !state.hasError) return true;
+    return !await userRepository.hasStoredToken();
+  }
+
   Future<String> refreshAccessToken() async {
     try {
       final tokenResponse = await userRepository.refreshToken();

@@ -124,6 +124,25 @@ void main() {
     expect(routes, hasLength(standaloneCount + moduleRoots.length));
   });
 
+  test('every module requires a session', () {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+
+    // The style guide holds no data
+    final open = container
+        .read(appRouterProvider)
+        .routes
+        .skip(7)
+        .where(
+          (route) => (route.middleware ?? [])
+              .whereType<AuthenticatedMiddleware>()
+              .isEmpty,
+        )
+        .map((route) => route.path);
+
+    expect(open, [StyleGuideRouter.root]);
+  });
+
   test('the standalone pages gate the session only where it is needed', () {
     final container = ProviderContainer();
     addTearDown(container.dispose);

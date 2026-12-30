@@ -27,10 +27,28 @@ class NavigationTemplate extends HookConsumerWidget {
   static bool shouldDrag = false;
   final Widget child;
 
-  const NavigationTemplate({super.key, required this.child});
+  /// Whether the navigation is shown above [child]. The child keeps its place
+  /// either way: a router that moves in the tree opens its first page again,
+  /// over the one it was opening.
+  final bool isShown;
+
+  const NavigationTemplate({
+    super.key,
+    required this.child,
+    this.isShown = true,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Follows the keyboard, which hides the bar
+    MediaQuery.of(context).viewInsets.bottom;
+
+    return Scaffold(
+      body: Stack(children: [child, if (isShown) ..._navigation(ref)]),
+    );
+  }
+
+  List<Widget> _navigation(WidgetRef ref) {
     final user = ref.watch(userProvider);
     final navbarListModule = ref.watch(navbarListModuleProvider);
     final displayQuit = ref.watch(displayQuitProvider);
@@ -47,101 +65,90 @@ class NavigationTemplate extends HookConsumerWidget {
       }
     });
 
-    MediaQuery.of(context).viewInsets.bottom;
-
-    return Builder(
-      builder: (context) {
-        return Scaffold(
-          body: Stack(
-            children: [
-              child,
-              if (pathForwarding.isLoggedIn && user.id != "")
-                Positioned(
-                  left: 0,
-                  bottom: 0,
-                  right: 0,
-                  child: Consumer(
-                    builder: (context, ref, child) {
-                      final navbarVisible = ref.watch(navbarVisibilityProvider);
-                      return AnimatedSlide(
-                        offset: Offset(0, navbarVisible ? 0 : 1),
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.easeInOut,
-                        child: AnimatedOpacity(
-                          opacity: navbarVisible ? 1.0 : 0.0,
-                          duration: const Duration(milliseconds: 300),
-                          child: AnimatedBuilder(
-                            animation: animation!,
-                            builder: (context, child) => IgnorePointer(
-                              ignoring: animation.value != 1.0,
-                              child: Visibility(
-                                visible:
-                                    animation.isCompleted &&
-                                    animation.value == 1.0 &&
-                                    View.of(context).viewInsets.bottom == 0,
-                                child: Opacity(
-                                  opacity: animation.value,
-                                  child: FloatingNavbar(
-                                    items: [
-                                      FloatingNavbarItem(
-                                        module: FeedRouter.module,
-                                        onTap: () {
-                                          pathForwardingNotifier.forward(
-                                            FeedRouter.root,
-                                          );
-                                          WidgetsBinding.instance
-                                              .addPostFrameCallback((_) {
-                                                QR.to(FeedRouter.root);
-                                              });
-                                        },
-                                      ),
-                                      ...navbarListModule.map((module) {
-                                        return FloatingNavbarItem(
-                                          module: module,
-                                          onTap: () {
-                                            pathForwardingNotifier.forward(
-                                              module.root,
-                                            );
-                                            QR.to(module.root);
-                                          },
-                                        );
-                                      }),
-                                      FloatingNavbarItem(
-                                        module: Module(
-                                          getName: (context) =>
-                                              AppLocalizations.of(context)!
-                                                  .moduleOthers,
-                                          getDescription: (context) =>
-                                              AppLocalizations.of(context)!
-                                                  .moduleOthersDescription,
-                                          root: AppRouter.allModules,
-                                        ),
-                                        onTap: () {
-                                          pathForwardingNotifier.forward(
-                                            AppRouter.allModules,
-                                          );
-                                          WidgetsBinding.instance
-                                              .addPostFrameCallback((_) {
-                                                QR.to(AppRouter.allModules);
-                                              });
-                                        },
-                                      ),
-                                    ],
-                                  ),
-                                ),
+    return [
+      if (pathForwarding.isLoggedIn && user.id != "")
+        Positioned(
+          left: 0,
+          bottom: 0,
+          right: 0,
+          child: Consumer(
+            builder: (context, ref, child) {
+              final navbarVisible = ref.watch(navbarVisibilityProvider);
+              return AnimatedSlide(
+                offset: Offset(0, navbarVisible ? 0 : 1),
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeInOut,
+                child: AnimatedOpacity(
+                  opacity: navbarVisible ? 1.0 : 0.0,
+                  duration: const Duration(milliseconds: 300),
+                  child: AnimatedBuilder(
+                    animation: animation!,
+                    builder: (context, child) => IgnorePointer(
+                      ignoring: animation.value != 1.0,
+                      child: Visibility(
+                        visible:
+                            animation.isCompleted &&
+                            animation.value == 1.0 &&
+                            View.of(context).viewInsets.bottom == 0,
+                        child: Opacity(
+                          opacity: animation.value,
+                          child: FloatingNavbar(
+                            items: [
+                              FloatingNavbarItem(
+                                module: FeedRouter.module,
+                                onTap: () {
+                                  pathForwardingNotifier.forward(
+                                    FeedRouter.root,
+                                  );
+                                  WidgetsBinding.instance.addPostFrameCallback((
+                                    _,
+                                  ) {
+                                    QR.to(FeedRouter.root);
+                                  });
+                                },
                               ),
-                            ),
+                              ...navbarListModule.map((module) {
+                                return FloatingNavbarItem(
+                                  module: module,
+                                  onTap: () {
+                                    pathForwardingNotifier.forward(module.root);
+                                    QR.to(module.root);
+                                  },
+                                );
+                              }),
+                              FloatingNavbarItem(
+                                module: Module(
+                                  getName: (context) =>
+                                      AppLocalizations.of(context)!
+                                          .moduleOthers,
+                                  getDescription: (context) =>
+                                      AppLocalizations.of(context)!
+                                          .moduleOthersDescription,
+                                  root: AppRouter.allModules,
+                                ),
+                                onTap: () {
+                                  pathForwardingNotifier.forward(
+                                    AppRouter.allModules,
+                                  );
+                                  WidgetsBinding.instance.addPostFrameCallback((
+                                    _,
+                                  ) {
+                                    QR.to(AppRouter.allModules);
+                                  });
+                                },
+                              ),
+                            ],
                           ),
                         ),
-                      );
-                    },
+                      ),
+                    ),
                   ),
                 ),
-              if (displayQuit) const QuitDialog(),
-            ],
+              );
+            },
           ),
-        );
-      },
-    );
+        ),
+      if (displayQuit) const QuitDialog(),
+    ];
   }
 }

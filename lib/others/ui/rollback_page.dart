@@ -14,7 +14,7 @@ class RollbackPage extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final minimalHyperionVersion = ref.watch(minimalHyperionVersionProvider);
     final versionVerifier = ref.watch(versionVerifierProvider);
-    final titanVersion = ref.watch(titanVersionProvider);
+    final titanVersion = ref.watch(titanVersionProvider).value ?? "";
 
     final localizeWithContext = AppLocalizations.of(context)!;
 

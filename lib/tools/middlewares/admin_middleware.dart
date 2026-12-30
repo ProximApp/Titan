@@ -21,7 +21,8 @@ class AdminMiddleware extends QMiddleware {
   @override
   Future<String?> redirectGuard(String path) async {
     for (final source in isLoading) {
-      await waitForFirstValue(source);
+      // A right already granted does not depend on what is still loading
+      await waitForFirstValue(() => !ref.read(isAdminProvider) && source());
     }
     // Watching would dispose the router once the rights change, and with it
     // every guard that holds this ref

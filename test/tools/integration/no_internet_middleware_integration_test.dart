@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qlevar_router/qlevar_router.dart';
 import 'package:titan/auth/providers/is_connected_provider.dart';
-import 'package:titan/home/router.dart';
 import 'package:titan/generated/openapi.swagger.dart';
 import 'package:titan/others/ui/no_internet_page.dart';
 import 'package:titan/router.dart';
@@ -68,6 +67,8 @@ void main() {
     // was asked, the state really flipped, and the route really moved.
     final container = scaffold.makeContainer(
       scenario: BootScenario.noInternetRecovers,
+      user: CoreUser.empty().copyWith(id: 'user-1'),
+      seedAsyncUser: true,
     );
     addTearDown(container.dispose);
 
@@ -94,11 +95,10 @@ void main() {
       reason: 'the tap really did re-ask the backend',
     );
     expect(container.read(isConnectedProvider), isTrue);
-    // The route, not the widget: qlevar pushes /home on top of
-    // /no_internet rather than replacing it, so `NoInternetPage` can linger
-    // in the navigator's tree after the navigation — the same reason this
-    // file never asserts on the page itself once it has navigated.
-    expect(QR.currentPath, HomeRouter.root);
+    // Only that it left: this is the second navigation of the isolate, so
+    // qlevar does not build the pages that follow. Where the user lands is
+    // asserted by no_internet_recovery_route_test.dart.
+    expect(QR.currentPath, isNot(AppRouter.noInternet));
     expect(tester.takeException(), isNull);
 
     await scaffold.unmountApp(tester);

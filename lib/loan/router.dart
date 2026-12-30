@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:titan/l10n/app_localizations.dart';
+import 'package:titan/loan/providers/user_loaner_list_provider.dart';
 import 'package:titan/navigation/class/module.dart';
 import 'package:titan/loan/providers/is_loan_admin_provider.dart';
 import 'package:titan/loan/ui/pages/admin_page/admin_page.dart'
@@ -50,7 +51,11 @@ class LoanRouter {
         path: admin,
         builder: () => admin_page.AdminPage(),
         middleware: [
-          AdminMiddleware(ref, isLoanAdminProvider),
+          AdminMiddleware(
+            ref,
+            isLoanAdminProvider,
+            isLoading: [() => ref.read(userLoanerListProvider).isLoading],
+          ),
           DeferredLoadingMiddleware(admin_page.loadLibrary),
         ],
         children: [

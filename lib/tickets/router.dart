@@ -59,7 +59,11 @@ class TicketsRouter {
         path: create,
         builder: () => create_ticket_page.CreateTicketEventPage(),
         middleware: [
-          AdminMiddleware(ref, canManageTicketEventsProvider),
+          AdminMiddleware(
+            ref,
+            canManageTicketEventsProvider,
+            isLoading: [() => ref.read(areTicketEventRightsLoadingProvider)],
+          ),
           DeferredLoadingMiddleware(create_ticket_page.loadLibrary),
         ],
       ),
@@ -67,7 +71,11 @@ class TicketsRouter {
         path: manage,
         builder: () => manage_ticket_page.ManageTicketEventPage(),
         middleware: [
-          AdminMiddleware(ref, canManageTicketEventsProvider),
+          AdminMiddleware(
+            ref,
+            canManageTicketEventsProvider,
+            isLoading: [() => ref.read(areTicketEventRightsLoadingProvider)],
+          ),
           DeferredLoadingMiddleware(manage_ticket_page.loadLibrary),
         ],
       ),
@@ -75,7 +83,11 @@ class TicketsRouter {
         path: edit,
         builder: () => edit_ticket_page.EditTicketEventPage(),
         middleware: [
-          AdminMiddleware(ref, canManageTicketEventsProvider),
+          AdminMiddleware(
+            ref,
+            canManageTicketEventsProvider,
+            isLoading: [() => ref.read(areTicketEventRightsLoadingProvider)],
+          ),
           DeferredLoadingMiddleware(edit_ticket_page.loadLibrary),
         ],
       ),
@@ -83,7 +95,11 @@ class TicketsRouter {
         path: results,
         builder: () => ticket_results_page.TicketResultsPage(),
         middleware: [
-          AdminMiddleware(ref, canManageTicketEventsProvider),
+          AdminMiddleware(
+            ref,
+            canManageTicketEventsProvider,
+            isLoading: [() => ref.read(areTicketEventRightsLoadingProvider)],
+          ),
           DeferredLoadingMiddleware(ticket_results_page.loadLibrary),
         ],
       ),

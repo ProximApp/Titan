@@ -73,6 +73,18 @@ void main() {
       expect(container.read(pathForwardingProvider).path, '/');
     });
 
+    test('an admin does not wait for a list that never loads', () async {
+      final middleware = AdminMiddleware(
+        container.read(_refProvider),
+        Provider((ref) => true),
+        isLoading: [() => true],
+      );
+
+      final watch = Stopwatch()..start();
+      expect(await middleware.redirectGuard('/anything'), isNull);
+      expect(watch.elapsed, lessThan(const Duration(seconds: 1)));
+    });
+
     test('a non-admin is forwarded to the feed', () async {
       final middleware = AdminMiddleware(
         container.read(_refProvider),

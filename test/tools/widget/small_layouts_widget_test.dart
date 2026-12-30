@@ -65,7 +65,10 @@ void main() {
       );
 
       expect(find.text('page'), findsOneWidget);
-      expect(find.byType(NavigationTemplate), findsNothing);
+      final template = tester.widget<NavigationTemplate>(
+        find.byType(NavigationTemplate),
+      );
+      expect(template.isShown, isFalse);
     });
 
     testWidgets('a signed-out shell shows the page on its own', (tester) async {
@@ -74,7 +77,10 @@ void main() {
       );
 
       expect(find.text('page'), findsOneWidget);
-      expect(find.byType(NavigationTemplate), findsNothing);
+      final template = tester.widget<NavigationTemplate>(
+        find.byType(NavigationTemplate),
+      );
+      expect(template.isShown, isFalse);
     });
   });
 

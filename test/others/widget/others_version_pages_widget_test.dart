@@ -7,6 +7,7 @@ import 'package:titan/l10n/app_localizations.dart';
 import 'package:titan/others/ui/rollback_page.dart';
 import 'package:titan/others/ui/update_page.dart';
 import 'package:titan/version/providers/minimal_hyperion_version_provider.dart';
+import 'package:titan/version/providers/is_titan_up_to_date_provider.dart';
 import 'package:titan/version/providers/version_verifier_provider.dart';
 import 'package:titan/version/providers/titan_version_provider.dart';
 
@@ -20,11 +21,12 @@ import '../../shared/app_scaffold.dart';
 /// update" with one comparison:
 ///
 /// ```dart
-/// versionVerifier.whenData((v) => v.minimalTitanVersionCode <= titanVersion)
+/// info.minimalTitanVersionCode <= version
 /// ```
 ///
-/// repeated verbatim in `AuthenticatedMiddleware`, `AppTemplate` and
-/// `LoadingPage`, and the update branch is the `!value` arm of it. The shell
+/// made by `isTitanUpToDateProvider` for `AuthenticatedMiddleware`,
+/// `AppTemplate` and `LoadingPage`, and the update branch is the `false` arm
+/// of it. The shell
 /// pinned both sides — `FakeVersionVerifierNotifier` reporting
 /// `minimalTitanVersionCode: 1` and `FakeTitanVersionNotifier` returning a
 /// hardcoded `999` — so `1 <= 999` was true in every test ever written, and
@@ -90,7 +92,7 @@ void main() {
     // "Version 1" — the CLIENT's version, read from titanVersionProvider. A
     // hardcoded string here would pass; the value is the assertion.
     expect(find.textContaining('1'), findsWidgets);
-    expect(container.read(titanVersionProvider), 1);
+    expect(container.read(titanVersionProvider).value, 1);
     expect(tester.takeException(), isNull);
 
     await scaffold.unmountApp(tester);
@@ -171,7 +173,7 @@ void main() {
     );
     await settle(tester, frames: 4);
 
-    final titanVersion = container.read(titanVersionProvider);
+    final titanVersion = container.read(titanVersionProvider).requireValue!;
     final minimal = container
         .read(versionVerifierProvider)
         .requireValue
@@ -180,10 +182,10 @@ void main() {
     expect(minimal, 1000);
     expect(titanVersion, 1);
     expect(
-      minimal <= titanVersion,
+      container.read(isTitanUpToDateProvider).requireValue,
       isFalse,
       reason:
-          'this is the exact expression lib/ branches on; false means every '
+          'this is the exact provider lib/ branches on; false means every '
           'test in the suite is now looking at the update path',
     );
 

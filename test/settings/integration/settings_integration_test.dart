@@ -5,8 +5,10 @@ import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:titan/generated/openapi.models.swagger.dart';
 import 'package:titan/settings/router.dart';
+import 'package:titan/tools/functions.dart';
 import 'package:titan/tools/ui/heroicons.dart';
 import 'package:titan/tools/ui/layouts/refresher.dart';
+import 'package:titan/tools/ui/styleguide/navbar.dart';
 
 import '../../shared/app_scaffold.dart';
 
@@ -71,6 +73,27 @@ void main() {
       expect(SettingsRouter.module.getDescription(ctx), 'Manage your settings');
     },
   );
+
+  testWidgets('the end of the page stays above the navigation bar', (
+    tester,
+  ) async {
+    scaffold.stubProfilePicture();
+    when(() => scaffold.repository.notificationTopicsGet())
+        .thenAnswer((_) async => chopperListResponse<TopicUser>([]));
+    await scaffold.pumpApp(
+      tester,
+      scaffold.makeContainer(user: CoreUser.empty().copyWith(id: 'user-1')),
+      initialPath: '/settings',
+    );
+    await tester.drag(find.byType(Scrollable).last, const Offset(0, -2000));
+    await settle(tester, frames: 40);
+
+    // The last line of the page
+    expect(
+      tester.getBottomLeft(find.text(getTitanHost())).dy,
+      lessThan(tester.getTopLeft(find.byType(FloatingNavbar)).dy),
+    );
+  });
 
   testWidgets('a failing topics fetch degrades the counter to zero and the '
       'profile fetch error to the placeholder hero', (tester) async {

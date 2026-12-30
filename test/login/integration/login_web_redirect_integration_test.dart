@@ -153,10 +153,11 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a successful sign-in on the web page replays the forwarded '
-      'path', (tester) async {
+  testWidgets('a successful sign-in on the web page waits for the user '
+      'on the loading page', (tester) async {
     // The button awaits the token exchange and then reads the token back: on
-    // `data` it navigates to the forwarded path. Signed out, so no post-login
+    // `data` it navigates to the loading page, which opens the forwarded path
+    // once the user is known. Signed out, so no post-login
     // effect competes for the navigation — the button's own arm is the only
     // thing that moves the router.
     const storedRefreshToken = 'refresh-token-123';
@@ -199,17 +200,18 @@ void main() {
       tester,
       container,
       '/login',
-      routes: {'/vote/detail': 'vote page'},
+      routes: {AppRouter.loading: 'loading page', '/vote/detail': 'vote page'},
     );
     expect(find.byType(WaitingButton), findsOneWidget);
 
     await tester.tap(find.byType(WaitingButton));
     await settle(tester, frames: 24);
 
-    // The exchange really ran and the page followed the forwarded path.
+    // The exchange really ran and the page left without opening the path yet.
     expect(container.read(authTokenProvider).value?.accessToken, jwt);
-    expect(QR.currentPath, '/vote/detail');
-    expect(find.text('vote page'), findsOneWidget);
+    expect(QR.currentPath, AppRouter.loading);
+    expect(find.text('loading page'), findsOneWidget);
+    expect(container.read(pathForwardingProvider).path, '/vote/detail');
     expect(tester.takeException(), isNull);
   });
 
