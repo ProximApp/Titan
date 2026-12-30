@@ -119,8 +119,9 @@ class _TicketEventContent extends HookConsumerWidget {
         navbarNotifier.hide();
       });
       return () {
-        // Show navbar again when leaving the page
-        navbarNotifier.show();
+        // Show navbar again when leaving the page. The tree is being built:
+        // showing it right away changes the state without telling the navbar
+        Future.microtask(navbarNotifier.show);
       };
     }, []);
 
