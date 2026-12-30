@@ -248,6 +248,13 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(CustomDialogBox), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(CustomDialogBox),
+          matching: find.text('Delete seller'),
+        ),
+        findsOneWidget,
+      );
       await tester.tap(find.text('Confirm'));
       await pumpFrames(tester);
 

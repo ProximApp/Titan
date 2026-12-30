@@ -216,7 +216,7 @@ class SellerRightCard extends ConsumerWidget {
                               context: context,
                               builder: (context) => CustomDialogBox(
                                 title: AppLocalizations.of(context)!
-                                    .paiementDeleteStore,
+                                    .paiementDeleteSeller,
                                 descriptions: AppLocalizations.of(context)!
                                     .paiementDeleteSellerDescription,
                                 onYes: () async {
