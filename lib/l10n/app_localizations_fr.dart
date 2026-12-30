@@ -4903,7 +4903,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get ticketsCreateError =>
-      'Erreur lors de la création de la billeterie';
+      'Erreur lors de la création de la billetterie';
 
   @override
   String get ticketsInvalidFields => 'Certains champs sont invalides';

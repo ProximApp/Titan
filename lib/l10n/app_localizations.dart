@@ -9391,7 +9391,7 @@ abstract class AppLocalizations {
   /// No description provided for @ticketsCreateError.
   ///
   /// In fr, this message translates to:
-  /// **'Erreur lors de la création de la billeterie'**
+  /// **'Erreur lors de la création de la billetterie'**
   String get ticketsCreateError;
 
   /// No description provided for @ticketsInvalidFields.

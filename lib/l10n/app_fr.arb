@@ -1805,7 +1805,7 @@
   "ticketsNoTicketsSubtitle": "Réservez votre place pour un événement !",
   "ticketsViewResults": "Voir les résultats",
   "ticketsMinPriceError": "Le prix doit être 0€ ou supérieur à 1€",
-  "ticketsCreateError": "Erreur lors de la création de la billeterie",
+  "ticketsCreateError": "Erreur lors de la création de la billetterie",
   "ticketsInvalidFields": "Certains champs sont invalides",
   "ticketsSessionSoldOut": "Cette session est complète",
   "ticketsOfferTicket": "Transférer ce billet",
