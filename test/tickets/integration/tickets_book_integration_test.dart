@@ -174,6 +174,31 @@ void main() {
     expect(container.read(ticketsOnBackProvider), isNull);
   });
 
+  testWidgets('a member-only category says so and can be chosen', (
+    tester,
+  ) async {
+    final event = bookableEvent();
+    final category = event.categories.first;
+    await pumpEvent(
+      tester,
+      event.copyWith(
+        categories: [
+          category,
+          category.copyWith(
+            id: 'cat-members',
+            name: 'Members',
+            requiredMembership: 'membership-1',
+          ),
+        ],
+      ),
+    );
+
+    expect(find.text('Members only'), findsOneWidget);
+    await tester.tap(find.text('Members'));
+    await settle(tester, frames: 6);
+    expect(find.text('Payment method'), findsOneWidget);
+  });
+
   testWidgets(
     'deep link to /tickets/book without an event id shows not found',
     (tester) async {

@@ -4805,6 +4805,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ticketsCategoryLabel => 'Category';
 
   @override
+  String get ticketsMembersOnly => 'Members only';
+
+  @override
   String get ticketsSessionLabel => 'Session (time)';
 
   @override

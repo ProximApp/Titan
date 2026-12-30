@@ -498,18 +498,36 @@ class _TicketEventContent extends HookConsumerWidget {
                                       ),
                                       const SizedBox(width: 12),
                                       Expanded(
-                                        child: Text(
-                                          category.name.trim(),
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodyMedium
-                                              ?.copyWith(
-                                                color:
-                                                    ColorConstants.onTertiary,
-                                                fontWeight: isSelected
-                                                    ? FontWeight.w600
-                                                    : FontWeight.normal,
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              category.name.trim(),
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .bodyMedium
+                                                  ?.copyWith(
+                                                    color: ColorConstants
+                                                        .onTertiary,
+                                                    fontWeight: isSelected
+                                                        ? FontWeight.w600
+                                                        : FontWeight.normal,
+                                                  ),
+                                            ),
+                                            if (category.requiredMembership !=
+                                                null)
+                                              Text(
+                                                l10n.ticketsMembersOnly,
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .bodySmall
+                                                    ?.copyWith(
+                                                      color: ColorConstants
+                                                          .secondary,
+                                                    ),
                                               ),
+                                          ],
                                         ),
                                       ),
                                       if (isCategorySoldOut) ...[

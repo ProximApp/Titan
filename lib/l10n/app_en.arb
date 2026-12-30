@@ -1769,6 +1769,7 @@
   "ticketsNoTicketingForStore": "No ticketing exists for this store",
   "ticketsBookTicket": "Book a ticket",
   "ticketsCategoryLabel": "Category",
+  "ticketsMembersOnly": "Members only",
   "ticketsSessionLabel": "Session (time)",
   "ticketsPlaces": "seats",
   "ticketsTotal": "Total",

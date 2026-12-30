@@ -4864,6 +4864,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ticketsCategoryLabel => 'Catégorie';
 
   @override
+  String get ticketsMembersOnly => 'Réservé aux adhérents';
+
+  @override
   String get ticketsSessionLabel => 'Session (horaire)';
 
   @override

@@ -1777,6 +1777,7 @@
   "ticketsNoTicketingForStore": "Aucune billeterie n'existe pour ce store",
   "ticketsBookTicket": "Réserver un billet",
   "ticketsCategoryLabel": "Catégorie",
+  "ticketsMembersOnly": "Réservé aux adhérents",
   "ticketsSessionLabel": "Session (horaire)",
   "ticketsPlaces": "places",
   "ticketsTotal": "Total",

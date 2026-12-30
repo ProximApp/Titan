@@ -9316,6 +9316,12 @@ abstract class AppLocalizations {
   /// **'Catégorie'**
   String get ticketsCategoryLabel;
 
+  /// No description provided for @ticketsMembersOnly.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réservé aux adhérents'**
+  String get ticketsMembersOnly;
+
   /// No description provided for @ticketsSessionLabel.
   ///
   /// In fr, this message translates to:
