@@ -118,7 +118,8 @@ class _TicketEventContent extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final timeFormat = DateFormat.Hm('fr');
+    final locale = Localizations.localeOf(context).toString();
+    final sessionDateFormat = DateFormat.yMMMEd(locale).add_Hm();
 
     final selectedCategory = useState<CategoryPublic?>(null);
     final selectedSession = useState<SessionPublic?>(null);
@@ -546,7 +547,7 @@ class _TicketEventContent extends HookConsumerWidget {
                               selectedSession.value?.id == session.id;
                           final isSessionSoldOut =
                               session.soldOut || isEventSoldOut;
-                          final sessionTime = timeFormat.format(
+                          final sessionDate = sessionDateFormat.format(
                             session.startDatetime,
                           );
                           return Padding(
@@ -593,7 +594,7 @@ class _TicketEventContent extends HookConsumerWidget {
                                       const SizedBox(width: 12),
                                       Expanded(
                                         child: Text(
-                                          '${session.name.trim()} - $sessionTime',
+                                          '${session.name.trim()} - $sessionDate',
                                           style: Theme.of(context)
                                               .textTheme
                                               .bodyMedium

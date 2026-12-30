@@ -197,7 +197,7 @@ void main() {
     // priceInEuros is a double, so the label is "10.0€".
     expect(find.text('10.0€'), findsOneWidget);
     expect(find.text('Premium'), findsOneWidget);
-    expect(find.textContaining('Saturday - '), findsOneWidget);
+    expect(find.text('Saturday - Sun, Jan 11, 2026 20:00'), findsOneWidget);
     expect(find.textContaining('Allergies?'), findsOneWidget);
     // The single session is auto-selected: its radio shows the checked icon.
     expect(find.byIcon(Icons.radio_button_checked), findsOneWidget);
