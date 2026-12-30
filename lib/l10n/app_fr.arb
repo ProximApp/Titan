@@ -925,6 +925,8 @@
   "paiementClose": "Fermer",
   "paiementCompletePayment": "Finaliser le paiement",
   "paiementConfirmPayment": "Confirmer le paiement",
+  "paiementConfirmOnRegisteredPhone": "Pour confirmer ce paiement, ouvrez l'application sur un téléphone enregistré",
+  "paiementRegisterDeviceToConfirm": "Pour confirmer ce paiement, enregistrez d'abord cet appareil depuis la page des appareils",
   "paiementConfirmYourPurchase": "Confirmer votre achat",
   "paiementCreate": "Créer",
   "paiementCreateInvoice": "Créer une facture",

@@ -4972,6 +4972,18 @@ abstract class AppLocalizations {
   /// **'Confirmer le paiement'**
   String get paiementConfirmPayment;
 
+  /// No description provided for @paiementConfirmOnRegisteredPhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour confirmer ce paiement, ouvrez l\'application sur un téléphone enregistré'**
+  String get paiementConfirmOnRegisteredPhone;
+
+  /// No description provided for @paiementRegisterDeviceToConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour confirmer ce paiement, enregistrez d\'abord cet appareil depuis la page des appareils'**
+  String get paiementRegisterDeviceToConfirm;
+
   /// No description provided for @paiementConfirmYourPurchase.
   ///
   /// In fr, this message translates to:

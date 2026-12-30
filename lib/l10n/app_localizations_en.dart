@@ -2525,6 +2525,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paiementConfirmPayment => 'Confirm Payment';
 
   @override
+  String get paiementConfirmOnRegisteredPhone =>
+      'To confirm this payment, open the app on a registered phone';
+
+  @override
+  String get paiementRegisterDeviceToConfirm =>
+      'To confirm this payment, first register this device from the devices page';
+
+  @override
   String get paiementConfirmYourPurchase => 'Confirm your purchase';
 
   @override

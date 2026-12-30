@@ -2549,6 +2549,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get paiementConfirmPayment => 'Confirmer le paiement';
 
   @override
+  String get paiementConfirmOnRegisteredPhone =>
+      'Pour confirmer ce paiement, ouvrez l\'application sur un téléphone enregistré';
+
+  @override
+  String get paiementRegisterDeviceToConfirm =>
+      'Pour confirmer ce paiement, enregistrez d\'abord cet appareil depuis la page des appareils';
+
+  @override
   String get paiementConfirmYourPurchase => 'Confirmer votre achat';
 
   @override

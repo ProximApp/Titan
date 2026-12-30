@@ -917,6 +917,8 @@
   "paiementClose": "Close",
   "paiementCompletePayment": "Complete payment",
   "paiementConfirmPayment": "Confirm Payment",
+  "paiementConfirmOnRegisteredPhone": "To confirm this payment, open the app on a registered phone",
+  "paiementRegisterDeviceToConfirm": "To confirm this payment, first register this device from the devices page",
   "paiementConfirmYourPurchase": "Confirm your purchase",
   "paiementCreate": "Create",
   "paiementCreateInvoice": "Create new invoice",

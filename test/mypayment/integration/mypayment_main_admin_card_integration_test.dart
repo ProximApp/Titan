@@ -253,6 +253,9 @@ void main() {
       expect(confirm, findsOneWidget);
       await tester.tap(confirm);
       await settle(tester, frames: 20);
+      // The success stays on screen for a moment.
+      await tester.pump(const Duration(milliseconds: 1600));
+      await settle(tester, frames: 10);
 
       expect(find.byType(PaimentDelegateModal), findsNothing);
       verify(
