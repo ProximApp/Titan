@@ -2,23 +2,33 @@ import 'package:auto_size_text/auto_size_text.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:titan/tools/ui/heroicons.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:qlevar_router/qlevar_router.dart';
 import 'package:titan/booking/adapters/booking_return_applicant.dart';
+import 'package:titan/booking/providers/booking_deep_link_provider.dart';
 import 'package:titan/booking/providers/booking_provider.dart';
 import 'package:titan/booking/ui/booking.dart';
 import 'package:titan/booking/ui/components/booking_card.dart';
 import 'package:titan/booking/ui/pages/detail_pages/contact_button.dart';
+import 'package:titan/generated/openapi.models.swagger.dart';
 import 'package:titan/tools/functions.dart';
+import 'package:titan/tools/ui/widgets/loader.dart';
 import 'package:titan/user/extensions/applicants.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:titan/l10n/app_localizations.dart';
 
 class DetailBookingPage extends HookConsumerWidget {
   final bool isAdmin;
-  const DetailBookingPage({super.key, required this.isAdmin});
+  final BookingReturnApplicant? bookingOverride;
+  const DetailBookingPage({
+    super.key,
+    required this.isAdmin,
+    this.bookingOverride,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final booking = ref.watch(bookingProvider);
+    final BookingReturnApplicant booking =
+        bookingOverride ?? ref.watch(bookingProvider);
 
     void displayToastWithoutContext(TypeMsg type, String message) {
       displayToast(context, type, message);
@@ -211,6 +221,24 @@ class DetailBookingPage extends HookConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class DetailBookingDeepLinkPage extends ConsumerWidget {
+  const DetailBookingDeepLinkPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final bookingId = QR.params['bookingId']?.toString() ?? '';
+    final booking = ref.watch(bookingByIdProvider(bookingId));
+    final l10n = AppLocalizations.of(context)!;
+    return booking.when(
+      loading: () => const BookingTemplate(child: Center(child: Loader())),
+      error: (error, stack) =>
+          BookingTemplate(child: Center(child: Text(l10n.othersError))),
+      data: (booking) =>
+          DetailBookingPage(isAdmin: false, bookingOverride: booking),
     );
   }
 }
