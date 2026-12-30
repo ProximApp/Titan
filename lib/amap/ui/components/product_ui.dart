@@ -28,7 +28,7 @@ class ProductCard extends StatelessWidget {
     return CardLayout(
       id: product.id,
       width: 130,
-      height: showButton ? 155 : 130,
+      height: showButton ? 155 : 134,
       colors: const [
         AMAPColorConstants.lightGradient1,
         AMAPColorConstants.lightGradient2,

@@ -39,9 +39,11 @@ class PhonebookTemplate extends HookConsumerWidget {
             TopBar(
               root: PhonebookRouter.root,
               onBack: () {
-                if (pathGroupementClearing.contains(
-                  ref.read(renderedPathProvider),
-                )) {
+                final currentPath = ref.read(renderedPathProvider);
+                if (pathGroupementClearing.contains(currentPath) ||
+                    currentPath.startsWith(
+                      '${PhonebookRouter.root}${PhonebookRouter.associationDetail}/',
+                    )) {
                   associationGroupementNotifer.resetAssociationGroupement();
                 }
                 QR.back();

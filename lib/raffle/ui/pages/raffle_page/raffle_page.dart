@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:titan/raffle/providers/pack_ticket_list_provider.dart';
 import 'package:titan/raffle/providers/user_amount_provider.dart';
 import 'package:titan/raffle/providers/prize_list_provider.dart';
+import 'package:titan/generated/openapi.swagger.dart';
+import 'package:titan/raffle/providers/raffle_by_id_provider.dart';
+import 'package:titan/raffle/providers/raffle_id_provider.dart';
 import 'package:titan/raffle/providers/raffle_provider.dart';
 import 'package:titan/raffle/tools/constants.dart';
 import 'package:titan/raffle/ui/pages/raffle_page/buy_type_ticket_card.dart';
@@ -14,14 +17,17 @@ import 'package:titan/tools/ui/builders/async_child.dart';
 import 'package:titan/tools/ui/layouts/refresher.dart';
 import 'package:titan/l10n/app_localizations.dart';
 import 'package:titan/user/providers/user_provider.dart';
+import 'package:qlevar_router/qlevar_router.dart';
 
 class RaffleInfoPage extends HookConsumerWidget {
-  const RaffleInfoPage({super.key});
+  const RaffleInfoPage({super.key, this.raffleOverride});
+
+  final RaffleComplete? raffleOverride;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(userProvider);
-    final raffle = ref.watch(raffleProvider);
+    final RaffleComplete raffle = raffleOverride ?? ref.watch(raffleProvider);
     final balance = ref.watch(userAmountProvider);
     final balanceNotifier = ref.read(userAmountProvider.notifier);
     final packTicketList = ref.watch(packTicketListProvider);
@@ -224,5 +230,67 @@ class RaffleInfoPage extends HookConsumerWidget {
         ),
       ),
     );
+  }
+}
+
+class RaffleInfoDeepLinkPage extends HookConsumerWidget {
+  const RaffleInfoDeepLinkPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final raffleId = QR.params['raffleId']?.toString() ?? '';
+    final raffleAsync = ref.watch(raffleByIdProvider(raffleId));
+    return raffleAsync.when(
+      data: (raffle) => ProviderScope(
+        overrides: [
+          raffleProvider.overrideWithValue(raffle),
+          raffleIdProvider.overrideWith(() => _DeepLinkRaffleId(raffle.id)),
+          packTicketListProvider.overrideWith(
+            () => _DeepLinkPackTickets(raffle.id),
+          ),
+          prizeListProvider.overrideWith(() => _DeepLinkPrizes(raffle.id)),
+        ],
+        child: const RaffleInfoPage(),
+      ),
+      loading: () => const RaffleTemplate(
+        child: Center(child: CircularProgressIndicator()),
+      ),
+      error: (error, stack) => RaffleTemplate(
+        child: Center(child: Text(AppLocalizations.of(context)!.raffleError)),
+      ),
+    );
+  }
+}
+
+class _DeepLinkRaffleId extends RaffleIdProvider {
+  _DeepLinkRaffleId(this.id);
+
+  final String id;
+
+  @override
+  String build() => id;
+}
+
+class _DeepLinkPackTickets extends PackTicketsListNotifier {
+  _DeepLinkPackTickets(this.id);
+
+  final String id;
+
+  @override
+  AsyncValue<List<PackTicketSimple>> build() {
+    loadPackTicketList(id);
+    return const AsyncValue.loading();
+  }
+}
+
+class _DeepLinkPrizes extends LotListNotifier {
+  _DeepLinkPrizes(this.id);
+
+  final String id;
+
+  @override
+  AsyncValue<List<PrizeSimple>> build() {
+    loadPrizeList(id);
+    return const AsyncValue.loading();
   }
 }

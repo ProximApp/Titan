@@ -214,8 +214,9 @@ void main() {
     // the banner itself.
     await tester.tap(find.byType(EventCard).first);
     await settle(tester, frames: 8);
-    expect(container.read(pathForwardingProvider).path, AdvertRouter.root);
-    expect(navigation.navigated, contains(AdvertRouter.root));
+    final targetPath = AdvertRouter.detailPath('obj-1');
+    expect(container.read(pathForwardingProvider).path, targetPath);
+    expect(navigation.navigated, contains(targetPath));
     expect(tester.takeException(), isNull);
 
     await scaffold.unmountApp(tester);
@@ -263,7 +264,7 @@ void main() {
     await tester.tapAt(Offset(row.right - 50, row.center.dy));
     await settle(tester, frames: 8);
 
-    expect(navigation.navigated, contains(AdvertRouter.root));
+    expect(navigation.navigated, contains(AdvertRouter.detailPath('obj-1')));
     expect(tester.takeException(), isNull);
 
     await scaffold.unmountApp(tester);

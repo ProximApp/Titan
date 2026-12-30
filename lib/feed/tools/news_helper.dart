@@ -240,8 +240,9 @@ void getActionButtonAction(
       loading: () {},
     );
   } else if (module == "advert") {
-    // TODO : set id
-    QR.to(AdvertRouter.root);
+    final targetPath = AdvertRouter.detailPath(news.moduleObjectId);
+    pathForwardingNotifier.forward(targetPath);
+    QR.to(targetPath);
   } else if (module == "tickets") {
     ref.read(ticketsOnBackProvider.notifier).setOnBack(() {
       pathForwardingNotifier.forward(FeedRouter.root);

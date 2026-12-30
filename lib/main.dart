@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/gestures.dart';
@@ -13,6 +15,7 @@ import 'package:titan/navigation/providers/navbar_module_list.dart';
 import 'package:titan/router.dart';
 import 'package:titan/service/tools/setup.dart';
 import 'package:titan/settings/providers/module_list_provider.dart';
+import 'package:titan/tools/deep_link.dart';
 import 'package:titan/tools/functions.dart';
 import 'package:titan/tools/plausible/plausible_observer.dart';
 import 'package:titan/tools/providers/locale_notifier.dart';
@@ -51,7 +54,9 @@ void main() async {
 }
 
 class MyApp extends HookConsumerWidget {
-  const MyApp({super.key});
+  const MyApp({super.key, this.appLinksStream});
+
+  final Stream<Uri?>? appLinksStream;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -70,11 +75,11 @@ class MyApp extends HookConsumerWidget {
     );
     if (!kIsWeb) {
       useEffect(() {
-        final appLinks = AppLinks();
+        final linkStream = appLinksStream ?? AppLinks().uriLinkStream;
 
         Future<void> initDeepLinks() async {
           try {
-            appLinks.uriLinkStream.listen((Uri? uri) {
+            linkStream.listen((Uri? uri) {
               if (uri != null) {
                 final navbarListModuleNotifier = ref.watch(
                   navbarListModuleProvider.notifier,
@@ -86,15 +91,29 @@ class MyApp extends HookConsumerWidget {
                     .toList();
                 final Map<String, String> queryParams = uri.queryParameters;
 
-                final newPath = "/${uri.host}";
-                final module = modulesNotifier.getModuleByRoot(newPath);
-                if (!navbarListModuleRoot.contains(newPath)) {
+                final newPath = routePathFromAppLink(uri);
+                final firstSegment = newPath
+                    .split('/')
+                    .firstWhere(
+                      (segment) => segment.isNotEmpty,
+                      orElse: () => '',
+                    );
+                final moduleRoot = firstSegment.isEmpty
+                    ? AppRouter.root
+                    : '/$firstSegment';
+                final module = modulesNotifier.getModuleByRoot(moduleRoot);
+                if (module.root == moduleRoot &&
+                    !navbarListModuleRoot.contains(moduleRoot)) {
                   navbarListModuleNotifier.pushModule(module);
                 }
                 pathForwardingNotifier.forward(
                   newPath,
                   queryParameters: queryParams,
+                  preAuth: true,
                 );
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  QR.to(newPath);
+                });
               }
             });
           } catch (err) {
@@ -108,7 +127,7 @@ class MyApp extends HookConsumerWidget {
 
         initDeepLinks();
         return null;
-      }, []);
+      }, [appLinksStream]);
     }
 
     return MaterialApp.router(

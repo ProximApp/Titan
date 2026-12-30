@@ -29,8 +29,9 @@ class EventCard extends ConsumerWidget {
     return GestureDetector(
       onTap: () {
         if (item.module == "advert") {
-          pathForwardingNotifier.forward(AdvertRouter.root);
-          QR.to(AdvertRouter.root);
+          final targetPath = AdvertRouter.detailPath(item.moduleObjectId);
+          pathForwardingNotifier.forward(targetPath);
+          QR.to(targetPath);
         }
       },
 

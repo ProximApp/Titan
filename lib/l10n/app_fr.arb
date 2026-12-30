@@ -351,6 +351,7 @@
   "advertMonthOct": "Oct.",
   "advertMonthSep": "Sept.",
   "advertNoMoreAnnouncer": "Aucun annonceur n'est disponible",
+  "advertNotFound": "Annonce introuvable",
   "advertNotification": "Envoyer une notification",
   "advertNoValue": "Veuillez entrer une valeur",
   "advertPositiveNumber": "Veuillez entrer un nombre positif",

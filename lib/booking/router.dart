@@ -30,6 +30,9 @@ class BookingRouter {
   static const String manager = '/manager';
   static const String addEdit = '/add_edit';
   static const String detail = '/detail';
+  static const String detailId = '/detail/:bookingId';
+  static String detailPath(String bookingId) =>
+      '$root/detail/${Uri.encodeComponent(bookingId)}';
   static const String room = '/room';
   static final Module module = Module(
     getName: (context) => AppLocalizations.of(context)!.moduleBooking,
@@ -38,6 +41,20 @@ class BookingRouter {
     root: BookingRouter.root,
   );
   BookingRouter(this.ref);
+
+  QRoute detailRoute() => QRoute(
+    name: "booking_detail",
+    path: BookingRouter.root + BookingRouter.detailId,
+    builder: () => detail_booking_page.DetailBookingDeepLinkPage(),
+    middleware: [
+      AuthenticatedMiddleware(ref),
+      DeferredLoadingMiddleware(detail_booking_page.loadLibrary),
+    ],
+    pageType: QCustomPage(
+      transitionsBuilder: (_, animation, _, child) =>
+          FadeTransition(opacity: animation, child: child),
+    ),
+  );
 
   QRoute route() => QRoute(
     name: "booking",

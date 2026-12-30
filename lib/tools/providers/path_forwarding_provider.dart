@@ -8,14 +8,18 @@ class PathForwardingProvider extends Notifier<PathForwarding> {
     return PathForwarding.empty();
   }
 
-  void forward(String path, {Map<String, String>? queryParameters}) {
-    final preAuth = state.path == path
-        ? state.preAuth
-        : !ref.read(isLoggedInProvider);
+  void forward(
+    String path, {
+    Map<String, String>? queryParameters,
+    bool? preAuth,
+  }) {
+    final nextPreAuth =
+        preAuth ??
+        (state.path == path ? state.preAuth : !ref.read(isLoggedInProvider));
     state = state.copyWith(
       path: path,
       queryParameters: queryParameters,
-      preAuth: preAuth,
+      preAuth: nextPreAuth,
     );
   }
 

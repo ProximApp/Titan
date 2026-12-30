@@ -1,19 +1,25 @@
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:qlevar_router/qlevar_router.dart';
+import 'package:titan/generated/openapi.models.swagger.dart';
+import 'package:titan/l10n/app_localizations.dart';
+import 'package:titan/loan/providers/loan_deep_link_provider.dart';
 import 'package:titan/loan/providers/loan_provider.dart';
 import 'package:titan/loan/ui/pages/detail_pages/item_card_in_loan.dart';
 import 'package:titan/loan/ui/loan.dart';
 import 'package:titan/loan/ui/pages/admin_page/loan_card.dart';
 import 'package:titan/tools/functions.dart';
+import 'package:titan/tools/ui/widgets/loader.dart';
 import 'package:titan/user/extensions/core_user_simple.dart';
 
 class DetailLoanPage extends HookConsumerWidget {
-  const DetailLoanPage({super.key});
+  final Loan? loanOverride;
+  const DetailLoanPage({super.key, this.loanOverride});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final loan = ref.watch(loanProvider);
+    final Loan loan = loanOverride ?? ref.watch(loanProvider);
     return LoanTemplate(
       child: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
@@ -97,6 +103,23 @@ class DetailLoanPage extends HookConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class DetailLoanDeepLinkPage extends ConsumerWidget {
+  const DetailLoanDeepLinkPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final loanId = QR.params['loanId']?.toString() ?? '';
+    final loan = ref.watch(loanByIdProvider(loanId));
+    final l10n = AppLocalizations.of(context)!;
+    return loan.when(
+      loading: () => const LoanTemplate(child: Center(child: Loader())),
+      error: (error, stack) =>
+          LoanTemplate(child: Center(child: Text(l10n.othersError))),
+      data: (loan) => DetailLoanPage(loanOverride: loan),
     );
   }
 }

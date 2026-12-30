@@ -11,11 +11,58 @@ import 'package:titan/seed-library/tools/constants.dart';
 import 'package:titan/seed-library/tools/functions.dart';
 import 'package:titan/seed-library/tools/functions.dart' as function;
 import 'package:titan/seed-library/ui/seed_library.dart';
+import 'package:titan/l10n/app_localizations.dart';
 import 'package:titan/tools/functions.dart';
 import 'package:titan/tools/ui/builders/async_child.dart';
 import 'package:titan/tools/ui/builders/waiting_button.dart';
 import 'package:titan/tools/ui/layouts/add_edit_button_layout.dart';
 import 'package:qlevar_router/qlevar_router.dart';
+
+class PlantDeepLinkPage extends ConsumerStatefulWidget {
+  const PlantDeepLinkPage({super.key});
+
+  @override
+  ConsumerState<PlantDeepLinkPage> createState() => _PlantDeepLinkPageState();
+}
+
+class _PlantDeepLinkPageState extends ConsumerState<PlantDeepLinkPage> {
+  @override
+  Widget build(BuildContext context) {
+    final plantId = QR.params['plantId']?.toString() ?? '';
+    final plantAsync = ref.watch(plantByIdProvider(plantId));
+    final currentPlant = ref.watch(plantProvider).asData?.value;
+
+    void storePlant(PlantComplete loaded) {
+      final current = ref.read(plantProvider).asData?.value;
+      if (current?.id == loaded.id) return;
+      ref.read(plantProvider.notifier).setPlant(loaded);
+    }
+
+    ref.listen<AsyncValue<PlantComplete>>(
+      plantByIdProvider(plantId),
+      (_, next) => next.whenData(storePlant),
+    );
+    final loaded = plantAsync.asData?.value;
+    if (plantId.isNotEmpty && loaded != null && currentPlant?.id != loaded.id) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) storePlant(loaded);
+      });
+    }
+
+    if (plantId.isNotEmpty && currentPlant?.id == plantId) {
+      return const PlantDetailPage();
+    }
+    final localizeWithContext = AppLocalizations.of(context)!;
+    return SeedLibraryTemplate(
+      child: Center(
+        child: plantAsync.maybeWhen(
+          error: (_, _) => Text(localizeWithContext.seedLibraryNoMorePlant),
+          orElse: () => const CircularProgressIndicator(),
+        ),
+      ),
+    );
+  }
+}
 
 class PlantDetailPage extends HookConsumerWidget {
   const PlantDetailPage({super.key});

@@ -19,8 +19,26 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <!-- Warning: only url_scheme://mypayment will work with this configuration -->
                 <data android:scheme="@string/flavor_url_scheme" android:host="mypayment"/>
+                <data android:scheme="@string/flavor_url_scheme" android:host="advert"/>
+                <data android:scheme="@string/flavor_url_scheme" android:host="tickets"/>
+                <data android:scheme="@string/flavor_url_scheme" android:host="feed"/>
+                <data android:scheme="@string/flavor_url_scheme" android:host="home"/>
+                <data android:scheme="@string/flavor_url_scheme" android:host="cinema"/>
+                <data android:scheme="@string/flavor_url_scheme" android:host="event"/>
+                <data android:scheme="@string/flavor_url_scheme" android:host="booking"/>
+                <data android:scheme="@string/flavor_url_scheme" android:host="loan"/>
+                <data android:scheme="@string/flavor_url_scheme" android:host="tombola"/>
+                <data android:scheme="@string/flavor_url_scheme" android:host="vote"/>
+                <data android:scheme="@string/flavor_url_scheme" android:host="phonebook"/>
+                <data android:scheme="@string/flavor_url_scheme" android:host="purchases"/>
+                <data android:scheme="@string/flavor_url_scheme" android:host="amap"/>
+                <data android:scheme="@string/flavor_url_scheme" android:host="seed_library"/>
+                <data android:scheme="@string/flavor_url_scheme" android:host="ph"/>
+                <data android:scheme="@string/flavor_url_scheme" android:host="recommendation"/>
+                <data android:scheme="@string/flavor_url_scheme" android:host="centralisation"/>
+                <data android:scheme="@string/flavor_url_scheme" android:host="centralassociation"/>
+                <data android:scheme="@string/flavor_url_scheme" android:host="flappybird"/>
             </intent-filter>
         </activity>
     </application>

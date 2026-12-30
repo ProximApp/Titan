@@ -34,6 +34,13 @@ void main() {
     expect(state().isLoggedIn, isFalse);
   });
 
+  test('a deep link forward keeps its path marked pre-auth', () {
+    notifier().forward('/advert/detail/a-1', preAuth: true);
+
+    expect(state().path, '/advert/detail/a-1');
+    expect(state().preAuth, isTrue);
+  });
+
   test('forwarding the same path keeps the computed preAuth', () {
     notifier().forward('/vote');
     notifier().forward('/vote', queryParameters: {'id': '1'});

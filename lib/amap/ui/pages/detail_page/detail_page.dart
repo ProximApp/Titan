@@ -4,15 +4,20 @@ import 'package:titan/amap/providers/order_provider.dart';
 import 'package:titan/amap/ui/amap.dart';
 import 'package:titan/amap/ui/components/order_ui.dart';
 import 'package:titan/amap/ui/components/product_ui.dart';
+import 'package:titan/tools/ui/builders/async_child.dart';
 import 'package:titan/tools/ui/widgets/align_left_text.dart';
 import 'package:titan/l10n/app_localizations.dart';
+import 'package:titan/generated/openapi.models.swagger.dart';
+import 'package:qlevar_router/qlevar_router.dart';
 
 class DetailPage extends HookConsumerWidget {
-  const DetailPage({super.key});
+  const DetailPage({super.key, this.order});
+
+  final OrderReturn? order;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final order = ref.watch(orderProvider);
+    final OrderReturn resolvedOrder = order ?? ref.watch(orderProvider);
     return AmapTemplate(
       child: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
@@ -45,9 +50,9 @@ class DetailPage extends HookConsumerWidget {
                           fontSize: 25,
                         ),
                         const SizedBox(height: 10),
-                        if (order.productsdetail.isNotEmpty)
+                        if (resolvedOrder.productsdetail.isNotEmpty)
                           Wrap(
-                            children: order.productsdetail
+                            children: resolvedOrder.productsdetail
                                 .map(
                                   (product) => ProductCard(
                                     product: product.product,
@@ -67,11 +72,33 @@ class DetailPage extends HookConsumerWidget {
             Padding(
               padding: const EdgeInsets.all(20.0),
               child: Center(
-                child: OrderUI(order: order, showButton: false, isDetail: true),
+                child: OrderUI(
+                  order: resolvedOrder,
+                  showButton: false,
+                  isDetail: true,
+                ),
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class OrderDetailDeepLinkPage extends HookConsumerWidget {
+  const OrderDetailDeepLinkPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final orderId = QR.params['orderId']?.toString() ?? '';
+    final order = ref.watch(orderByIdProvider(orderId));
+
+    return AsyncChild<OrderReturn>(
+      value: order,
+      builder: (context, value) => DetailPage(order: value),
+      errorBuilder: (error, stack) => AmapTemplate(
+        child: Center(child: Text(AppLocalizations.of(context)!.amapError)),
       ),
     );
   }

@@ -34,6 +34,8 @@ class AmapRouter {
   static const String listProduct = '/list_product';
   static const String presentation = '/presentation';
   static const String addEditProduct = '/add_edit_product';
+  static String orderDetailPath(String orderId) =>
+      '$root$detailOrder/${Uri.encodeComponent(orderId)}';
   static final Module module = Module(
     getName: (context) => AppLocalizations.of(context)!.moduleAmap,
     getDescription: (context) =>
@@ -41,6 +43,20 @@ class AmapRouter {
     root: AmapRouter.root,
   );
   AmapRouter(this.ref);
+
+  QRoute orderDetailRoute() => QRoute(
+    name: "amap_order_detail",
+    path: '$root$detailOrder/:orderId',
+    builder: () => detail_page.OrderDetailDeepLinkPage(),
+    middleware: [
+      AuthenticatedMiddleware(ref),
+      DeferredLoadingMiddleware(detail_page.loadLibrary),
+    ],
+    pageType: QCustomPage(
+      transitionsBuilder: (_, animation, _, child) =>
+          FadeTransition(opacity: animation, child: child),
+    ),
+  );
 
   QRoute route() => QRoute(
     name: "amap",

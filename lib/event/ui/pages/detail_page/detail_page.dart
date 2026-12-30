@@ -1,16 +1,42 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:qlevar_router/qlevar_router.dart';
 import 'package:titan/event/providers/event_provider.dart';
 import 'package:titan/event/ui/event.dart';
 import 'package:titan/event/ui/components/event_ui.dart';
+import 'package:titan/generated/openapi.models.swagger.dart';
+import 'package:titan/l10n/app_localizations.dart';
 
-class DetailPage extends HookConsumerWidget {
-  final bool isAdmin;
-  const DetailPage({super.key, required this.isAdmin});
+class DetailDeepLinkPage extends HookConsumerWidget {
+  const DetailDeepLinkPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final event = ref.watch(eventProvider);
+    final eventId = QR.params['eventId']?.toString() ?? '';
+    final eventAsync = ref.watch(eventByIdProvider(eventId));
+    return eventAsync.when(
+      data: (event) => DetailPage(isAdmin: false, eventOverride: event),
+      loading: () => const EventTemplate(
+        child: Center(child: CircularProgressIndicator()),
+      ),
+      error: (error, stackTrace) => EventTemplate(
+        child: Center(
+          child: Text(AppLocalizations.of(context)!.eventNoEvent),
+        ),
+      ),
+    );
+  }
+}
+
+class DetailPage extends HookConsumerWidget {
+  final bool isAdmin;
+  final EventCompleteTicketUrl? eventOverride;
+  const DetailPage({super.key, required this.isAdmin, this.eventOverride});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final EventCompleteTicketUrl event =
+        eventOverride ?? ref.watch(eventProvider);
 
     return EventTemplate(
       child: SingleChildScrollView(

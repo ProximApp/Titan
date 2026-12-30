@@ -9,6 +9,7 @@ import 'package:titan/booking/router.dart';
 import 'package:titan/centralassociation/router.dart';
 import 'package:titan/centralisation/router.dart';
 import 'package:titan/cinema/router.dart';
+import 'package:titan/event/router.dart';
 import 'package:titan/feed/router.dart';
 import 'package:titan/feed/ui/pages/main_page/main_page.dart';
 import 'package:titan/flappybird/router.dart';
@@ -102,6 +103,7 @@ void main() {
       CentralassociationRouter.root,
       TicketsRouter.root,
       CinemaRouter.root,
+      EventRouter.root,
       FlappyBirdRouter.root,
       FeedRouter.root,
       HomeRouter.root,
@@ -119,10 +121,75 @@ void main() {
       SeedLibraryRouter.root,
       SuperAdminRouter.root,
     ];
-    expect(moduleRoots, hasLength(24));
+    expect(moduleRoots, hasLength(25));
     expect(paths, containsAll(moduleRoots));
-    expect(routes, hasLength(standaloneCount + moduleRoots.length));
+    expect(
+      paths,
+      containsAll([
+        '${AdvertRouter.root}${AdvertRouter.detail}',
+        '${CinemaRouter.root}/detail/:sessionId',
+        '${EventRouter.root}/detail/:eventId',
+        '${HomeRouter.root}/detail/:eventId',
+        '${BookingRouter.root}/detail/:bookingId',
+        '${LoanRouter.root}/detail/:loanId',
+        '${RaffleRouter.root}/detail/:raffleId',
+        '${VoteRouter.root}/detail/:voteId',
+        '${PhonebookRouter.root}/association_detail/:associationId',
+        '${PhonebookRouter.root}/member_detail/:memberId',
+        '${SeedLibraryRouter.root}/plants/plant_detail/:plantId',
+        '${SeedLibraryRouter.root}/stock/plant_detail/:plantId',
+        '${PhRouter.root}/past_ph_selection/view_ph/:phId',
+        '${AmapRouter.root}/detail_order/:orderId',
+        '${PurchasesRouter.root}/history/purchase/:purchaseId',
+      ]),
+    );
+    expect(routes, hasLength(standaloneCount + moduleRoots.length + 15));
   });
+
+  test(
+    'every detail deep-link route is top-level, gated, deferred and builds',
+    () async {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+
+      final routes = container.read(appRouterProvider).routes;
+      final byPath = {for (final route in routes) route.path: route};
+      final detailPaths = [
+        '${AdvertRouter.root}${AdvertRouter.detail}',
+        '${CinemaRouter.root}/detail/:sessionId',
+        '${EventRouter.root}/detail/:eventId',
+        '${HomeRouter.root}/detail/:eventId',
+        '${BookingRouter.root}/detail/:bookingId',
+        '${LoanRouter.root}/detail/:loanId',
+        '${RaffleRouter.root}/detail/:raffleId',
+        '${VoteRouter.root}/detail/:voteId',
+        '${PhonebookRouter.root}/association_detail/:associationId',
+        '${PhonebookRouter.root}/member_detail/:memberId',
+        '${SeedLibraryRouter.root}/plants/plant_detail/:plantId',
+        '${SeedLibraryRouter.root}/stock/plant_detail/:plantId',
+        '${PhRouter.root}/past_ph_selection/view_ph/:phId',
+        '${AmapRouter.root}/detail_order/:orderId',
+        '${PurchasesRouter.root}/history/purchase/:purchaseId',
+      ];
+
+      for (final path in detailPaths) {
+        final route = byPath[path];
+        expect(route, isNotNull, reason: '$path must be mounted at top level');
+        expect(
+          route!.middleware!.first,
+          isA<AuthenticatedMiddleware>(),
+          reason: '$path must require a session',
+        );
+        expect(
+          route.middleware!.last,
+          isA<DeferredLoadingMiddleware>(),
+          reason: '$path must load its page lazily',
+        );
+        await (route.middleware!.last as DeferredLoadingMiddleware).loader();
+        expect(route.builder!(), isA<Widget>(), reason: '$path must build');
+      }
+    },
+  );
 
   test('the standalone pages gate the session only where it is needed', () {
     final container = ProviderContainer();

@@ -22,6 +22,8 @@ class EventRouter {
   static const String admin = '/admin';
   static const String addEdit = '/add_edit';
   static const String detail = '/detail';
+  static String detailPath(String eventId) =>
+      '$root$detail/${Uri.encodeComponent(eventId)}';
   static final Module module = Module(
     getName: (context) => AppLocalizations.of(context)!.moduleEvent,
     getDescription: (context) =>
@@ -29,6 +31,20 @@ class EventRouter {
     root: EventRouter.root,
   );
   EventRouter(this.ref);
+
+  QRoute detailRoute() => QRoute(
+    name: "event_detail",
+    path: '$root$detail/:eventId',
+    builder: () => detail_page.DetailDeepLinkPage(),
+    middleware: [
+      AuthenticatedMiddleware(ref),
+      DeferredLoadingMiddleware(detail_page.loadLibrary),
+    ],
+    pageType: QCustomPage(
+      transitionsBuilder: (_, animation, _, child) =>
+          FadeTransition(opacity: animation, child: child),
+    ),
+  );
 
   QRoute route() => QRoute(
     name: "event",

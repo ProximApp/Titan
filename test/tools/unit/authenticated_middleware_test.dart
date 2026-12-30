@@ -3,6 +3,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:titan/admin/providers/is_admin_provider.dart';
+import 'package:titan/advert/router.dart';
 import 'package:titan/auth/providers/openid_provider.dart';
 import 'package:titan/feed/router.dart';
 import 'package:titan/generated/openapi.swagger.dart';
@@ -126,6 +127,23 @@ void main() {
       expect(container.read(pathForwardingProvider).path, '/');
     });
 
+    test(
+      'a pre-auth advert deep link keeps its path after the guard',
+      () async {
+        final container = makeContainer();
+        final path = AdvertRouter.detailPath('a-1');
+        container
+            .read(pathForwardingProvider.notifier)
+            .forward(path, preAuth: true);
+
+        final next = await middlewareOn(container).redirectGuard(path);
+
+        expect(next, isNull);
+        expect(container.read(pathForwardingProvider).path, path);
+        expect(container.read(pathForwardingProvider).preAuth, isTrue);
+      },
+    );
+
     test('a path forwarded before sign-in is kept as it is', () async {
       final container = makeContainer();
       // Signed out the guard stashes the path as pre-auth, then sign-in flips
@@ -167,6 +185,34 @@ void main() {
 
       expect(next, AppRouter.loading);
     });
+
+    test(
+      'a cold-start root query keeps a pre-auth deep link while loading',
+      () async {
+        final container = makeContainer(
+          verifier: const AsyncValue<CoreInformation>.loading(),
+        );
+        final notifier = container.read(pathForwardingProvider.notifier);
+        notifier.forward('/tickets', preAuth: true);
+        notifier.state = PathForwarding(
+          path: '/tickets',
+          isLoggedIn: false,
+          preAuth: true,
+          queryParameters: const {'code': 'succeeded'},
+        );
+
+        final next = await middlewareOn(
+          container,
+        ).redirectGuard('/?code=succeeded');
+
+        expect(next, AppRouter.loading);
+        expect(container.read(pathForwardingProvider).path, '/tickets');
+        expect(container.read(pathForwardingProvider).preAuth, isTrue);
+        expect(container.read(pathForwardingProvider).queryParameters, {
+          'code': 'succeeded',
+        });
+      },
+    );
 
     test('a failed version check routes to the no-internet page', () async {
       final container = makeContainer(

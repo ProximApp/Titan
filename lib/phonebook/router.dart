@@ -37,6 +37,10 @@ class PhonebookRouter {
   static const String editAssociationGroups = '/edit_association_groups';
   static const String associationDetail = '/association_detail';
   static const String memberDetail = '/member_detail';
+  static String associationDetailPath(String associationId) =>
+      '$root$associationDetail/${Uri.encodeComponent(associationId)}';
+  static String memberDetailPath(String memberId) =>
+      '$root$memberDetail/${Uri.encodeComponent(memberId)}';
   static const String addEditMember = '/add_edit_member';
   static final Module module = Module(
     getName: (context) => AppLocalizations.of(context)!.modulePhonebook,
@@ -45,6 +49,34 @@ class PhonebookRouter {
     root: PhonebookRouter.root,
   );
   PhonebookRouter(this.ref);
+
+  QRoute associationDetailRoute() => QRoute(
+    name: "phonebook_association_detail",
+    path: '$root$associationDetail/:associationId',
+    builder: () => association_page.AssociationDeepLinkPage(),
+    middleware: [
+      AuthenticatedMiddleware(ref),
+      DeferredLoadingMiddleware(association_page.loadLibrary),
+    ],
+    pageType: QCustomPage(
+      transitionsBuilder: (_, animation, _, child) =>
+          FadeTransition(opacity: animation, child: child),
+    ),
+  );
+
+  QRoute memberDetailRoute() => QRoute(
+    name: "phonebook_member_detail",
+    path: '$root$memberDetail/:memberId',
+    builder: () => member_detail_page.MemberDeepLinkPage(),
+    middleware: [
+      AuthenticatedMiddleware(ref),
+      DeferredLoadingMiddleware(member_detail_page.loadLibrary),
+    ],
+    pageType: QCustomPage(
+      transitionsBuilder: (_, animation, _, child) =>
+          FadeTransition(opacity: animation, child: child),
+    ),
+  );
 
   QRoute route() => QRoute(
     name: "phonebook",
