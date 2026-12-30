@@ -2728,6 +2728,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get paiementNewCGU => 'Nouvelles Conditions Générales d\'Utilisation';
 
   @override
+  String get paiementTosNeeded =>
+      'Acceptez les Conditions Générales d\'Utilisation pour payer et recharger votre compte.';
+
+  @override
+  String get paiementReadTos => 'Lire les CGU';
+
+  @override
   String get paiementNext => 'Suivant';
 
   @override

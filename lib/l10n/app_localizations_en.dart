@@ -2699,6 +2699,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paiementNewCGU => 'New Terms of Service';
 
   @override
+  String get paiementTosNeeded =>
+      'Accept the Terms of Service to pay and top up your account.';
+
+  @override
+  String get paiementReadTos => 'Read the terms';
+
+  @override
   String get paiementNext => 'Next';
 
   @override

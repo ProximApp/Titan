@@ -1006,6 +1006,8 @@
   "paiementModifyingStoreError": "Erreur lors de la modification du magasin",
   "paiementModifySuccessfully": "Modifié avec succès",
   "paiementNewCGU": "Nouvelles Conditions Générales d'Utilisation",
+  "paiementTosNeeded": "Acceptez les Conditions Générales d'Utilisation pour payer et recharger votre compte.",
+  "paiementReadTos": "Lire les CGU",
   "paiementNext": "Suivant",
   "paiementNextAccountable": "Prochain responsable",
   "paiementNoAssociation": "Aucune association",

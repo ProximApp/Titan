@@ -5284,6 +5284,18 @@ abstract class AppLocalizations {
   /// **'Nouvelles Conditions Générales d\'Utilisation'**
   String get paiementNewCGU;
 
+  /// No description provided for @paiementTosNeeded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Acceptez les Conditions Générales d\'Utilisation pour payer et recharger votre compte.'**
+  String get paiementTosNeeded;
+
+  /// No description provided for @paiementReadTos.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lire les CGU'**
+  String get paiementReadTos;
+
   /// No description provided for @paiementNext.
   ///
   /// In fr, this message translates to:

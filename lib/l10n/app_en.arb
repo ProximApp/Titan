@@ -998,6 +998,8 @@
   "paiementModifyingStoreError": "Error while updating the store",
   "paiementModifySuccessfully": "Successfully modified",
   "paiementNewCGU": "New Terms of Service",
+  "paiementTosNeeded": "Accept the Terms of Service to pay and top up your account.",
+  "paiementReadTos": "Read the terms",
   "paiementNext": "Next",
   "paiementNextAccountable": "Next responsible",
   "paiementNoAssociation": "No association",

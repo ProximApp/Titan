@@ -67,4 +67,29 @@ void main() {
     verify(() => scaffold.repository.mypaymentUsersMeRegisterPost()).called(1);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('declined terms can be read again and accepted', (tester) async {
+    stubMainPage(scaffold);
+    stubTerms();
+    when(
+      () =>
+          scaffold.repository.mypaymentUsersMeTosPost(body: any(named: 'body')),
+    ).thenAnswer((_) async => chopper.Response(http.Response('', 204), null));
+
+    await openMyPayment(tester);
+    await tester.tap(find.text('Decline'));
+    await settle(tester);
+    expect(find.text('New Terms of Service'), findsNothing);
+    expect(find.textContaining('25,10'), findsOneWidget);
+
+    await tester.tap(find.text('Read the terms'));
+    await settle(tester);
+    expect(find.text('New Terms of Service'), findsOneWidget);
+
+    await tester.tap(find.text('Accept'));
+    await settle(tester, frames: 16);
+    expect(find.text('New Terms of Service'), findsNothing);
+    expect(find.text('Read the terms'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 }
