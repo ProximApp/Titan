@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:titan/advert/ui/components/association_bar.dart';
 import 'package:titan/advert/ui/components/association_item.dart';
 import 'package:titan/advert/ui/pages/main_page/advert_card.dart';
 import 'package:titan/generated/openapi.swagger.dart';
@@ -14,17 +15,21 @@ import '../../shared/app_scaffold.dart';
 /// up: the card still paints (without the association's name) instead of
 /// taking the page down with it, and the association item still paints its
 /// initials — with the selection ring — instead of the logo circle.
-///
-/// The `catch` in `association_bar.dart`'s avatar-initials closure is dead and
-/// stays uncovered on purpose: every call inside the `try` is already guarded
-/// — `substring(0, 3)` only runs when the trimmed name is longer than three
-/// characters, and `s[0]` only on parts the empty-filter kept — so nothing in
-/// it can throw.
 void main() {
   late IntegrationScaffold scaffold;
 
   setUp(() {
     scaffold = IntegrationScaffold();
+  });
+
+  test('the initials of an association never cut an emoji', () {
+    expect(associationInitials('BDE'), 'BDE');
+    expect(associationInitials(' bureau des élèves '), 'BD');
+    expect(associationInitials("L'échoppe"), 'LÉ');
+    expect(associationInitials('Eclair'), 'ECL');
+    expect(associationInitials('🎉 fêtes'), '🎉F');
+    expect(associationInitials('ab👩‍🎓cd'), 'AB👩‍🎓');
+    expect(associationInitials(''), '');
   });
 
   testWidgets('an advert whose association list failed still renders', (

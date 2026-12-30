@@ -412,6 +412,12 @@ abstract class AppLocalizations {
   /// **'Vote {time}'**
   String feedVoteIn(String time);
 
+  /// No description provided for @feedSomeRequestsNotLoaded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Certaines demandes n\'ont pas pu être chargées'**
+  String get feedSomeRequestsNotLoaded;
+
   /// No description provided for @feedCantOpenLink.
   ///
   /// In fr, this message translates to:

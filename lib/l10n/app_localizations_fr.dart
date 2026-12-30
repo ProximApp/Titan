@@ -180,6 +180,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get feedSomeRequestsNotLoaded =>
+      'Certaines demandes n\'ont pas pu être chargées';
+
+  @override
   String get feedCantOpenLink => 'Impossible d\'ouvrir le lien';
 
   @override

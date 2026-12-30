@@ -1,8 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:titan/tools/ui/heroicons.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:titan/feed/providers/admin_news_list_provider.dart';
-import 'package:titan/feed/providers/news_list_provider.dart';
 import 'package:titan/feed/tools/news_helper.dart';
 import 'package:titan/generated/openapi.enums.swagger.dart';
 import 'package:titan/generated/openapi.models.swagger.dart';
@@ -10,15 +7,19 @@ import 'package:titan/l10n/app_localizations.dart';
 import 'package:titan/tools/constants.dart';
 import 'package:titan/tools/ui/builders/waiting_button.dart';
 
-class AdminEventCard extends ConsumerWidget {
+class AdminEventCard extends StatelessWidget {
   final News news;
-  const AdminEventCard({super.key, required this.news});
+  final Future<void> Function() onApprove;
+  final Future<void> Function() onReject;
+  const AdminEventCard({
+    super.key,
+    required this.news,
+    required this.onApprove,
+    required this.onReject,
+  });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final newsAdminNotifier = ref.watch(adminNewsListProvider.notifier);
-    final newsNotifier = ref.watch(newsListProvider.notifier);
-
+  Widget build(BuildContext context) {
     final localizeWithContext = AppLocalizations.of(context)!;
 
     return Container(
@@ -120,13 +121,7 @@ class AdminEventCard extends ConsumerWidget {
               children: [
                 if (news.status != NewsStatus.rejected)
                   WaitingButton(
-                    onTap: () async {
-                      final newNews = news.copyWith(
-                        status: NewsStatus.rejected,
-                      );
-                      await newsAdminNotifier.rejectNews(newNews);
-                      await newsNotifier.loadNewsList();
-                    },
+                    onTap: onReject,
                     builder: (child) => Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 12,
@@ -160,13 +155,7 @@ class AdminEventCard extends ConsumerWidget {
                   SizedBox(width: 10),
                 if (news.status != NewsStatus.published)
                   WaitingButton(
-                    onTap: () async {
-                      final newNews = news.copyWith(
-                        status: NewsStatus.published,
-                      );
-                      await newsAdminNotifier.approveNews(newNews);
-                      await newsNotifier.loadNewsList();
-                    },
+                    onTap: onApprove,
                     builder: (child) => Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 12,

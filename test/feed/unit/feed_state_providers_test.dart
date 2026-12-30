@@ -10,6 +10,7 @@ import 'package:titan/feed/providers/is_feed_admin_provider.dart';
 import 'package:titan/feed/providers/is_user_a_member_of_an_association.dart';
 import 'package:titan/feed/providers/news_images_provider.dart';
 import 'package:titan/generated/openapi.swagger.dart';
+import 'package:titan/super_admin/providers/permissions_list_provider.dart';
 import 'package:titan/user/providers/user_provider.dart';
 
 class FakeMyAssociationListNotifier extends MyAssociationListNotifier {
@@ -165,36 +166,56 @@ void main() {
   });
 
   group('isFeedAdminProvider', () {
-    test('is true when the user belongs to the admin_feed group', () {
-      const adminFeedGroupId = '59e3c4c2-e60f-44b6-b0d2-fa1b248423bb';
+    bool isFeedAdmin(CoreUser user, {List<CorePermission>? permissions}) {
       final container = ProviderContainer(
         overrides: [
-          userProvider.overrideWithValue(userWithGroups([adminFeedGroupId])),
+          userProvider.overrideWithValue(user),
+          permissionsProvider.overrideWithBuild(
+            (_, _) => permissions == null
+                ? const AsyncValue.loading()
+                : AsyncValue.data(permissions),
+          ),
         ],
       );
       addTearDown(container.dispose);
+      return container.read(isFeedAdminProvider);
+    }
 
-      expect(container.read(isFeedAdminProvider), isTrue);
+    const manageFeed = CorePermission(
+      permissionName: 'manage_feed',
+      groups: ['g-feed'],
+      accountTypes: [AccountType.staff],
+    );
+
+    test('is true for a group allowed to manage the feed', () {
+      final user = userWithGroups(['g-feed']);
+      expect(isFeedAdmin(user, permissions: [manageFeed]), isTrue);
     });
 
-    test('is false for any other group membership', () {
-      final container = ProviderContainer(
-        overrides: [
-          userProvider.overrideWithValue(userWithGroups(['other'])),
-        ],
-      );
-      addTearDown(container.dispose);
-
-      expect(container.read(isFeedAdminProvider), isFalse);
+    test('is true for an account type allowed to manage the feed', () {
+      final user = CoreUser.empty().copyWith(accountType: AccountType.staff);
+      expect(isFeedAdmin(user, permissions: [manageFeed]), isTrue);
     });
 
-    test('is false when the user has no groups', () {
-      final container = ProviderContainer(
-        overrides: [userProvider.overrideWithValue(CoreUser.empty())],
-      );
-      addTearDown(container.dispose);
+    test('is true for the admin group, granted every permission', () {
+      final user = userWithGroups(['0a25cb76-4b63-4fd3-b939-da6d9feabf28']);
+      expect(isFeedAdmin(user, permissions: [manageFeed]), isTrue);
+    });
 
-      expect(container.read(isFeedAdminProvider), isFalse);
+    test('is false without the permission', () {
+      final user = userWithGroups(['other']);
+      expect(isFeedAdmin(user, permissions: [manageFeed]), isFalse);
+      expect(isFeedAdmin(CoreUser.empty(), permissions: [manageFeed]), isFalse);
+    });
+
+    test('is false when only another permission is granted', () {
+      final user = userWithGroups(['g-feed']);
+      final other = manageFeed.copyWith(permissionName: 'manage_events');
+      expect(isFeedAdmin(user, permissions: [other]), isFalse);
+    });
+
+    test('is false until the permissions are loaded', () {
+      expect(isFeedAdmin(userWithGroups(['g-feed'])), isFalse);
     });
   });
 

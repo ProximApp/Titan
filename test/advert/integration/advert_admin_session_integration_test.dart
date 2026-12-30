@@ -285,7 +285,7 @@ void main() {
   );
 
   testWidgets(
-    'an advert from a foreign association renders without an edit button',
+    'an advert from a foreign association has no edit nor delete button',
     (tester) async {
       final container = scaffold.makeContainer(
         user: CoreUser.empty().copyWith(
@@ -334,11 +334,11 @@ void main() {
       // `myAssociationList.firstWhere(...)` resolves against, so an advert
       // the admin does not own simply has no edit affordance: that gate is
       // what keeps the lookup from ever missing (untamed, the tap throws
-      // `Bad state: No element`). The delete button is unconditional, so the
-      // card stays manageable. If this ever fails, the pencil appeared and
+      // `Bad state: No element`). If this ever fails, the pencil appeared and
       // onEdit's bare firstWhere is live again.
       expect(pencil(), findsNothing);
-      expect(trash(), findsOneWidget);
+      // Hyperion refuses the deletion as well, even to an administrator.
+      expect(trash(), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );

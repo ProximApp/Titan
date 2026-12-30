@@ -28,8 +28,8 @@ class EventCardTextContent extends ConsumerWidget {
                   TextSpan(
                     children: [
                       TextSpan(
-                        text: item.title.length > 30
-                            ? '${item.title.substring(0, 30)}...'
+                        text: item.title.characters.length > 30
+                            ? '${item.title.characters.take(30)}...'
                             : item.title,
                         style: const TextStyle(
                           fontSize: 14,

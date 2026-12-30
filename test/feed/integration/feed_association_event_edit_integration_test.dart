@@ -66,11 +66,12 @@ void main() {
       );
       await settle(tester, frames: 12);
 
-      // Tap the card → bottom sheet with Edit / Delete actions.
+      // Tap the card → bottom sheet with the Edit action.
       await scaffold.openModal(tester, find.text(eventName));
       expect(scaffold.isModalOpen(tester), isTrue);
       expect(find.text('Edit'), findsOneWidget);
-      expect(find.text('Delete'), findsOneWidget);
+      // Hyperion refuses to let a member delete an approved event.
+      expect(find.text('Delete'), findsNothing);
 
       // Edit routes to the add-edit page in edit mode. The route is a
       // deferred import: its load completes on the real event loop between

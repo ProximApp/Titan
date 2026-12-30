@@ -8,11 +8,10 @@ import 'package:titan/tools/ui/heroicons.dart';
 
 import '../../shared/app_scaffold.dart';
 
-/// The delete closure on `/advert/admin` has two arms that do the same thing,
-/// one per `isAdminProvider`. The admin-group member's arm is covered by
-/// `advert_admin_session_integration_test.dart`; this file covers the arm a
-/// plain association member takes — the member who passes AdminMiddleware on
-/// membership alone, without the `admin` group.
+/// The members of an association can delete its adverts on `/advert/admin`,
+/// even without the `admin` group: they pass AdminMiddleware on membership
+/// alone. The members of the admin group are covered by
+/// `advert_admin_session_integration_test.dart`.
 void main() {
   late IntegrationScaffold scaffold;
   final myAssociation = Association.empty().copyWith(
@@ -38,8 +37,7 @@ void main() {
   testWidgets('a member who is not an app admin can still delete an advert', (
     tester,
   ) async {
-    // No `admin` group: the gate passes on membership, isAdminProvider stays
-    // false, and the delete's other arm is the one that runs.
+    // No `admin` group: the gate passes on membership.
     final container = scaffold.makeContainer(myAssociations: [myAssociation]);
     addTearDown(container.dispose);
     scaffold.setWideSurface(tester);
@@ -102,6 +100,78 @@ void main() {
       () => scaffold.repository.advertAdvertsAdvertIdDelete(advertId: 'a-1'),
     ).called(1);
     expect(find.text('Members only sale'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a refused deletion is told and keeps the advert', (
+    tester,
+  ) async {
+    final container = scaffold.makeContainer(myAssociations: [myAssociation]);
+    addTearDown(container.dispose);
+    scaffold.setWideSurface(tester);
+
+    when(() => scaffold.repository.advertAdvertsGet())
+        .thenAnswer((_) async => chopperListResponse([advert]));
+    when(() => scaffold.repository.associationsGet())
+        .thenAnswer((_) async => chopperListResponse([myAssociation]));
+    // The association bar and the card auto-load logos; a 404 falls back to
+    // the placeholder asset.
+    when(
+      () => scaffold.repository.associationsAssociationIdLogoGet(
+        associationId: any(named: 'associationId'),
+      ),
+    ).thenAnswer(
+      (_) async => chopper.Response<List<int>>(
+        http.Response('{"detail": "File does not exist"}', 404),
+        [],
+        error: 'File does not exist',
+      ),
+    );
+    when(
+      () => scaffold.repository.advertAdvertsAdvertIdPictureGet(
+        advertId: any(named: 'advertId'),
+      ),
+    ).thenAnswer(
+      (_) async => chopper.Response<List<int>>(
+        http.Response('{"detail": "File does not exist"}', 404),
+        [],
+        error: 'File does not exist',
+      ),
+    );
+    when(
+      () => scaffold.repository.advertAdvertsAdvertIdDelete(
+        advertId: any(named: 'advertId'),
+      ),
+    ).thenAnswer(
+      (_) async => chopper.Response(http.Response('', 403), null, error: 'KO'),
+    );
+
+    await scaffold.pumpApp(
+      tester,
+      container,
+      initialPath: '${AdvertRouter.root}${AdvertRouter.admin}',
+      pumpAndSettle: false,
+    );
+    for (var i = 0; i < 15; i++) {
+      await tester.pump(const Duration(milliseconds: 80));
+    }
+    await settle(tester, frames: 10);
+    expect(find.text('Members only sale'), findsOneWidget);
+
+    await tester.ensureVisible(trash());
+    await settle(tester, frames: 2);
+    await tester.tap(trash());
+    await settle(tester, frames: 6);
+    expect(find.text('Deleting'), findsOneWidget);
+    await tester.tap(find.text('Confirm'));
+    await settle(tester, frames: 12);
+
+    verify(
+      () => scaffold.repository.advertAdvertsAdvertIdDelete(advertId: 'a-1'),
+    ).called(1);
+    expect(find.text('Members only sale'), findsOneWidget);
+    expect(find.text('Error while deleting'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 6));
     expect(tester.takeException(), isNull);
   });
 }

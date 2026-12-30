@@ -31,13 +31,15 @@ void main() {
     scaffold.shellSetUp();
   });
 
-  EventCompleteTicketUrl event() => EventCompleteTicketUrl.empty().copyWith(
+  EventCompleteTicketUrl event({
+    enums.Decision decision = enums.Decision.pending,
+  }) => EventCompleteTicketUrl.empty().copyWith(
     id: 'e-1',
     name: 'Gala de printemps',
     location: 'Amphi Marie Curie',
     associationId: 'a-1',
     association: Association(name: 'BDE', groupId: 'g-1', id: 'a-1'),
-    decision: enums.Decision.approved,
+    decision: decision,
   );
 
   void stubEvents(void Function()? onList) {
@@ -111,7 +113,9 @@ void main() {
     ).called(1);
     expect(find.text('Gala de printemps'), findsNothing);
     expect(find.text('No association events'), findsOneWidget);
+    expect(find.text('Event deleted'), findsOneWidget);
     expect(tester.takeException(), isNull);
+    await tester.pump(const Duration(seconds: 6));
 
     await scaffold.unmountApp(tester);
   });
@@ -183,6 +187,60 @@ void main() {
     expect(calls, greaterThan(1));
     expect(tester.takeException(), isNull);
 
+    await scaffold.unmountApp(tester);
+  });
+
+  testWidgets('a manager of the calendar can delete an approved event, and is '
+      'told when it fails', (tester) async {
+    final container = scaffold.makeContainer(
+      user: CoreUser.empty().copyWith(
+        groups: [CoreGroupSimple.empty().copyWith(id: 'g-events')],
+      ),
+      permissions: [
+        CorePermission(
+          permissionName: 'manage_events',
+          groups: ['g-events'],
+          accountTypes: [],
+        ),
+      ],
+      myAssociations: [Association(name: 'BDE', groupId: 'g-1', id: 'a-1')],
+    );
+    addTearDown(container.dispose);
+    scaffold.setWideSurface(tester);
+    stubEvents(null);
+    when(
+      () => scaffold.repository.calendarEventsAssociationsAssociationIdGet(
+        associationId: any(named: 'associationId'),
+      ),
+    ).thenAnswer(
+      (_) async =>
+          chopperListResponse([event(decision: enums.Decision.approved)]),
+    );
+    when(
+      () => scaffold.repository.calendarEventsEventIdDelete(
+        eventId: any(named: 'eventId'),
+      ),
+    ).thenAnswer(
+      (_) async => chopper.Response(http.Response('', 403), null, error: 'KO'),
+    );
+
+    await scaffold.pumpApp(
+      tester,
+      container,
+      initialPath: '/feed/association_events',
+      pumpAndSettle: false,
+    );
+    await settle(tester, frames: 12);
+    await tester.tap(find.text('Gala de printemps'));
+    await settle(tester, frames: 8);
+    await tester.tap(find.text('Delete'));
+    await settle(tester, frames: 8);
+    await tester.tap(find.text('Confirm'));
+    await settle(tester, frames: 10);
+
+    expect(find.text('Error while deleting'), findsOneWidget);
+    expect(find.text('Gala de printemps'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 6));
     await scaffold.unmountApp(tester);
   });
 }

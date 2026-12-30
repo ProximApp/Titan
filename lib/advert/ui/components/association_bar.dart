@@ -7,6 +7,19 @@ import 'package:titan/advert/ui/components/association_item.dart';
 import 'package:titan/tools/ui/builders/async_child.dart';
 import 'package:titan/tools/ui/layouts/horizontal_list_view.dart';
 
+/// The initials of the two first words, or the first letters of a single word.
+String associationInitials(String associationName) {
+  final name = associationName.trim();
+  final words = name
+      .split(RegExp(r"[ '\s]+"))
+      .where((word) => word.isNotEmpty)
+      .toList();
+  final initials = name.characters.length > 3 && words.length >= 2
+      ? words.take(2).map((word) => word.characters.first).join()
+      : name.characters.take(3).string;
+  return initials.toUpperCase();
+}
+
 class AssociationBar extends HookConsumerWidget {
   final bool useUserAssociations;
   final bool multipleSelect;
@@ -52,27 +65,7 @@ class AssociationBar extends HookConsumerWidget {
               },
               associationId: e.id,
               name: e.name,
-              avatarName: () {
-                try {
-                  final name = e.name.trim();
-                  if (name.length <= 3) {
-                    return name.toUpperCase();
-                  }
-                  final parts = name
-                      .split(RegExp(r"[ '\s]+"))
-                      .where((s) => s.isNotEmpty)
-                      .toList();
-
-                  if (parts.length >= 2) {
-                    return parts.take(2).map((s) => s[0].toUpperCase()).join();
-                  }
-                  return name.substring(0, 3).toUpperCase();
-                } catch (_) {
-                  return (e.name.length >= 3)
-                      ? e.name.substring(0, 3).toUpperCase()
-                      : e.name.toUpperCase();
-                }
-              }(),
+              avatarName: associationInitials(e.name),
               selected: selected,
             );
           },

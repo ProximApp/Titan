@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:titan/feed/providers/is_feed_admin_provider.dart';
+import 'package:titan/feed/providers/feed_requests_provider.dart';
 import 'package:titan/feed/providers/is_user_a_member_of_an_association.dart';
 import 'package:titan/l10n/app_localizations.dart';
 import 'package:titan/navigation/class/module.dart';
@@ -12,9 +12,11 @@ import 'package:titan/feed/ui/pages/event_handling_page/event_handling_page.dart
     deferred as event_handling_page;
 import 'package:titan/feed/ui/pages/main_page/main_page.dart'
     deferred as main_page;
+import 'package:titan/super_admin/providers/permissions_list_provider.dart';
 import 'package:titan/tools/middlewares/admin_middleware.dart';
 import 'package:titan/tools/middlewares/authenticated_middleware.dart';
 import 'package:titan/tools/middlewares/deferred_middleware.dart';
+import 'package:titan/user/providers/user_provider.dart';
 import 'package:qlevar_router/qlevar_router.dart';
 
 class FeedRouter {
@@ -58,7 +60,14 @@ class FeedRouter {
         path: eventHandling,
         builder: () => event_handling_page.EventHandlingPage(),
         middleware: [
-          AdminMiddleware(ref, isFeedAdminProvider),
+          AdminMiddleware(
+            ref,
+            canHandleFeedRequestsProvider,
+            isLoading: [
+              () => ref.read(asyncUserProvider).isLoading,
+              () => ref.read(permissionsProvider).isLoading,
+            ],
+          ),
           DeferredLoadingMiddleware(event_handling_page.loadLibrary),
         ],
       ),

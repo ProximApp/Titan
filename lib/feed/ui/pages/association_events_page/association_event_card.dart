@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:qlevar_router/qlevar_router.dart';
-import 'package:titan/feed/providers/association_event_list_provider.dart';
 import 'package:titan/feed/providers/event_image_provider.dart';
 import 'package:titan/feed/providers/event_provider.dart';
 import 'package:titan/feed/router.dart';
@@ -14,14 +13,14 @@ import 'package:titan/tools/ui/styleguide/list_item.dart';
 
 class AssociationEventCard extends ConsumerWidget {
   final EventCompleteTicketUrl event;
-  const AssociationEventCard({super.key, required this.event});
+
+  /// Null when the user is not allowed to delete the event
+  final Future<void> Function()? onDelete;
+  const AssociationEventCard({super.key, required this.event, this.onDelete});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final eventNotifier = ref.watch(eventProvider.notifier);
-    final associationEventsListNotifier = ref.watch(
-      associationEventsListProvider.notifier,
-    );
     final eventImageNotifier = ref.watch(eventImageProvider.notifier);
 
     final localizeWithContext = AppLocalizations.of(context)!;
@@ -44,24 +43,27 @@ class AssociationEventCard extends ConsumerWidget {
                   Navigator.of(context).pop();
                 },
               ),
-              const SizedBox(height: 10),
-              Button.danger(
-                text: localizeWithContext.eventDelete,
-                onPressed: () async {
-                  Navigator.of(context).pop();
-                  showCustomBottomModal(
-                    context: context,
-                    modal: ConfirmModal(
-                      title: localizeWithContext.eventDeleteConfirm(event.name),
-                      description: localizeWithContext.globalIrreversibleAction,
-                      onYes: () async {
-                        await associationEventsListNotifier.deleteEvent(event);
-                      },
-                    ),
-                    ref: ref,
-                  );
-                },
-              ),
+              if (onDelete != null) ...[
+                const SizedBox(height: 10),
+                Button.danger(
+                  text: localizeWithContext.eventDelete,
+                  onPressed: () async {
+                    Navigator.of(context).pop();
+                    showCustomBottomModal(
+                      context: context,
+                      modal: ConfirmModal(
+                        title: localizeWithContext.eventDeleteConfirm(
+                          event.name,
+                        ),
+                        description:
+                            localizeWithContext.globalIrreversibleAction,
+                        onYes: onDelete!,
+                      ),
+                      ref: ref,
+                    );
+                  },
+                ),
+              ],
             ],
           ),
         ),

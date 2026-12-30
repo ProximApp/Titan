@@ -359,12 +359,16 @@ void main() {
       await scaffold.pumpApp(
         tester,
         scaffold.makeContainer(
+          permissions: [
+            CorePermission(
+              permissionName: 'manage_feed',
+              groups: ['g-feed'],
+              accountTypes: [],
+            ),
+          ],
+          seedAsyncUser: true,
           user: CoreUser.empty().copyWith(
-            groups: [
-              CoreGroupSimple.empty().copyWith(
-                id: '59e3c4c2-e60f-44b6-b0d2-fa1b248423bb', // admin_feed
-              ),
-            ],
+            groups: [CoreGroupSimple.empty().copyWith(id: 'g-feed')],
           ),
         ),
         initialPath: '/feed',
@@ -501,12 +505,16 @@ void main() {
       await scaffold.pumpApp(
         tester,
         scaffold.makeContainer(
+          permissions: [
+            CorePermission(
+              permissionName: 'manage_feed',
+              groups: ['g-feed'],
+              accountTypes: [],
+            ),
+          ],
+          seedAsyncUser: true,
           user: CoreUser.empty().copyWith(
-            groups: [
-              CoreGroupSimple.empty().copyWith(
-                id: '59e3c4c2-e60f-44b6-b0d2-fa1b248423bb', // admin_feed
-              ),
-            ],
+            groups: [CoreGroupSimple.empty().copyWith(id: 'g-feed')],
           ),
           myAssociations: [Association(name: 'BDE', groupId: 'g-1', id: 'a-1')],
         ),

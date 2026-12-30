@@ -177,6 +177,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get feedSomeRequestsNotLoaded => 'Some requests could not be loaded';
+
+  @override
   String get feedCantOpenLink => 'Can\'t open link';
 
   @override

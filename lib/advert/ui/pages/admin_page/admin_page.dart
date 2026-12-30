@@ -16,6 +16,7 @@ import 'package:titan/advert/router.dart';
 import 'package:titan/advert/ui/components/association_bar.dart';
 import 'package:titan/feed/providers/is_user_a_member_of_an_association.dart';
 import 'package:titan/tools/constants.dart';
+import 'package:titan/tools/functions.dart';
 import 'package:titan/tools/ui/builders/async_child.dart';
 import 'package:titan/tools/ui/layouts/refresher.dart';
 import 'package:titan/tools/ui/widgets/custom_dialog_box.dart';
@@ -160,23 +161,29 @@ class AdvertAdminPage extends HookConsumerWidget {
                           onDelete: () async {
                             await showDialog(
                               context: context,
-                              builder: (context) {
+                              builder: (_) {
                                 return CustomDialogBox(
                                   title: AppLocalizations.of(context)!
                                       .advertDeleting,
                                   descriptions: AppLocalizations.of(context)!
                                       .advertDeleteAdvert,
                                   onYes: () async {
-                                    if (isAdmin) {
-                                      await ref
-                                          .watch(advertListProvider.notifier)
-                                          .deleteAdvert(advert);
-                                    } else {
-                                      await ref
-                                          .watch(advertListProvider.notifier)
-                                          .deleteAdvert(advert);
+                                    final deleted = await ref
+                                        .read(advertListProvider.notifier)
+                                        .deleteAdvert(advert);
+                                    if (deleted) {
+                                      advertPostersNotifier.deleteE(
+                                        advert.id,
+                                        0,
+                                      );
+                                    } else if (context.mounted) {
+                                      displayToast(
+                                        context,
+                                        TypeMsg.error,
+                                        AppLocalizations.of(context)!
+                                            .adminDeletingError,
+                                      );
                                     }
-                                    advertPostersNotifier.deleteE(advert.id, 0);
                                   },
                                 );
                               },

@@ -77,6 +77,7 @@
       }
     }
   },
+  "feedSomeRequestsNotLoaded": "Certaines demandes n'ont pas pu être chargées",
   "feedCantOpenLink": "Impossible d'ouvrir le lien",
   "feedGetReady": "Prépare-toi !",
   "eventActionCampaign": "Tu peux voter",
