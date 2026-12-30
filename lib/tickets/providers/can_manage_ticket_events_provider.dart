@@ -50,10 +50,10 @@ final canManageTicketEventsProvider = Provider<bool>((ref) {
 });
 
 /// Whether [canManageTicketEventsProvider] still depends on a pending request:
-/// the stores of the user, then the sellers of each of them.
+/// the user, their stores, then the sellers of each of them.
 final areTicketEventRightsLoadingProvider = Provider<bool>((ref) {
   final myStores = ref.watch(myStoresProvider);
-  if (myStores.isLoading) return true;
+  if (ref.watch(asyncUserProvider).isLoading || myStores.isLoading) return true;
   return (myStores.value ?? []).any(
     (store) => ref.watch(sellerStoreProvider(store.id)).isLoading,
   );

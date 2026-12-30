@@ -23,6 +23,7 @@ void main() {
     tester,
   ) async {
     final container = scaffold.makeContainer(
+      seedAsyncUser: true,
       user: models.CoreUser.empty().copyWith(id: 'me'),
       myStores: [models.UserStore.empty().copyWith(id: 'store-1', name: 'BDE')],
       storeSellers: {

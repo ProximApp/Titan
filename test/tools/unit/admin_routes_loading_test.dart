@@ -5,6 +5,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:qlevar_router/qlevar_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:titan/advert/router.dart';
+import 'package:titan/auth/providers/openid_provider.dart';
 import 'package:titan/booking/router.dart';
 import 'package:titan/feed/router.dart';
 import 'package:titan/generated/openapi.swagger.dart';
@@ -14,7 +15,6 @@ import 'package:titan/tickets/router.dart';
 import 'package:titan/tools/logs/logger.dart';
 import 'package:titan/tools/middlewares/admin_middleware.dart';
 import 'package:titan/tools/repository/repository.dart';
-import 'package:titan/user/providers/user_provider.dart';
 
 import '../../shared/app_scaffold.dart';
 import '../../shared/mock_openapi.dart';
@@ -36,10 +36,14 @@ void main() {
     return chopperListResponse<T>(list);
   }
 
-  /// Answers the lists the rights come from, empty unless [allowed].
+  /// Answers the user, last, and the lists the rights come from, empty unless [allowed].
   MockOpenapi repositoryFor({required bool allowed}) {
     final repository = MockOpenapi();
     List<T> only<T>(T item) => allowed ? [item] : [];
+    when(repository.usersMeGet).thenAnswer((_) async {
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      return chopperResponse(CoreUser.empty().copyWith(id: 'me'));
+    });
     when(repository.associationsMeGet)
         .thenAnswer((_) => late(only(Association.empty())));
     when(repository.bookingManagersUsersMeGet)
@@ -110,7 +114,9 @@ void main() {
       overrides: [
         loggerProvider.overrideWithValue(_MockLogger()),
         repositoryProvider.overrideWithValue(repositoryFor(allowed: allowed)),
-        userProvider.overrideWithValue(CoreUser.empty().copyWith(id: 'me')),
+        isLoggedInProvider.overrideWithBuild((_, _) => true),
+        tokenProvider.overrideWithValue('token'),
+        idProvider.overrideWithValue(const AsyncData('me')),
       ],
     );
     addTearDown(container.dispose);
