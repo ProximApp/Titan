@@ -154,6 +154,27 @@ void main() {
     await scaffold.unmountApp(tester);
   });
 
+  testWidgets('the banner never cuts an emoji of the title', (tester) async {
+    final container = scaffold.makeContainer();
+    addTearDown(container.dispose);
+    final start = 'a' * 29;
+
+    await scaffold.pumpWidgetApp(
+      tester,
+      Scaffold(
+        body: EventCardTextContent(
+          item: news(title: '$start👩‍🎓 et la suite', location: null),
+          localizeWithContext: null,
+        ),
+      ),
+      container,
+    );
+
+    expect(find.text('$start👩‍🎓...'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await scaffold.unmountApp(tester);
+  });
+
   testWidgets('the banner text content fits a short title with no location', (
     tester,
   ) async {

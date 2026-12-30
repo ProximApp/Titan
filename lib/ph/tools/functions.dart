@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart' show StringCharacters;
 import 'package:intl/intl.dart';
 
 String phFormatDate(DateTime date, String locale) {
@@ -11,10 +12,12 @@ String phFormatDateEntry(DateTime date, String locale) {
 }
 
 String shortenText(String text, int maxLength) {
-  if (text.length <= maxLength) {
+  // An emoji takes several characters of a String: cutting it breaks the text
+  final characters = text.characters;
+  if (characters.length <= maxLength) {
     return text;
   } else {
-    return '${text.substring(0, maxLength - 3)}...';
+    return '${characters.take(maxLength - 3)}...';
   }
 }
 

@@ -50,6 +50,11 @@ void main() {
       expect(shortenText('Short', 10), 'Short');
       expect(shortenText('A very long text indeed', 10), 'A very ...');
     });
+
+    test('shortenText never cuts an emoji', () {
+      expect(shortenText('123456👩‍🎓 et la suite', 10), '123456👩‍🎓...');
+      expect(shortenText('123456789🎉', 10), '123456789🎉');
+    });
   });
 
   group('YearListNotifier', () {
