@@ -347,19 +347,19 @@ class _TicketEventContent extends HookConsumerWidget {
       } else if (checkoutState.error != null) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (context.mounted) {
-            // Map translation keys to localized messages
-            String errorMessage;
-            switch (checkoutState.error) {
-              case 'ticketsSessionSoldOut':
-                errorMessage = l10n.ticketsSessionSoldOut;
-                break;
-              case 'paiementHelloAssoUnavailable':
-                errorMessage = l10n.paiementHelloAssoUnavailable;
-                break;
-              default:
-                errorMessage = checkoutState.error!;
-            }
-            displayToast(context, TypeMsg.error, errorMessage);
+            displayToast(context, TypeMsg.error, switch (checkoutState.error!) {
+              CheckoutError.membershipRequired =>
+                l10n.ticketsMembershipRequired,
+              CheckoutError.eventSoldOut => l10n.ticketsEventSoldOut,
+              CheckoutError.categorySoldOut => l10n.ticketsCategorySoldOut,
+              CheckoutError.sessionSoldOut => l10n.ticketsSessionSoldOut,
+              CheckoutError.closed => l10n.ticketsSalesClosed,
+              CheckoutError.notOpenYet => l10n.ticketsSalesNotOpenYet,
+              CheckoutError.disabled => l10n.ticketsNoLongerAvailable,
+              CheckoutError.helloAssoUnavailable =>
+                l10n.paiementHelloAssoUnavailable,
+              CheckoutError.unknown => l10n.ticketsBookError,
+            });
           }
           // Reset after showing error
           ref.read(checkoutProvider.notifier).reset();

@@ -4875,6 +4875,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ticketsSessionSoldOut => 'This session is sold out';
 
   @override
+  String get ticketsCategorySoldOut => 'This category is sold out';
+
+  @override
+  String get ticketsMembershipRequired =>
+      'You need to be a member to choose this category';
+
+  @override
+  String get ticketsSalesClosed => 'This ticketing is closed';
+
+  @override
+  String get ticketsSalesNotOpenYet => 'This ticketing is not open yet';
+
+  @override
+  String get ticketsNoLongerAvailable => 'This choice is no longer available';
+
+  @override
+  String get ticketsBookError => 'The booking failed, please try again';
+
+  @override
   String get ticketsOfferTicket => 'Transfer this ticket';
 
   @override

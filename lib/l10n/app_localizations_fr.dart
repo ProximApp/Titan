@@ -4936,6 +4936,26 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ticketsSessionSoldOut => 'Cette session est complète';
 
   @override
+  String get ticketsCategorySoldOut => 'Cette catégorie est complète';
+
+  @override
+  String get ticketsMembershipRequired =>
+      'Vous devez être adhérent pour choisir cette catégorie';
+
+  @override
+  String get ticketsSalesClosed => 'Cette billetterie est fermée';
+
+  @override
+  String get ticketsSalesNotOpenYet =>
+      'Cette billetterie n\'est pas encore ouverte';
+
+  @override
+  String get ticketsNoLongerAvailable => 'Ce choix n\'est plus disponible';
+
+  @override
+  String get ticketsBookError => 'La réservation a échoué, veuillez réessayer';
+
+  @override
   String get ticketsOfferTicket => 'Transférer ce billet';
 
   @override

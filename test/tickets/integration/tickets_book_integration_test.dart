@@ -496,9 +496,13 @@ void main() {
         eventId: 'evt-1',
         body: any(named: 'body'),
       ),
-    ).thenAnswer((_) async => chopperError(400, error: 'payment declined'));
+    ).thenAnswer(
+      (_) async => chopperError(400, error: '{"detail":"declined"}'),
+    );
     await book(tester);
-    expect(find.textContaining('payment declined'), findsOneWidget);
+    // An unforeseen refusal is reported in plain words, not as received.
+    expect(find.text('The booking failed, please try again'), findsOneWidget);
+    expect(find.textContaining('declined'), findsNothing);
     await tester.pump(const Duration(seconds: 3));
     await tester.pump();
 

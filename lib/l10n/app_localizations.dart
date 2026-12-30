@@ -9448,6 +9448,42 @@ abstract class AppLocalizations {
   /// **'Cette session est complète'**
   String get ticketsSessionSoldOut;
 
+  /// No description provided for @ticketsCategorySoldOut.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette catégorie est complète'**
+  String get ticketsCategorySoldOut;
+
+  /// No description provided for @ticketsMembershipRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous devez être adhérent pour choisir cette catégorie'**
+  String get ticketsMembershipRequired;
+
+  /// No description provided for @ticketsSalesClosed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette billetterie est fermée'**
+  String get ticketsSalesClosed;
+
+  /// No description provided for @ticketsSalesNotOpenYet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette billetterie n\'est pas encore ouverte'**
+  String get ticketsSalesNotOpenYet;
+
+  /// No description provided for @ticketsNoLongerAvailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce choix n\'est plus disponible'**
+  String get ticketsNoLongerAvailable;
+
+  /// No description provided for @ticketsBookError.
+  ///
+  /// In fr, this message translates to:
+  /// **'La réservation a échoué, veuillez réessayer'**
+  String get ticketsBookError;
+
   /// No description provided for @ticketsOfferTicket.
   ///
   /// In fr, this message translates to:
