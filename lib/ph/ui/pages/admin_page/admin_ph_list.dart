@@ -1,7 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:titan/ph/providers/edit_pdf_provider.dart';
 import 'package:titan/ph/providers/ph_list_provider.dart';
 import 'package:titan/ph/providers/ph_provider.dart';
+import 'package:titan/ph/providers/ph_send_pdf_provider.dart';
 import 'package:titan/ph/providers/selected_year_list_provider.dart';
 import 'package:titan/ph/router.dart';
 import 'package:titan/ph/ui/pages/admin_page/admin_ph_card.dart';
@@ -35,6 +39,9 @@ class AdminPhList extends HookConsumerWidget {
                     onEdit: () {
                       QR.to(PhRouter.root + PhRouter.admin + PhRouter.add_ph);
                       phNotifier.setPh(ph);
+                      // A file picked for another journal and never saved.
+                      ref.read(phSendPdfProvider.notifier).set(Uint8List(0));
+                      ref.read(editPdfProvider.notifier).editPdf(false);
                     },
                     onDelete: () async {
                       await showDialog(

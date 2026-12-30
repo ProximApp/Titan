@@ -19,15 +19,6 @@ import '../ph_fixtures.dart';
 /// so the page boots straight into edit mode — isEdit flips the button
 /// labels, the submit path to `phPaperIdPatch`, and the picked-PDF branch
 /// that re-uploads through `phPaperIdPdfPost`.
-///
-/// The one arm no test can reach: the empty `orElse: () {}` of the
-/// `phList.maybeWhen(...)` that re-uploads the PDF. `phList` is the
-/// AsyncValue snapshot read before the submit (`ref.watch(phListProvider)` at
-/// the top of the handler), and the branch only runs inside `if (value)` —
-/// `value` comes from `editPh()`/`addPh()`, whose `update`/`add` answer true
-/// only from a `data` state. A snapshot that is NOT data would have made the
-/// save answer false and skipped the block entirely, so the `maybeWhen` is
-/// always handed a data value and its orElse has nothing to answer.
 
 void main() {
   late IntegrationScaffold scaffold;
@@ -66,7 +57,7 @@ void main() {
     // provider's AsyncError state instead of crashing the shell.
 
     // The list must be data by the time the submit runs: editPh refuses to
-    // act on a loading state, and the pdf re-upload reads list.last.id.
+    // act on a loading state.
     await container.read(phListProvider.notifier).loadPhList();
     // The pencil's setPh, done up front so the page boots in edit mode.
     container
@@ -150,11 +141,10 @@ void main() {
     ).captured;
     expect(patched[0], 'p1');
     expect((patched[1] as PaperUpdate).name, 'Journal March 2026');
-    // editPdf was true, so the page re-uploads the pdf onto the LAST journal
-    // of the list.
+    // The pdf goes to the edited journal, not to the last one of the list.
     verify(
       () => scaffold.repository.phPaperIdPdfPost(
-        paperId: 'p2',
+        paperId: 'p1',
         pdf: any(named: 'pdf'),
       ),
     ).called(1);

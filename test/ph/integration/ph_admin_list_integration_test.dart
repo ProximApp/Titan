@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:chopper/chopper.dart' as chopper;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:mocktail/mocktail.dart';
 import 'package:titan/generated/openapi.swagger.dart';
+import 'package:titan/ph/providers/edit_pdf_provider.dart';
+import 'package:titan/ph/providers/ph_send_pdf_provider.dart';
 import 'package:titan/ph/router.dart';
 import 'package:titan/ph/ui/pages/admin_page/admin_ph_card.dart';
 import 'package:titan/tools/ui/heroicons.dart';
@@ -79,11 +83,16 @@ void main() {
   testWidgets('the pencil opens the add form prefilled with the journal', (
     tester,
   ) async {
-    await pumpAdminList(tester);
+    final container = await pumpAdminList(tester);
     expect(find.text('Journal 2026'), findsOneWidget);
 
+    // A file picked for another journal and never saved is forgotten.
+    container.read(phSendPdfProvider.notifier).set(Uint8List(3));
+    container.read(editPdfProvider.notifier).editPdf(true);
     await tester.tap(cardButton(HeroIcons.pencil).first);
     await settle(tester);
+    expect(container.read(phSendPdfProvider), isEmpty);
+    expect(container.read(editPdfProvider), isFalse);
 
     // The form is in edit mode with the tapped journal loaded.
     expect(find.text('Edit PDF file'), findsOneWidget);

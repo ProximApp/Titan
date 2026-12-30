@@ -24,6 +24,7 @@ void main() {
   setUp(() {
     scaffold = IntegrationScaffold();
     scaffold.shellSetUp();
+    registerFallbackValue(<int>[]);
   });
 
   testWidgets('the add-journal journey validates, picks a pdf and posts', (
@@ -52,6 +53,13 @@ void main() {
         PaperComplete.empty().copyWith(id: 'new-1', name: 'Journal April'),
       ),
     );
+
+    when(
+      () => scaffold.repository.phPaperIdPdfPost(
+        paperId: any(named: 'paperId'),
+        pdf: any(named: 'pdf'),
+      ),
+    ).thenAnswer((_) async => chopperResponseVoid());
 
     // Pre-load the list so add()'s handleState sees data (the parent admin
     // page also reloads it on its own build).
@@ -126,6 +134,13 @@ void main() {
             as PaperBase;
     expect(captured.name, 'Journal April 2026');
     expect(captured.releaseDate, DateTime(2000));
+    // The picked pdf follows the created journal.
+    verify(
+      () => scaffold.repository.phPaperIdPdfPost(
+        paperId: 'new-1',
+        pdf: any(named: 'pdf', that: hasLength(64)),
+      ),
+    ).called(1);
     // Back on the parent admin page with the success toast.
     expect(find.text('Add a new journal'), findsOneWidget);
     expect(find.text('Added'), findsOneWidget);

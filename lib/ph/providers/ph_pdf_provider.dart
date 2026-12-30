@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pdfx/pdfx.dart';
 import 'package:titan/generated/openapi.swagger.dart';
+import 'package:titan/ph/providers/ph_cover_provider.dart';
 import 'package:titan/tools/pdfjs/pdf_js.dart';
 import 'package:titan/tools/repository/repository.dart';
 
@@ -39,6 +40,9 @@ class PhPdf extends AsyncNotifier<Uint8List> {
 
   Future<Uint8List> updatePhPdf(Uint8List bytes) async {
     await repository.phPaperIdPdfPost(paperId: phId, pdf: bytes);
+    // Both are kept in memory and would still show the previous file.
+    ref.invalidate(phCoverProvider(phId));
+    ref.invalidateSelf();
     return bytes;
   }
 }
