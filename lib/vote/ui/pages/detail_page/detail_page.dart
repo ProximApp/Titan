@@ -3,20 +3,26 @@ import 'package:titan/tools/ui/heroicons.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:titan/tools/ui/widgets/align_left_text.dart';
 import 'package:titan/tools/ui/builders/async_child.dart';
+import 'package:titan/generated/openapi.swagger.dart';
 import 'package:titan/vote/providers/list_logo_provider.dart';
 import 'package:titan/vote/providers/list_logos_provider.dart';
 import 'package:titan/vote/providers/list_provider.dart';
+import 'package:titan/vote/providers/vote_by_id_provider.dart';
 import 'package:titan/vote/ui/components/member_card.dart';
 import 'package:titan/vote/ui/pages/admin_page/list_card.dart';
 import 'package:titan/vote/ui/vote.dart';
+import 'package:titan/l10n/app_localizations.dart';
+import 'package:qlevar_router/qlevar_router.dart';
 
 class DetailPage extends HookConsumerWidget {
-  const DetailPage({super.key});
+  const DetailPage({super.key, this.listOverride});
+
+  final ListReturn? listOverride;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final listLogos = ref.watch(listLogosProvider);
-    final list = ref.watch(listProvider);
+    final ListReturn list = listOverride ?? ref.watch(listProvider);
     final listLogosNotifier = ref.watch(listLogosProvider.notifier);
     final logoNotifier = ref.watch(listLogoProvider.notifier);
     return VoteTemplate(
@@ -179,6 +185,24 @@ class DetailPage extends HookConsumerWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class VoteDetailDeepLinkPage extends HookConsumerWidget {
+  const VoteDetailDeepLinkPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final voteId = QR.params['voteId']?.toString() ?? '';
+    final listAsync = ref.watch(voteByIdProvider(voteId));
+    return listAsync.when(
+      data: (list) => DetailPage(listOverride: list),
+      loading: () =>
+          const VoteTemplate(child: Center(child: CircularProgressIndicator())),
+      error: (error, stack) => VoteTemplate(
+        child: Center(child: Text(AppLocalizations.of(context)!.othersError)),
       ),
     );
   }

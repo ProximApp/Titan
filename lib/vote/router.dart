@@ -25,6 +25,9 @@ class VoteRouter {
   static const String addEditList = '/add_edit_list';
   static const String addSection = '/add_edit_section';
   static const String detail = '/detail';
+
+  static String detailPath(String voteId) =>
+      '$root/detail/${Uri.encodeComponent(voteId)}';
   static final Module module = Module(
     getName: (context) => AppLocalizations.of(context)!.moduleVote,
     getDescription: (context) =>
@@ -32,6 +35,21 @@ class VoteRouter {
     root: VoteRouter.root,
   );
   VoteRouter(this.ref);
+
+  QRoute detailRoute() => QRoute(
+    name: "vote_detail",
+    path: '$root/detail/:voteId',
+    builder: () => detail_page.VoteDetailDeepLinkPage(),
+    middleware: [
+      AuthenticatedMiddleware(ref),
+      DeferredLoadingMiddleware(detail_page.loadLibrary),
+    ],
+    pageType: QCustomPage(
+      transitionsBuilder: (_, animation, _, child) =>
+          FadeTransition(opacity: animation, child: child),
+    ),
+  );
+
 
   QRoute route() => QRoute(
     name: "vote",
