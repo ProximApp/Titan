@@ -7,6 +7,7 @@ import 'package:titan/generated/openapi.swagger.dart';
 import 'package:titan/tools/providers/path_forwarding_provider.dart';
 
 import '../../shared/app_scaffold.dart';
+import '../../shared/repository_test_support.dart' show chopperError;
 
 /// What `/tickets/book` sends and announces when questions are involved: the
 /// backend charges every question it receives an answer for, so the answers
@@ -48,6 +49,7 @@ void main() {
     int categoryPrice = 550,
     List<QuestionPublic> questions = const [],
     int? balance,
+    bool walletFails = false,
   }) async {
     when(() => scaffold.repository.ticketsEventsEventIdGet(eventId: 'evt-1'))
         .thenAnswer(
@@ -82,8 +84,9 @@ void main() {
       ),
     );
     when(() => scaffold.repository.mypaymentUsersMeWalletGet()).thenAnswer(
-      (_) async =>
-          chopperResponse(Wallet.empty().copyWith(balance: balance ?? 0)),
+      (_) async => walletFails
+          ? chopperError<Wallet>(500)
+          : chopperResponse(Wallet.empty().copyWith(balance: balance ?? 0)),
     );
     when(
       () => scaffold.repository.mypaymentUsersMeWalletDevicesWalletDeviceIdGet(
@@ -247,5 +250,70 @@ void main() {
 
     await type(tester, 'Alice');
     expect(find.text('Insufficient Funds'), findsOneWidget);
+  });
+
+  testWidgets('below one euro the wallet is the method used', (tester) async {
+    await pumpBook(tester, categoryPrice: 50, balance: 600);
+
+    expect(find.text('From 1€'), findsOneWidget);
+    expect(canBook(tester), isTrue);
+    // The disabled tile is not a selectable one.
+    await tester.tap(find.text('HelloAsso'));
+    await settle(tester, frames: 4);
+    expect(
+      (await book(tester))['mypayment_request_method'],
+      RequestType.transactionRequest.value,
+    );
+  });
+
+  testWidgets('below one euro without a wallet nothing can pay', (
+    tester,
+  ) async {
+    await pumpBook(tester, categoryPrice: 50);
+
+    expect(find.text('From 1€'), findsOneWidget);
+    expect(find.text('Device not registered'), findsOneWidget);
+    expect(canBook(tester), isFalse);
+  });
+
+  testWidgets('a free ticket needs no payment method', (tester) async {
+    await pumpBook(tester, categoryPrice: 0);
+
+    expect(find.text('Payment method'), findsNothing);
+    expect(canBook(tester), isTrue);
+    await book(tester);
+  });
+
+  testWidgets('HelloAsso comes back once an answer reaches one euro', (
+    tester,
+  ) async {
+    await pumpBook(
+      tester,
+      categoryPrice: 0,
+      questions: [
+        question('Cheap', AnswerType.text, price: 50),
+        question('Drink?', AnswerType.boolean, price: 50),
+      ],
+    );
+    await type(tester, 'x');
+    expect(canBook(tester), isFalse);
+
+    await tester.tap(find.text('Yes'));
+    await settle(tester, frames: 4);
+    expect(find.text('From 1€'), findsNothing);
+    expect(
+      (await book(tester))['mypayment_request_method'],
+      RequestType.transferRequest.value,
+    );
+  });
+
+  testWidgets('a wallet that cannot be read is not reported as empty', (
+    tester,
+  ) async {
+    await pumpBook(tester, balance: 600, walletFails: true);
+
+    expect(find.text('Wallet unavailable'), findsOneWidget);
+    expect(find.text('Insufficient Funds'), findsNothing);
+    expect(canBook(tester), isTrue, reason: 'HelloAsso can still pay');
   });
 }

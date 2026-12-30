@@ -1766,6 +1766,8 @@
   "ticketsSessionLabel": "Session (time)",
   "ticketsPlaces": "seats",
   "ticketsTotal": "Total",
+  "ticketsHelloAssoMinimum": "From 1€",
+  "ticketsWalletUnavailable": "Wallet unavailable",
   "ticketsPaymentMethod": "Payment method",
   "ticketsReserve": "Book",
   "ticketsOpeningLabel": "Opening",

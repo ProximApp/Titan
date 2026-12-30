@@ -4852,6 +4852,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ticketsTotal => 'Total';
 
   @override
+  String get ticketsHelloAssoMinimum => 'À partir de 1€';
+
+  @override
+  String get ticketsWalletUnavailable => 'Portefeuille indisponible';
+
+  @override
   String get ticketsPaymentMethod => 'Moyen de paiement';
 
   @override

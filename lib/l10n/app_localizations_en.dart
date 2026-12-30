@@ -4793,6 +4793,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ticketsTotal => 'Total';
 
   @override
+  String get ticketsHelloAssoMinimum => 'From 1€';
+
+  @override
+  String get ticketsWalletUnavailable => 'Wallet unavailable';
+
+  @override
   String get ticketsPaymentMethod => 'Payment method';
 
   @override

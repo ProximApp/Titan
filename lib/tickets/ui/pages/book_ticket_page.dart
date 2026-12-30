@@ -11,6 +11,7 @@ import 'package:titan/l10n/app_localizations.dart';
 import 'package:titan/navigation/providers/navbar_visibility_provider.dart';
 import 'package:titan/mypayment/providers/can_pay_provider.dart';
 import 'package:titan/mypayment/providers/my_wallet_provider.dart';
+import 'package:titan/mypayment/providers/tos_provider.dart';
 import 'package:titan/mypayment/tools/can_pay.dart' show CanPayError;
 import 'package:titan/navigation/ui/scroll_to_hide_navbar.dart';
 import 'package:titan/generated/openapi.swagger.dart';
@@ -19,6 +20,7 @@ import 'package:titan/tickets/providers/checkout_provider.dart';
 import 'package:titan/tickets/providers/ticket_event_provider.dart';
 import 'package:titan/tickets/providers/user_tickets_provider.dart';
 import 'package:titan/tickets/router.dart';
+import 'package:titan/tickets/tools/prices.dart';
 import 'package:titan/tickets/ui/components/sold_out_badge.dart';
 import 'package:titan/tickets/ui/tickets_module.dart';
 import 'package:titan/tools/constants.dart';
@@ -99,7 +101,8 @@ class _TicketEventContent extends HookConsumerWidget {
 
     final selectedCategory = useState<CategoryPublic?>(null);
     final selectedSession = useState<SessionPublic?>(null);
-    final selectedPaymentProvider = useState<String?>('helloasso');
+    // What the user asked for; what is used also depends on the total.
+    final preferredMethod = useState(_PaymentMethod.helloAsso);
     final answersMap = useState<Map<String, dynamic>>({});
     final checkoutState = ref.watch(checkoutProvider);
     final walletAsync = ref.watch(myWalletProvider);
@@ -130,13 +133,6 @@ class _TicketEventContent extends HookConsumerWidget {
         .toList();
     final isEventSoldOut = ticketEvent.soldOut;
 
-    // Helper to get payment method from provider value
-    RequestType getPaymentMethod(String? provider) {
-      return provider == 'helloasso'
-          ? RequestType.transferRequest
-          : RequestType.transactionRequest;
-    }
-
     // Helper to get redirect URL
     String getRedirectUrl() {
       return isWebPlatform
@@ -163,6 +159,46 @@ class _TicketEventContent extends HookConsumerWidget {
       (total, question) => total + (question.price ?? 0),
     );
 
+    // Why each method cannot pay this total. The balance and the terms are
+    // unknown until loaded: that is no reason to report them as lacking.
+    final helloAssoError = totalCents < minHelloAssoPrice
+        ? l10n.ticketsHelloAssoMinimum
+        : null;
+    final isWalletLoading =
+        ref.watch(tosProvider).isLoading ||
+        canPayAsync.isLoading ||
+        walletAsync.isLoading;
+    final canPay = canPayAsync.value;
+    final balance = walletAsync.value?.balance;
+    String? walletError() {
+      if (isWalletLoading) return null;
+      if (canPay == null) return l10n.ticketsWalletUnavailable;
+      final reason = canPay.error;
+      if (reason != null) {
+        return switch (reason) {
+          CanPayError.tosNotAccepted => l10n.paiementPleaseAcceptTOS,
+          CanPayError.noDevice => l10n.paiementDeviceNotRegistered,
+          CanPayError.deviceInactive => l10n.paiementDeviceNotActivated,
+          CanPayError.deviceRevoked => l10n.paiementDeviceRevoked,
+          CanPayError.insufficientBalance => l10n.paiementInsufficientFunds,
+        };
+      }
+      if (balance == null) return l10n.ticketsWalletUnavailable;
+      return balance < totalCents ? l10n.paiementInsufficientFunds : null;
+    }
+
+    final myempayError = walletError();
+    final availableMethods = [
+      if (helloAssoError == null) _PaymentMethod.helloAsso,
+      if (!isWalletLoading && myempayError == null) _PaymentMethod.myempay,
+    ];
+
+    // The user's choice as long as it can pay, else the other method, else
+    // none.
+    final paymentMethod = availableMethods.contains(preferredMethod.value)
+        ? preferredMethod.value
+        : availableMethods.firstOrNull;
+
     // Helper to build answers list from answersMap
     List<AnswerCreate> buildAnswersList() {
       return answeredQuestions
@@ -181,7 +217,9 @@ class _TicketEventContent extends HookConsumerWidget {
       categoryId: selectedCategory.value?.id ?? '',
       sessionId: selectedSession.value?.id ?? '',
       answers: buildAnswersList(),
-      mypaymentRequestMethod: getPaymentMethod(selectedPaymentProvider.value),
+      mypaymentRequestMethod: paymentMethod == _PaymentMethod.myempay
+          ? RequestType.transactionRequest
+          : RequestType.transferRequest,
       mypaymentTransferRedirectUrl: getRedirectUrl(),
     );
 
@@ -608,191 +646,43 @@ class _TicketEventContent extends HookConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Expanded(
-                          child: InkWell(
-                            onTap: () =>
-                                selectedPaymentProvider.value = 'helloasso',
-                            borderRadius: BorderRadius.circular(12),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 16),
-                              decoration: BoxDecoration(
-                                color:
-                                    selectedPaymentProvider.value == 'helloasso'
-                                    ? ColorConstants.main.withValues(alpha: 0.1)
-                                    : ColorConstants.background2.withValues(
-                                        alpha: 0.05,
-                                      ),
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color:
-                                      selectedPaymentProvider.value ==
-                                          'helloasso'
-                                      ? ColorConstants.main
-                                      : ColorConstants.mainBorder.withValues(
-                                          alpha: 0.3,
-                                        ),
-                                ),
-                              ),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  SizedBox(
-                                    height: 28,
-                                    child: SvgPicture.asset(
-                                      'assets/images/helloasso.svg',
-                                      fit: BoxFit.contain,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 10),
-                                  Text(
-                                    'HelloAsso',
-                                    style: Theme.of(context).textTheme.bodySmall
-                                        ?.copyWith(
-                                          color:
-                                              selectedPaymentProvider.value ==
-                                                  'helloasso'
-                                              ? ColorConstants.main
-                                              : ColorConstants.tertiary,
-                                          fontWeight:
-                                              selectedPaymentProvider.value ==
-                                                  'helloasso'
-                                              ? FontWeight.w600
-                                              : FontWeight.normal,
-                                        ),
-                                  ),
-                                ],
-                              ),
+                          child: _PaymentMethodTile(
+                            name: 'HelloAsso',
+                            logo: SvgPicture.asset(
+                              'assets/images/helloasso.svg',
+                              fit: BoxFit.contain,
                             ),
+                            isSelected:
+                                paymentMethod == _PaymentMethod.helloAsso,
+                            isAvailable: availableMethods.contains(
+                              _PaymentMethod.helloAsso,
+                            ),
+                            error: helloAssoError,
+                            onTap: () => preferredMethod.value =
+                                _PaymentMethod.helloAsso,
                           ),
                         ),
                         const SizedBox(width: 12),
-                        Builder(
-                          builder: (context) {
-                            final canPayResult = canPayAsync.asData?.value;
-                            final canPayOk = canPayResult?.success ?? false;
-                            final balanceInCents =
-                                walletAsync.value?.balance ?? 0;
-                            final hasInsufficientBalance =
-                                canPayOk && balanceInCents < totalCents;
-                            final isDisabled =
-                                !canPayOk || hasInsufficientBalance;
-                            final isSelected =
-                                selectedPaymentProvider.value == 'myempay';
-
-                            // Auto-switch to helloasso if myempay can't pay
-                            if (isDisabled && isSelected) {
-                              WidgetsBinding.instance.addPostFrameCallback((_) {
-                                selectedPaymentProvider.value = 'helloasso';
-                              });
-                            }
-
-                            String? disabledReason;
-                            if (!canPayOk && canPayResult?.error != null) {
-                              disabledReason = switch (canPayResult!.error!) {
-                                CanPayError.tosNotAccepted =>
-                                  l10n.paiementPleaseAcceptTOS,
-                                CanPayError.noDevice =>
-                                  l10n.paiementDeviceNotRegistered,
-                                CanPayError.deviceInactive =>
-                                  l10n.paiementDeviceNotActivated,
-                                CanPayError.deviceRevoked =>
-                                  l10n.paiementDeviceRevoked,
-                                CanPayError.insufficientBalance =>
-                                  l10n.paiementInsufficientFunds,
-                              };
-                            } else if (hasInsufficientBalance) {
-                              disabledReason = l10n.paiementInsufficientFunds;
-                            }
-
-                            return Expanded(
-                              child: InkWell(
-                                onTap: isDisabled
-                                    ? null
-                                    : () => selectedPaymentProvider.value =
-                                          'myempay',
-                                borderRadius: BorderRadius.circular(12),
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 16,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: isSelected
-                                        ? ColorConstants.main.withValues(
-                                            alpha: 0.1,
-                                          )
-                                        : isDisabled
-                                        ? ColorConstants.background2.withValues(
-                                            alpha: 0.02,
-                                          )
-                                        : ColorConstants.background2.withValues(
-                                            alpha: 0.05,
-                                          ),
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(
-                                      color: isSelected
-                                          ? ColorConstants.main
-                                          : isDisabled
-                                          ? ColorConstants.mainBorder
-                                                .withValues(alpha: 0.1)
-                                          : ColorConstants.mainBorder
-                                                .withValues(alpha: 0.3),
-                                    ),
-                                  ),
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      SizedBox(
-                                        height: 28,
-                                        child: Image.asset(
-                                          'assets/images/logo_prod.webp',
-                                          fit: BoxFit.contain,
-                                          color: isDisabled
-                                              ? ColorConstants.tertiary
-                                                    .withValues(alpha: 0.5)
-                                              : null,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 10),
-                                      Text(
-                                        'myempay',
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodySmall
-                                            ?.copyWith(
-                                              color: isSelected
-                                                  ? ColorConstants.main
-                                                  : isDisabled
-                                                  ? ColorConstants.tertiary
-                                                        .withValues(alpha: 0.5)
-                                                  : ColorConstants.tertiary,
-                                              fontWeight: isSelected
-                                                  ? FontWeight.w600
-                                                  : FontWeight.normal,
-                                            ),
-                                      ),
-                                      if (disabledReason != null)
-                                        Text(
-                                          disabledReason,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodySmall
-                                              ?.copyWith(
-                                                color: ColorConstants.error,
-                                                fontSize: 10,
-                                              ),
-                                          textAlign: TextAlign.center,
-                                        ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
+                        Expanded(
+                          child: _PaymentMethodTile(
+                            name: 'myempay',
+                            logo: Image.asset(
+                              'assets/images/logo_prod.webp',
+                              fit: BoxFit.contain,
+                            ),
+                            isSelected: paymentMethod == _PaymentMethod.myempay,
+                            isAvailable: availableMethods.contains(
+                              _PaymentMethod.myempay,
+                            ),
+                            error: myempayError,
+                            onTap: () =>
+                                preferredMethod.value = _PaymentMethod.myempay,
+                          ),
                         ),
                       ],
                     ),
                   ),
-                  if (selectedPaymentProvider.value == 'helloasso') ...[
+                  if (paymentMethod == _PaymentMethod.helloAsso) ...[
                     const SizedBox(height: 8),
                     Text(
                       l10n.ticketsHelloAssoPersonalLinkWarning,
@@ -818,7 +708,8 @@ class _TicketEventContent extends HookConsumerWidget {
                               selectedSession.value == null) ||
                           (selectedSession.value?.soldOut ?? false) ||
                           !areAllRequiredQuestionsAnswered() ||
-                          hasUnreadableAnswer
+                          hasUnreadableAnswer ||
+                          (totalCents > 0 && paymentMethod == null)
                       ? null
                       : () async {
                           final notifier = ref.read(checkoutProvider.notifier);
@@ -863,6 +754,84 @@ class _TicketEventContent extends HookConsumerWidget {
               SafeArea(top: false, child: const SizedBox()),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+enum _PaymentMethod { helloAsso, myempay }
+
+class _PaymentMethodTile extends StatelessWidget {
+  final String name;
+  final Widget logo;
+  final bool isSelected;
+  final bool isAvailable;
+
+  /// Why the method is not available, shown under its name.
+  final String? error;
+  final VoidCallback onTap;
+
+  const _PaymentMethodTile({
+    required this.name,
+    required this.logo,
+    required this.isSelected,
+    required this.isAvailable,
+    required this.error,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final error = this.error;
+    return InkWell(
+      onTap: isAvailable ? onTap : null,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? ColorConstants.main.withValues(alpha: 0.1)
+              : ColorConstants.background2.withValues(
+                  alpha: isAvailable ? 0.05 : 0.02,
+                ),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isSelected
+                ? ColorConstants.main
+                : ColorConstants.mainBorder.withValues(
+                    alpha: isAvailable ? 0.3 : 0.1,
+                  ),
+          ),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Opacity(
+              opacity: isAvailable ? 1 : 0.5,
+              child: SizedBox(height: 28, child: logo),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              name,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: isSelected
+                    ? ColorConstants.main
+                    : ColorConstants.tertiary.withValues(
+                        alpha: isAvailable ? 1 : 0.5,
+                      ),
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+              ),
+            ),
+            if (error != null)
+              Text(
+                error,
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: ColorConstants.error, fontSize: 10),
+                textAlign: TextAlign.center,
+              ),
+          ],
         ),
       ),
     );

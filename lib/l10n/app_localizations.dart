@@ -9298,6 +9298,18 @@ abstract class AppLocalizations {
   /// **'Total'**
   String get ticketsTotal;
 
+  /// No description provided for @ticketsHelloAssoMinimum.
+  ///
+  /// In fr, this message translates to:
+  /// **'À partir de 1€'**
+  String get ticketsHelloAssoMinimum;
+
+  /// No description provided for @ticketsWalletUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Portefeuille indisponible'**
+  String get ticketsWalletUnavailable;
+
   /// No description provided for @ticketsPaymentMethod.
   ///
   /// In fr, this message translates to:
