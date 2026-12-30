@@ -33,6 +33,10 @@ class SeedLibraryRouter {
   static const String root = '/seed_library';
   static const String admin = '/admin';
   static const String plants = '/plants';
+  static String plantDetailPath(String plantId) =>
+      '$root$plants$plantDetail/${Uri.encodeComponent(plantId)}';
+  static String stockPlantDetailPath(String plantId) =>
+      '$root$stock$plantDetail/${Uri.encodeComponent(plantId)}';
   static const String userEditPlant = '/edit_plant';
   static const String plantDetail = '/plant_detail';
   static const String addEditPlant = '/add_edit_plant';
@@ -52,6 +56,34 @@ class SeedLibraryRouter {
     getDescription: (context) =>
         AppLocalizations.of(context)!.moduleSeedLibraryDescription,
     root: SeedLibraryRouter.root,
+  );
+
+  QRoute plantDetailRoute() => QRoute(
+    name: "seed_library_plant_detail",
+    path: '$root$plants$plantDetail/:plantId',
+    builder: () => plant_detail_page.PlantDeepLinkPage(),
+    middleware: [
+      AuthenticatedMiddleware(ref),
+      DeferredLoadingMiddleware(plant_detail_page.loadLibrary),
+    ],
+    pageType: QCustomPage(
+      transitionsBuilder: (_, animation, _, child) =>
+          FadeTransition(opacity: animation, child: child),
+    ),
+  );
+
+  QRoute stockPlantDetailRoute() => QRoute(
+    name: "seed_library_stock_plant_detail",
+    path: '$root$stock$plantDetail/:plantId',
+    builder: () => plant_detail_page.PlantDeepLinkPage(),
+    middleware: [
+      AuthenticatedMiddleware(ref),
+      DeferredLoadingMiddleware(plant_detail_page.loadLibrary),
+    ],
+    pageType: QCustomPage(
+      transitionsBuilder: (_, animation, _, child) =>
+          FadeTransition(opacity: animation, child: child),
+    ),
   );
 
   QRoute route() => QRoute(

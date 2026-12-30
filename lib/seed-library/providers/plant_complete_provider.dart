@@ -52,3 +52,16 @@ final plantProvider =
     NotifierProvider<PlantNotifier, AsyncValue<PlantComplete>>(
       PlantNotifier.new,
     );
+
+final plantByIdProvider = FutureProvider.family<PlantComplete, String>((
+  ref,
+  id,
+) async {
+  final response = await ref
+      .watch(repositoryProvider)
+      .seedLibraryPlantsPlantIdGet(plantId: id);
+  if (!response.isSuccessful || response.body == null) {
+    throw StateError('Could not load plant $id');
+  }
+  return response.body!;
+});
