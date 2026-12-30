@@ -15510,7 +15510,7 @@ Using this endpoint will invalidate existing transfer invitations.''',
   }
 
   @override
-  Future<Response<EventAdmin>> _ticketsAdminEventsPost({
+  Future<Response<EventSimple>> _ticketsAdminEventsPost({
     required EventCreate? body,
     SwaggerMetaData swaggerMetaData = const SwaggerMetaData(
       description: '''Create an event
@@ -15534,7 +15534,7 @@ Using this endpoint will invalidate existing transfer invitations.''',
       body: $body,
       tag: swaggerMetaData,
     );
-    return client.send<EventAdmin, EventAdmin>($request);
+    return client.send<EventSimple, EventSimple>($request);
   }
 
   @override

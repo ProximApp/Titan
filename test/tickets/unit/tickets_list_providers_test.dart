@@ -260,27 +260,21 @@ void main() {
         expect(result.value, events);
       });
 
-      test('createTicketEvent adds the converted event to the list', () async {
-        final eventAdmin = EventAdmin.empty().copyWith(
-          id: 'event-1',
-          name: 'Gala',
-          storeId: 'store-1',
-          openDatetime: DateTime(2100),
-        );
+      test('createTicketEvent appends the created event to the list', () async {
+        final created = eventSimple('event-1', 'Gala');
         when(
           () => mockRepository.ticketsAdminEventsPost(body: any(named: 'body')),
         ).thenAnswer(
-          (_) async => chopper.Response(http.Response('body', 201), eventAdmin),
+          (_) async => chopper.Response(http.Response('body', 201), created),
         );
 
         final result = await notifier.createTicketEvent(
           EventCreate.empty().copyWith(name: 'Gala', storeId: 'store-1'),
         );
 
-        // The repository answers an EventAdmin; the notifier converts it to an
-        // EventSimple before appending it, because the list holds EventSimple.
+        // The POST answers the EventSimple the list holds: it goes in as-is.
         expect(result, isTrue);
-        expect(notifier.state.value, [eventSimple('event-1', 'Gala')]);
+        expect(notifier.state.value, [created]);
       });
 
       test(
@@ -290,7 +284,7 @@ void main() {
             () =>
                 mockRepository.ticketsAdminEventsPost(body: any(named: 'body')),
           ).thenAnswer(
-            (_) async => chopper.Response<EventAdmin>(
+            (_) async => chopper.Response<EventSimple>(
               http.Response('invalid', 400),
               null,
               error: 'invalid',

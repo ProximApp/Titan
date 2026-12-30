@@ -461,7 +461,7 @@ const mockEndpoints = <String, String>{
   'ticketsAdminEventsEventIdGet': 'MockEventAdmin',
   'ticketsAdminEventsEventIdPatch': '<primitive:void>',
   'ticketsAdminEventsEventIdDelete': '<primitive:void>',
-  'ticketsAdminEventsPost': 'MockEventAdmin',
+  'ticketsAdminEventsPost': 'MockEventSimple',
   'ticketsAdminEventsEventIdSessionsPost': 'MockSessionComplete',
   'ticketsAdminEventsEventIdSessionsSessionIdPatch': '<primitive:void>',
   'ticketsAdminEventsEventIdSessionsSessionIdDelete': '<primitive:void>',

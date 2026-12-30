@@ -102,7 +102,7 @@ void main() {
     when(
       () =>
           scaffold.repository.ticketsAdminEventsPost(body: any(named: 'body')),
-    ).thenAnswer((_) async => chopperResponse(EventAdmin.empty()));
+    ).thenAnswer((_) async => chopperResponse(EventSimple.empty()));
 
     await pumpCreate(tester, container);
 
@@ -148,7 +148,7 @@ void main() {
     when(
       () =>
           scaffold.repository.ticketsAdminEventsPost(body: any(named: 'body')),
-    ).thenAnswer((_) async => chopperResponse(EventAdmin.empty()));
+    ).thenAnswer((_) async => chopperResponse(EventSimple.empty()));
 
     await pumpCreate(tester, container);
 
