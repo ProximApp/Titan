@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:titan/generated/openapi.models.swagger.dart' as models;
@@ -429,6 +430,22 @@ void main() {
       () =>
           scaffold.repository.ticketsAdminEventsPost(body: any(named: 'body')),
     );
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump();
+  });
+
+  testWidgets('the price error is shown in full', (tester) async {
+    await pumpCreate(tester, sellerContainer());
+    await fillForm(tester, price: '0,50');
+    await tapSave(tester);
+
+    final error = tester.renderObject<RenderParagraph>(
+      find.descendant(
+        of: find.text('Price must be 0€ or greater than 1€'),
+        matching: find.byType(RichText),
+      ),
+    );
+    expect(error.didExceedMaxLines, isFalse);
     await tester.pump(const Duration(seconds: 3));
     await tester.pump();
   });
