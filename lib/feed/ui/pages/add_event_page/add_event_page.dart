@@ -14,6 +14,7 @@ import 'package:titan/event/ui/pages/event_pages/checkbox_entry.dart';
 import 'package:titan/feed/providers/association_event_list_provider.dart';
 import 'package:titan/feed/providers/event_image_provider.dart';
 import 'package:titan/feed/providers/event_provider.dart';
+import 'package:titan/feed/providers/feed_requests_provider.dart';
 import 'package:titan/feed/providers/news_list_provider.dart';
 import 'package:titan/feed/ui/feed.dart';
 import 'package:titan/generated/openapi.enums.swagger.dart';
@@ -154,6 +155,12 @@ class AddEditEventPage extends HookConsumerWidget {
               .where((element) => element.id == syncEvent.associationId)
               .firstOrNull
               ?.name;
+
+    // The backend asks for a new approval, unless the user could give it.
+    final losesApproval =
+        syncEvent.id != "" &&
+        syncEvent.decision == Decision.approved &&
+        !ref.watch(canManageEventsProvider);
 
     return FeedTemplate(
       child: Form(
@@ -422,6 +429,14 @@ class AddEditEventPage extends HookConsumerWidget {
                       ),
                     ),
                   ),
+                  if (losesApproval) ...[
+                    const SizedBox(height: 20),
+                    Text(
+                      localizeWithContext.feedEditNeedsApproval,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: ColorConstants.main),
+                    ),
+                  ],
                   const SizedBox(height: 40),
                   WaitingButton(
                     child: Text(

@@ -117,6 +117,7 @@
     }
   },
   "feedEditEvent": "Edit event",
+  "feedEditNeedsApproval": "Once edited, this event leaves the feed until it is approved again",
   "feedManageAssociationEvents": "Manage association events",
   "feedNews": "Calendar",
   "feedNewsType": "News type",

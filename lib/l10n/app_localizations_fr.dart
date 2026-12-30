@@ -179,6 +179,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get feedEditEvent => 'Modifier l\'événement';
 
   @override
+  String get feedEditNeedsApproval =>
+      'Une fois modifié, cet événement quitte le feed jusqu\'à sa nouvelle approbation';
+
+  @override
   String get feedManageAssociationEvents =>
       'Gérer les événements de l\'association';
 

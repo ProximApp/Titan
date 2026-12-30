@@ -316,6 +316,12 @@ abstract class AppLocalizations {
   /// **'Modifier l\'événement'**
   String get feedEditEvent;
 
+  /// No description provided for @feedEditNeedsApproval.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une fois modifié, cet événement quitte le feed jusqu\'à sa nouvelle approbation'**
+  String get feedEditNeedsApproval;
+
   /// No description provided for @feedManageAssociationEvents.
   ///
   /// In fr, this message translates to:

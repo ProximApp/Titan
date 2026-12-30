@@ -220,6 +220,51 @@ void main() {
     },
   );
 
+  for (final canApprove in [false, true]) {
+    testWidgets('editing an approved event warns about its approval, unless '
+        'the user gives it ($canApprove)', (tester) async {
+      final container = scaffold.makeContainer(
+        myAssociations: [Association(name: 'BDE', groupId: 'g-1', id: 'a-1')],
+        user: CoreUser.empty().copyWith(
+          id: 'me',
+          groups: [CoreGroupSimple(name: 'Events', id: 'g-events')],
+        ),
+        permissions: [
+          if (canApprove)
+            CorePermission(
+              permissionName: 'manage_events',
+              groups: ['g-events'],
+              accountTypes: [],
+            ),
+        ],
+      );
+      addTearDown(container.dispose);
+      scaffold.setWideSurface(tester);
+      stubEditJourney();
+      await scaffold.pumpApp(
+        tester,
+        container,
+        initialPath: '/feed/association_events',
+        pumpAndSettle: false,
+      );
+      await settle(tester, frames: 12);
+      await scaffold.openModal(tester, find.text('Gala de printemps'));
+      await scaffold.tapInModal(tester, find.text('Edit'));
+      for (
+        var i = 0;
+        i < 20 && find.text('Edit event').evaluate().isEmpty;
+        i++
+      ) {
+        await settle(tester, frames: 4);
+      }
+
+      expect(
+        find.textContaining('until it is approved again'),
+        canApprove ? findsNothing : findsOneWidget,
+      );
+    });
+  }
+
   testWidgets('a refused event update shows the modifying error toast', (
     tester,
   ) async {

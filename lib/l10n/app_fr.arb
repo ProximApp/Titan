@@ -117,6 +117,7 @@
     }
   },
   "feedEditEvent": "Modifier l'événement",
+  "feedEditNeedsApproval": "Une fois modifié, cet événement quitte le feed jusqu'à sa nouvelle approbation",
   "feedManageAssociationEvents": "Gérer les événements de l'association",
   "feedNews": "Calendrier",
   "feedNewsType": "Type d'actualité",
