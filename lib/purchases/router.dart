@@ -3,6 +3,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:titan/l10n/app_localizations.dart';
 import 'package:titan/navigation/class/module.dart';
 import 'package:titan/purchases/providers/purchases_admin_provider.dart';
+import 'package:titan/purchases/providers/seller_list_provider.dart';
 import 'package:titan/purchases/ui/pages/history_page/history_page.dart'
     deferred as history_page;
 import 'package:titan/purchases/ui/pages/main_page/main_page.dart'
@@ -53,7 +54,11 @@ class PurchasesRouter {
         path: scan,
         builder: () => scan_page.ScanPage(),
         middleware: [
-          AdminMiddleware(ref, isPurchasesAdminProvider),
+          AdminMiddleware(
+            ref,
+            isPurchasesAdminProvider,
+            isLoading: [() => ref.read(sellerListProvider).isLoading],
+          ),
           DeferredLoadingMiddleware(scan_page.loadLibrary),
         ],
       ),

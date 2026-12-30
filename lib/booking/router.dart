@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:titan/booking/providers/is_admin_provider.dart';
 import 'package:titan/booking/providers/is_manager_provider.dart';
+import 'package:titan/booking/providers/user_manager_list_provider.dart';
 import 'package:titan/booking/ui/pages/admin_pages/add_edit_manager_page.dart'
     deferred as add_edit_manager_page;
 import 'package:titan/booking/ui/pages/detail_pages/detail_booking.dart'
@@ -82,7 +83,11 @@ class BookingRouter {
         path: manager,
         builder: () => manager_page.ManagerPage(),
         middleware: [
-          AdminMiddleware(ref, isManagerProvider),
+          AdminMiddleware(
+            ref,
+            isManagerProvider,
+            isLoading: [() => ref.read(userManagerListProvider).isLoading],
+          ),
           DeferredLoadingMiddleware(manager_page.loadLibrary),
         ],
         children: [
@@ -90,7 +95,11 @@ class BookingRouter {
             path: detail,
             builder: () => detail_booking_page.DetailBookingPage(isAdmin: true),
             middleware: [
-              AdminMiddleware(ref, isManagerProvider),
+              AdminMiddleware(
+                ref,
+                isManagerProvider,
+                isLoading: [() => ref.read(userManagerListProvider).isLoading],
+              ),
               DeferredLoadingMiddleware(detail_booking_page.loadLibrary),
             ],
           ),
@@ -99,7 +108,11 @@ class BookingRouter {
             builder: () =>
                 add_edit_booking_page.AddEditBookingPage(isManagerPage: true),
             middleware: [
-              AdminMiddleware(ref, isManagerProvider),
+              AdminMiddleware(
+                ref,
+                isManagerProvider,
+                isLoading: [() => ref.read(userManagerListProvider).isLoading],
+              ),
               DeferredLoadingMiddleware(add_edit_booking_page.loadLibrary),
             ],
           ),

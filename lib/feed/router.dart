@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:titan/admin/providers/my_association_list_provider.dart';
 import 'package:titan/feed/providers/feed_requests_provider.dart';
 import 'package:titan/feed/providers/is_user_a_member_of_an_association.dart';
 import 'package:titan/l10n/app_localizations.dart';
@@ -52,7 +53,13 @@ class FeedRouter {
         path: addEditEvent,
         builder: () => add_edit_event_page.AddEditEventPage(),
         middleware: [
-          AdminMiddleware(ref, isUserAMemberOfAnAssociationProvider),
+          AdminMiddleware(
+            ref,
+            isUserAMemberOfAnAssociationProvider,
+            isLoading: [
+              () => ref.read(asyncMyAssociationListProvider).isLoading,
+            ],
+          ),
           DeferredLoadingMiddleware(add_edit_event_page.loadLibrary),
         ],
       ),
@@ -75,7 +82,13 @@ class FeedRouter {
         path: associationEvents,
         builder: () => association_events_page.ManageAssociationEventPage(),
         middleware: [
-          AdminMiddleware(ref, isUserAMemberOfAnAssociationProvider),
+          AdminMiddleware(
+            ref,
+            isUserAMemberOfAnAssociationProvider,
+            isLoading: [
+              () => ref.read(asyncMyAssociationListProvider).isLoading,
+            ],
+          ),
           DeferredLoadingMiddleware(association_events_page.loadLibrary),
         ],
       ),
