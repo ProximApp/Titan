@@ -28,7 +28,6 @@ class AppSignIn extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final authNotifier = ref.watch(authTokenProvider.notifier);
-    final pathForwarding = ref.read(pathForwardingProvider);
     final isLoggedIn = ref.watch(isLoggedInProvider);
     final pathForwardingNotifier = ref.watch(pathForwardingProvider.notifier);
     final versionVerifier = ref.watch(versionVerifierProvider);
@@ -132,8 +131,13 @@ class AppSignIn extends HookConsumerWidget {
                             ref
                                 .watch(authTokenProvider)
                                 .when(
-                                  data: (token) {
-                                    QR.to(pathForwarding.path);
+                                  data: (token) async {
+                                    // The session builds the navigator again: leave
+                                    // this page afterwards
+                                    await WidgetsBinding.instance.endOfFrame;
+                                    // Waits for the user, then opens the page
+                                    // asked for
+                                    QR.to(AppRouter.loading);
                                   },
                                   error: (e, s) {
                                     displayToast(
