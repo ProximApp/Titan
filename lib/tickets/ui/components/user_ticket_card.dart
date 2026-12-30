@@ -193,7 +193,8 @@ class UserTicketCard extends ConsumerWidget {
 
   Widget _buildStatusBadge(BuildContext context, bool scanned) {
     final color = _getStatusColor(scanned);
-    final text = _getStatusText(scanned);
+    final l10n = AppLocalizations.of(context)!;
+    final text = scanned ? l10n.ticketsUsed : l10n.ticketsValid;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -217,13 +218,6 @@ class UserTicketCard extends ConsumerWidget {
       return Colors.grey.shade600;
     }
     return Colors.green.shade600;
-  }
-
-  String _getStatusText(bool scanned) {
-    if (scanned) {
-      return 'Utilisé';
-    }
-    return 'Valide';
   }
 
   HeroIcons _getStatusIcon(bool scanned) {

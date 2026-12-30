@@ -5145,6 +5145,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ticketsValid => 'Valide';
 
   @override
+  String get ticketsUsed => 'Utilisé';
+
+  @override
   String get ticketsSoldOut => 'Complet';
 
   @override

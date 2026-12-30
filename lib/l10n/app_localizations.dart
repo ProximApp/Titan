@@ -9838,6 +9838,12 @@ abstract class AppLocalizations {
   /// **'Valide'**
   String get ticketsValid;
 
+  /// No description provided for @ticketsUsed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utilisé'**
+  String get ticketsUsed;
+
   /// No description provided for @ticketsSoldOut.
   ///
   /// In fr, this message translates to:

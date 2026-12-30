@@ -5081,6 +5081,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ticketsValid => 'Valid';
 
   @override
+  String get ticketsUsed => 'Used';
+
+  @override
   String get ticketsSoldOut => 'Sold out';
 
   @override

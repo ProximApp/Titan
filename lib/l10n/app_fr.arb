@@ -1886,6 +1886,7 @@
   "ticketsNewTicketing": "Nouvelle billetterie",
   "ticketsScanned": "Scanné",
   "ticketsValid": "Valide",
+  "ticketsUsed": "Utilisé",
   "ticketsSoldOut": "Complet",
   "ticketsEventSoldOut": "Cet évènement est complet",
   "ticketsStatistics": "Statistiques",
