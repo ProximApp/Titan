@@ -170,7 +170,13 @@ class ConfirmFundButton extends ConsumerWidget {
           },
           loading: () {},
           error: (error, _) {
-            displayToastWithContext(TypeMsg.error, error.toString());
+            final message = error.toString();
+            displayToastWithContext(
+              TypeMsg.error,
+              message.contains('HelloAsso is unavailable')
+                  ? l10n.paiementHelloAssoUnavailable
+                  : message,
+            );
           },
         );
       },

@@ -213,17 +213,52 @@ void main() {
     expect(total(tester), '5.5€');
   });
 
-  testWidgets('answering No to a paid question is charged like a Yes', (
-    tester,
-  ) async {
+  testWidgets('answering No to a paid question costs nothing', (tester) async {
     await pumpBook(
       tester,
       questions: [question('Drink?', AnswerType.boolean, price: 200)],
     );
+    await tester.tap(find.text('Yes'));
+    await settle(tester, frames: 4);
+    expect(total(tester), '7.5€');
+
     await tester.tap(find.text('No'));
     await settle(tester, frames: 4);
+    expect(total(tester), '5.5€');
+    // The answer is still sent: the question may be required
+    expect((await book(tester))['answers'], [
+      {'question_id': 'Drink?', 'answer': false},
+    ]);
+  });
+
+  testWidgets('a zero is charged like any other number', (tester) async {
+    await pumpBook(
+      tester,
+      questions: [question('Guests', AnswerType.number, price: 200)],
+    );
+    await type(tester, '0');
 
     expect(total(tester), '7.5€');
+  });
+
+  testWidgets('refusing the paid option of a free ticket needs no payment', (
+    tester,
+  ) async {
+    await pumpBook(
+      tester,
+      categoryPrice: 0,
+      questions: [
+        question('Drink?', AnswerType.boolean, price: 200, required: true),
+      ],
+    );
+    await tester.tap(find.text('Yes'));
+    await settle(tester, frames: 4);
+    expect(find.text('Payment method'), findsOneWidget);
+
+    await tester.tap(find.text('No'));
+    await settle(tester, frames: 4);
+    expect(find.text('Payment method'), findsNothing);
+    expect(canBook(tester), isTrue);
   });
 
   testWidgets('a free question announces no price', (tester) async {
@@ -311,6 +346,28 @@ void main() {
       (await book(tester))['mypayment_request_method'],
       RequestType.transferRequest.value,
     );
+  });
+
+  testWidgets('an unavailable HelloAsso is explained', (tester) async {
+    await pumpBook(tester);
+    when(
+      () => scaffold.repository.ticketsEventsEventIdCheckoutPost(
+        eventId: any(named: 'eventId'),
+        body: any(named: 'body'),
+      ),
+    ).thenAnswer(
+      (_) async =>
+          chopperError(503, error: '{"detail":"HelloAsso is unavailable"}'),
+    );
+    await tester.ensureVisible(bookButton);
+    await tester.tap(bookButton);
+    await settle(tester, frames: 12);
+
+    expect(
+      find.text('HelloAsso is unavailable at the moment. Try again later.'),
+      findsOneWidget,
+    );
+    await scaffold.drainToast(tester);
   });
 
   testWidgets('a wallet that cannot be read is not reported as empty', (

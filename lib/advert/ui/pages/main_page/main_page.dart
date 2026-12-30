@@ -2,8 +2,8 @@ import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:titan/tools/ui/heroicons.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:titan/admin/providers/is_admin_provider.dart';
 import 'package:titan/advert/providers/advert_list_provider.dart';
+import 'package:titan/advert/providers/can_manage_adverts_provider.dart';
 import 'package:titan/advert/providers/advert_posters_provider.dart';
 import 'package:titan/advert/providers/selected_association_provider.dart';
 import 'package:titan/advert/ui/components/special_action_button.dart';
@@ -11,7 +11,6 @@ import 'package:titan/advert/ui/pages/advert.dart';
 import 'package:titan/advert/router.dart';
 import 'package:titan/advert/ui/components/association_bar.dart';
 import 'package:titan/advert/ui/pages/main_page/advert_card.dart';
-import 'package:titan/feed/providers/is_user_a_member_of_an_association.dart';
 import 'package:titan/tools/constants.dart';
 import 'package:titan/tools/ui/builders/async_child.dart';
 import 'package:titan/tools/ui/layouts/refresher.dart';
@@ -27,8 +26,7 @@ class AdvertMainPage extends HookConsumerWidget {
     final advertPostersNotifier = ref.watch(advertPostersProvider.notifier);
     final selected = ref.watch(selectedAssociationProvider);
     final selectedNotifier = ref.watch(selectedAssociationProvider.notifier);
-    final isAdvertAdmin = ref.watch(isUserAMemberOfAnAssociationProvider);
-    final isAdmin = ref.watch(isAdminProvider);
+    final canManageAdverts = ref.watch(canManageAdvertsProvider);
     return AdvertTemplate(
       child: Column(
         children: [
@@ -41,7 +39,7 @@ class AdvertMainPage extends HookConsumerWidget {
                 ),
               ),
 
-              if (isAdmin || isAdvertAdmin) ...[
+              if (canManageAdverts) ...[
                 SizedBox(width: 5),
                 Container(
                   width: 2,

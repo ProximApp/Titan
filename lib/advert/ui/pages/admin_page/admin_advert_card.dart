@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:titan/tools/ui/heroicons.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:titan/admin/providers/is_admin_provider.dart';
 import 'package:titan/admin/providers/my_association_list_provider.dart';
 import 'package:timeago/timeago.dart' as timeago;
 import 'package:titan/generated/openapi.models.swagger.dart';
@@ -22,7 +23,8 @@ class AdminAdvertCard extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final myAssociations = ref.watch(myAssociationListProvider);
-    final myAssociationIdList = myAssociations.map((e) => e.id).toList();
+    final isMember = myAssociations.any((e) => e.id == advert.advertiserId);
+    final isAdmin = ref.watch(isAdminProvider);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Container(
@@ -61,9 +63,9 @@ class AdminAdvertCard extends HookConsumerWidget {
                     ],
                   ),
                 ),
-                // Hyperion only lets the members of the association edit and
-                // delete an advert, even for an administrator
-                if (myAssociationIdList.contains(advert.advertiserId)) ...[
+                // Hyperion only lets the members of the association edit an
+                // advert, but an administrator can delete it
+                if (isMember) ...[
                   CustomIconButton.secondary(
                     onPressed: onEdit,
                     icon: const HeroIcon(
@@ -72,6 +74,8 @@ class AdminAdvertCard extends HookConsumerWidget {
                     ),
                   ),
                   const SizedBox(width: 20),
+                ],
+                if (isMember || isAdmin)
                   CustomIconButton.danger(
                     onPressed: onDelete,
                     icon: const HeroIcon(
@@ -79,7 +83,6 @@ class AdminAdvertCard extends HookConsumerWidget {
                       color: ColorConstants.background,
                     ),
                   ),
-                ],
               ],
             ),
           ],

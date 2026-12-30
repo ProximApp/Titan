@@ -25,6 +25,12 @@ class OfferTicketModal extends HookConsumerWidget {
     if (error.contains('Ticket not found')) {
       return l10n.ticketsOfferNotFound;
     }
+    if (error.contains('not a valid email address')) {
+      return l10n.ticketsOfferInvalidEmail;
+    }
+    if (error.contains('scanned ticket can not be transferred')) {
+      return l10n.ticketsOfferAlreadyUsed;
+    }
     return l10n.ticketsOfferError;
   }
 

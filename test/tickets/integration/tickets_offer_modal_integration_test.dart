@@ -100,7 +100,8 @@ void main() {
     expect(find.text('Email'), findsOneWidget);
     expect(
       find.text(
-        'The recipient will receive an email to accept the transfer. '
+        'An email will be sent to this address. '
+        'The recipient needs an account to accept the transfer. '
         'Any pending invitation will be replaced.',
       ),
       findsOneWidget,
@@ -141,7 +142,13 @@ void main() {
     await settle(tester, frames: 6);
 
     expect(scaffold.isModalOpen(tester), isFalse);
-    expect(find.text('Transfer invitation sent'), findsOneWidget);
+    expect(
+      find.text(
+        'Request registered. An email will be sent to this address; '
+        'an account is needed to accept the transfer.',
+      ),
+      findsOneWidget,
+    );
     verify(() => scaffold.repository.ticketsUserMeTicketsGet()).called(1);
     // The exact invitation body travels to the wire.
     final body = verify(
@@ -187,6 +194,18 @@ void main() {
 
     await refuse('Ticket not found');
     expect(find.text('Ticket not found'), findsOneWidget);
+    await scaffold.drainToast(tester);
+
+    await refuse(
+      '{"detail":[{"type":"value_error","loc":["body","email"],"msg":'
+      '"value is not a valid email address: The part after the @-sign is not '
+      'valid."}]}',
+    );
+    expect(find.text('Invalid email address'), findsOneWidget);
+    await scaffold.drainToast(tester);
+
+    await refuse('A scanned ticket can not be transferred');
+    expect(find.textContaining('already been used'), findsOneWidget);
     await scaffold.drainToast(tester);
 
     await refuse('boom');

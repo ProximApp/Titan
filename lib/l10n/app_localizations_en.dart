@@ -2633,6 +2633,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paiementHandOver => 'Handover';
 
   @override
+  String get paiementHelloAssoUnavailable =>
+      'HelloAsso is unavailable at the moment. Try again later.';
+
+  @override
   String get paiementHistory => 'History';
 
   @override
@@ -4869,10 +4873,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ticketsOfferDescription =>
-      'The recipient will receive an email to accept the transfer. Any pending invitation will be replaced.';
+      'An email will be sent to this address. The recipient needs an account to accept the transfer. Any pending invitation will be replaced.';
 
   @override
-  String get ticketsOfferSuccess => 'Transfer invitation sent';
+  String get ticketsOfferSuccess =>
+      'Request registered. An email will be sent to this address; an account is needed to accept the transfer.';
 
   @override
   String get ticketsOfferError => 'Failed to send transfer invitation';

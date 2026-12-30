@@ -75,6 +75,10 @@ void main() {
 
   final routes = <String, (QRoute Function(Ref), List<String>)>{
     'advert admin': ((ref) => AdvertRouter(ref).route(), [AdvertRouter.admin]),
+    'advert form': (
+      (ref) => AdvertRouter(ref).route(),
+      [AdvertRouter.admin, AdvertRouter.addEditAdvert],
+    ),
     'feed event form': (
       (ref) => FeedRouter(ref).route(),
       [FeedRouter.addEditEvent],
@@ -109,11 +113,17 @@ void main() {
       'tickets $page': ((ref) => TicketsRouter(ref).route(), [page]),
   };
 
-  Future<String?> open(String name, {required bool allowed}) {
+  Future<String?> open(
+    String name, {
+    bool allowed = false,
+    MockOpenapi? repository,
+  }) {
     final container = ProviderContainer(
       overrides: [
         loggerProvider.overrideWithValue(_MockLogger()),
-        repositoryProvider.overrideWithValue(repositoryFor(allowed: allowed)),
+        repositoryProvider.overrideWithValue(
+          repository ?? repositoryFor(allowed: allowed),
+        ),
         isLoggedInProvider.overrideWithBuild((_, _) => true),
         tokenProvider.overrideWithValue('token'),
         idProvider.overrideWithValue(const AsyncData('me')),
@@ -124,6 +134,27 @@ void main() {
     final route = module(container.read(_refProvider));
     return guardOf(route, path).redirectGuard('/anything');
   }
+
+  test('advert admin opens for an administrator without association', () async {
+    final repository = repositoryFor(allowed: false);
+    when(repository.usersMeGet).thenAnswer((_) async {
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      return chopperResponse(
+        CoreUser.empty().copyWith(
+          id: 'me',
+          groups: [
+            CoreGroupSimple.empty().copyWith(
+              id: '0a25cb76-4b63-4fd3-b939-da6d9feabf28',
+            ),
+          ],
+        ),
+      );
+    });
+
+    expect(await open('advert admin', repository: repository), isNull);
+    // They can only delete adverts there, not write them
+    expect(await open('advert form', repository: repository), FeedRouter.root);
+  });
 
   for (final name in routes.keys) {
     test('$name waits for the rights before opening', () async {

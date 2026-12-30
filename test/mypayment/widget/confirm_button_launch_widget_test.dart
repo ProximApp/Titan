@@ -7,12 +7,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:mocktail/mocktail.dart';
 import 'package:titan/generated/openapi.swagger.dart';
+import 'package:titan/l10n/app_localizations.dart';
 import 'package:titan/mypayment/providers/fund_amount_provider.dart';
 import 'package:titan/mypayment/providers/funding_url_provider.dart';
 import 'package:titan/mypayment/ui/pages/fund_page/confirm_button.dart';
 import 'package:titan/mypayment/ui/pages/fund_page/fund_page.dart';
 
 import '../../shared/app_scaffold.dart';
+import '../../shared/repository_test_support.dart' show chopperError;
 import '../mypayment_fixtures.dart';
 
 /// The CONFIRM path of the top-up sheet, which the existing fund tests never
@@ -26,6 +28,11 @@ import '../mypayment_fixtures.dart';
 /// payment provider returns the user somewhere useful.
 void main() {
   late IntegrationScaffold scaffold;
+
+  setUpAll(() async {
+    await lookupAppLocalizations(const Locale('en', 'US'));
+    await lookupAppLocalizations(const Locale('fr', 'FR'));
+  });
 
   setUp(() {
     scaffold = IntegrationScaffold();
@@ -131,6 +138,53 @@ void main() {
     expect(container.read(fundAmountProvider), '10');
     await scaffold.drainToast(tester);
   });
+
+  for (final (locale, message) in [
+    (
+      const Locale('en', 'US'),
+      'HelloAsso is unavailable at the moment. Try again later.',
+    ),
+    (
+      const Locale('fr', 'FR'),
+      'HelloAsso est indisponible pour le moment. Réessayez plus tard.',
+    ),
+  ]) {
+    testWidgets('an unavailable HelloAsso is explained in $locale', (
+      tester,
+    ) async {
+      stubLoadedWallet();
+      when(
+        () => scaffold.repository.mypaymentTransferInitPost(
+          body: any(named: 'body'),
+        ),
+      ).thenAnswer(
+        (_) async =>
+            chopperError(503, error: '{"detail":"HelloAsso is unavailable"}'),
+      );
+      final container = scaffold.makeContainer();
+      addTearDown(container.dispose);
+      await scaffold.pumpWidgetApp(
+        tester,
+        const Scaffold(body: FundPage()),
+        container,
+        surface: const ui.Size(560, 1000),
+        locale: locale,
+      );
+      await settle(tester, frames: 20);
+
+      for (final key in '10'.split('')) {
+        await tester.tap(find.text(key).last, warnIfMissed: false);
+        await tester.pump();
+      }
+      await tester.tap(find.byType(ConfirmFundButton), warnIfMissed: false);
+      await settle(tester, frames: 20);
+
+      expect(find.text(message), findsOneWidget);
+      // Nothing was paid: the amount is kept for another try
+      expect(container.read(fundAmountProvider), '10');
+      await scaffold.drainToast(tester);
+    });
+  }
 
   testWidgets(
     'a transfer still in flight draws no hand-off and drops nothing',

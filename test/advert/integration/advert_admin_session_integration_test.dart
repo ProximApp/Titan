@@ -285,7 +285,7 @@ void main() {
   );
 
   testWidgets(
-    'an advert from a foreign association has no edit nor delete button',
+    'an administrator can delete the advert of a foreign association, not edit it',
     (tester) async {
       final container = scaffold.makeContainer(
         user: CoreUser.empty().copyWith(
@@ -337,8 +337,20 @@ void main() {
       // `Bad state: No element`). If this ever fails, the pencil appeared and
       // onEdit's bare firstWhere is live again.
       expect(pencil(), findsNothing);
-      // Hyperion refuses the deletion as well, even to an administrator.
-      expect(trash(), findsNothing);
+      when(
+        () => scaffold.repository.advertAdvertsAdvertIdDelete(
+          advertId: any(named: 'advertId'),
+        ),
+      ).thenAnswer((_) async => chopperResponseVoid());
+      await tester.tap(trash());
+      await settle(tester, frames: 10);
+      await tester.tap(find.text('Confirm'));
+      await settle(tester, frames: 10);
+
+      verify(
+        () => scaffold.repository.advertAdvertsAdvertIdDelete(advertId: 'a-2'),
+      ).called(1);
+      expect(find.text('Foreign sale'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );
