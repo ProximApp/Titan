@@ -6,6 +6,7 @@ import 'package:titan/l10n/app_localizations.dart';
 import 'package:titan/mypayment/providers/store_provider.dart';
 import 'package:titan/mypayment/providers/stores_list_provider.dart';
 import 'package:titan/mypayment/router.dart';
+import 'package:titan/mypayment/tools/store_refusal_message.dart';
 import 'package:titan/tools/functions.dart';
 import 'package:titan/tools/ui/builders/waiting_button.dart';
 import 'package:titan/tools/ui/layouts/card_button.dart';
@@ -19,6 +20,7 @@ class AdminStoreCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final storeNotifier = ref.watch(storeProvider.notifier);
+    final l10n = AppLocalizations.of(context)!;
     final storeListNotifier = ref.watch(storeListProvider.notifier);
 
     void displayToastWithContext(TypeMsg type, String msg) {
@@ -66,12 +68,16 @@ class AdminStoreCard extends ConsumerWidget {
                         PaymentRouter.addEditStore,
                   );
                 },
-                child: const CardButton(
-                  colors: [
+                child: CardButton(
+                  colors: const [
                     Color.fromARGB(255, 6, 75, 75),
                     Color.fromARGB(255, 0, 29, 29),
                   ],
-                  child: HeroIcon(HeroIcons.pencilSquare, color: Colors.white),
+                  child: HeroIcon(
+                    HeroIcons.pencilSquare,
+                    color: Colors.white,
+                    semanticLabel: l10n.paiementEditStore(store.name),
+                  ),
                 ),
               ),
               const SizedBox(width: 10),
@@ -97,7 +103,8 @@ class AdminStoreCard extends ConsumerWidget {
                         } else {
                           displayToastWithContext(
                             TypeMsg.error,
-                            storeDeleteErrorMsg,
+                            storeListNotifier.lastRefusal?.message(l10n) ??
+                                storeDeleteErrorMsg,
                           );
                         }
                       },
@@ -108,7 +115,11 @@ class AdminStoreCard extends ConsumerWidget {
                   colors: const [Color(0xFF9E131F), Color(0xFF590512)],
                   child: child,
                 ),
-                child: const HeroIcon(HeroIcons.trash, color: Colors.white),
+                child: HeroIcon(
+                  HeroIcons.trash,
+                  color: Colors.white,
+                  semanticLabel: l10n.paiementDeleteStore,
+                ),
               ),
             ],
           ),

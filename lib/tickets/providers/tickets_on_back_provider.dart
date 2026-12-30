@@ -10,6 +10,11 @@ class TicketsOnBackNotifier extends Notifier<VoidCallback?> {
   void setOnBack(VoidCallback? onBack) {
     state = onBack;
   }
+
+  /// Forgets [onBack], unless another callback has replaced it since.
+  void forget(VoidCallback onBack) {
+    if (ref.mounted && identical(state, onBack)) state = null;
+  }
 }
 
 final ticketsOnBackProvider =

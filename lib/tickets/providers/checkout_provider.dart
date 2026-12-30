@@ -2,11 +2,34 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:titan/generated/openapi.swagger.dart';
 import 'package:titan/tools/repository/repository.dart';
 
+/// Why the backend refuses a checkout, with the details it answers.
+enum CheckoutError {
+  membershipRequired([
+    'User does not have required membership to choose this category',
+  ]),
+  eventSoldOut(['Event is sold out']),
+  categorySoldOut(['Category is sold out']),
+  sessionSoldOut(['Session is sold out']),
+  closed(['Event is closed']),
+  notOpenYet(['Event is not open yet']),
+  disabled([
+    'Event is disabled',
+    'Category is disabled',
+    'Session is disabled',
+  ]),
+  helloAssoUnavailable(['HelloAsso is unavailable']),
+  unknown([]);
+
+  const CheckoutError(this.details);
+
+  final List<String> details;
+}
+
 /// État de la création d'un checkout
 class CheckoutCreationState {
   final bool isCreating;
   final CheckoutResponse? checkout;
-  final String? error;
+  final CheckoutError? error;
   final bool isSuccess;
 
   const CheckoutCreationState({
@@ -21,7 +44,7 @@ class CheckoutCreationState {
   CheckoutCreationState copyWith({
     bool? isCreating,
     CheckoutResponse? checkout,
-    String? error,
+    CheckoutError? error,
     bool? isSuccess,
   }) {
     return CheckoutCreationState(
@@ -63,18 +86,13 @@ class CheckoutNotifier extends Notifier<CheckoutCreationState> {
         isSuccess: true,
       );
     } catch (e) {
-      final errorString = e.toString();
-      String errorKey;
-      if (errorString.contains('Session is sold out')) {
-        errorKey = 'ticketsSessionSoldOut';
-      } else if (errorString.contains('HelloAsso is unavailable')) {
-        errorKey = 'paiementHelloAssoUnavailable';
-      } else {
-        errorKey = errorString;
-      }
+      final message = e.toString();
       state = state.copyWith(
         isCreating: false,
-        error: errorKey,
+        error: CheckoutError.values.firstWhere(
+          (error) => error.details.any(message.contains),
+          orElse: () => CheckoutError.unknown,
+        ),
         isSuccess: false,
       );
     }

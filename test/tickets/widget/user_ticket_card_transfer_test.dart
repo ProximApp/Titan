@@ -89,6 +89,7 @@ void main() {
     await mount(tester, ticket());
 
     expect(find.text('Transfer this ticket'), findsOneWidget);
+    expect(find.text('Valid'), findsOneWidget);
     // No block message when the ticket is transferable.
     expect(find.textContaining('can no longer be transferred'), findsNothing);
     // Not even the `transferable` case's own message can appear: the guard
@@ -123,6 +124,7 @@ void main() {
   ) async {
     await mount(tester, ticket(scanned: true));
 
+    expect(find.text('Used'), findsOneWidget);
     expect(
       find.text(
         'This ticket has already been used and can no longer be transferred',

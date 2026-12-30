@@ -212,6 +212,58 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('changing my own right reloads my stores', (tester) async {
+      final repo = scaffold.repository;
+      when(() => repo.mypaymentStoresStoreIdSellersGet(storeId: 'store-1'))
+          .thenAnswer((_) async => repo.okList<Seller>());
+      when(
+        () => repo.mypaymentStoresStoreIdSellersSellerUserIdPatch(
+          storeId: 'store-1',
+          sellerUserId: any(named: 'sellerUserId'),
+          body: any(named: 'body'),
+        ),
+      ).thenAnswer((_) async => repo.okVoid());
+      when(() => repo.mypaymentUsersMeStoresGet())
+          .thenAnswer((_) async => repo.okList<UserStore>());
+
+      for (final (sellerId, reloads) in [('user-2', 0), ('user-1', 1)]) {
+        final me = seller(userId: 'user-1', canManageSellers: true);
+        final target = seller(userId: sellerId, canManageSellers: true);
+        final container = scaffold.makeContainer(
+          myStores: [store()],
+          storeSellers: {
+            'store-1': [me, if (sellerId != 'user-1') target],
+          },
+        );
+        addTearDown(container.dispose);
+        await scaffold.pumpWidgetApp(
+          tester,
+          SellerRightCard(key: UniqueKey(), me: me, storeSeller: target),
+          container,
+          surface: modalSurface,
+        );
+        clearInteractions(repo);
+
+        await tester.tap(find.textContaining('Delaunay').first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byType(Checkbox).first);
+        await pumpFrames(tester);
+
+        verify(
+          () => repo.mypaymentStoresStoreIdSellersSellerUserIdPatch(
+            storeId: 'store-1',
+            sellerUserId: sellerId,
+            body: any(named: 'body'),
+          ),
+        ).called(1);
+        if (reloads == 0) {
+          verifyNever(() => repo.mypaymentUsersMeStoresGet());
+        } else {
+          verify(() => repo.mypaymentUsersMeStoresGet()).called(reloads);
+        }
+      }
+    });
+
     testWidgets('deleting a seller confirms then deletes through the API', (
       tester,
     ) async {
@@ -248,6 +300,13 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(CustomDialogBox), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(CustomDialogBox),
+          matching: find.text('Delete seller'),
+        ),
+        findsOneWidget,
+      );
       await tester.tap(find.text('Confirm'));
       await pumpFrames(tester);
 

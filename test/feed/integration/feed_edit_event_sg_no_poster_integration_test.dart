@@ -119,6 +119,41 @@ void main() {
             'the ticketing opening date has to survive a reload into the form',
       );
 
+      // A link the feed could not open is refused.
+      Future<void> save() async {
+        await tester.dragUntilVisible(
+          find.text('Edit event'),
+          find.byType(SingleChildScrollView).last,
+          const Offset(0, -200),
+        );
+        await settle(tester, frames: 2);
+        await tester.drag(
+          find.byType(SingleChildScrollView).last,
+          const Offset(0, -80),
+        );
+        await settle(tester, frames: 2);
+        await tester.tap(find.text('Edit event'), warnIfMissed: false);
+        await settle(tester, frames: 14);
+      }
+
+      final link = find.widgetWithText(
+        TextField,
+        'SG External link (Optional)',
+      );
+      for (final refused in ['billetterie.example', 'ftp://a.b', 'https://']) {
+        await tester.ensureVisible(link);
+        await tester.enterText(link, refused);
+        await save();
+        expect(
+          find.text('The link must start with http:// or https://'),
+          findsOneWidget,
+          reason: refused,
+        );
+        expect(capturedEdit, isNull, reason: refused);
+      }
+      await tester.ensureVisible(link);
+      await tester.enterText(link, 'https://billetterie.example/gala');
+
       // Save without touching the poster: the update succeeds and the page
       // reports "Event modified" without ever calling the image upload.
       await tester.dragUntilVisible(

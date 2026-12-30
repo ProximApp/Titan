@@ -15,8 +15,13 @@ class PaimentDelegateModal extends HookWidget {
   final String itemDescription;
   final int itemPrice;
   final DateTime? itemExpirationDate;
-  final VoidCallback onConfirm;
-  final VoidCallback? onRefuse;
+
+  /// Answers whether the payment was accepted. The modal closes itself.
+  final Future<bool> Function() onConfirm;
+  final Future<void> Function()? onRefuse;
+
+  /// Why the payment can not be confirmed on this device, if so.
+  final String? blockedReason;
   const PaimentDelegateModal({
     super.key,
     required this.itemTitle,
@@ -25,6 +30,7 @@ class PaimentDelegateModal extends HookWidget {
     this.itemExpirationDate,
     required this.onConfirm,
     this.onRefuse,
+    this.blockedReason,
   });
 
   @override
@@ -56,9 +62,13 @@ class PaimentDelegateModal extends HookWidget {
     Future<void> onValidate() async {
       if (isExpired.value || state.value != _ModalState.idle) return;
       state.value = _ModalState.loading;
-      onConfirm();
-      await Future.delayed(const Duration(milliseconds: 600));
-      if (!context.mounted) return;
+      var isAccepted = false;
+      try {
+        isAccepted = await onConfirm();
+      } finally {
+        if (context.mounted && !isAccepted) Navigator.of(context).pop();
+      }
+      if (!context.mounted || !isAccepted) return;
       state.value = _ModalState.success;
       await Future.delayed(const Duration(milliseconds: 1500));
       if (context.mounted) Navigator.of(context).pop();
@@ -68,7 +78,11 @@ class PaimentDelegateModal extends HookWidget {
       if (state.value != _ModalState.idle) return;
       if (onRefuse != null) {
         state.value = _ModalState.loading;
-        onRefuse!();
+        try {
+          await onRefuse!();
+        } finally {
+          if (context.mounted) Navigator.of(context).pop();
+        }
         return;
       }
       state.value = _ModalState.canceled;
@@ -119,6 +133,7 @@ class PaimentDelegateModal extends HookWidget {
                         totalSeconds: secondsLeft,
                         onConfirm: onValidate,
                         onCancel: onCancel,
+                        blockedReason: blockedReason,
                       ),
                     ],
                   ),

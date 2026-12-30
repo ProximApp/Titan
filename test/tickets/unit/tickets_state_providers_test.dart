@@ -57,6 +57,9 @@ void main() {
 
         container.read(ticketsOnBackProvider.notifier).setOnBack(customBack);
 
+        // Another way back has been registered since: it stays.
+        container.read(ticketsOnBackProvider.notifier).forget(() {});
+
         final registered = container.read(ticketsOnBackProvider);
         container.read(ticketsOnBackProvider.notifier).setOnBack(null);
         registered?.call();

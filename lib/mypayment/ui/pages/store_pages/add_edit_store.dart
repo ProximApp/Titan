@@ -10,6 +10,7 @@ import 'package:titan/mypayment/providers/selected_structure_provider.dart';
 import 'package:titan/mypayment/providers/store_provider.dart';
 import 'package:titan/mypayment/providers/stores_list_provider.dart';
 import 'package:titan/mypayment/ui/mypayment.dart';
+import 'package:titan/mypayment/tools/store_refusal_message.dart';
 import 'package:titan/tools/functions.dart';
 import 'package:titan/tools/ui/builders/waiting_button.dart';
 import 'package:titan/tools/ui/layouts/add_edit_button_layout.dart';
@@ -25,6 +26,7 @@ class AddEditStorePage extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final store = ref.watch(storeProvider);
+    final l10n = AppLocalizations.of(context)!;
     final storeListNotifier = ref.watch(storeListProvider.notifier);
     final key = GlobalKey<FormState>();
     final isEdit = store.id != UserStore.empty().id;
@@ -150,7 +152,10 @@ class AddEditStorePage extends HookConsumerWidget {
                               } else {
                                 displayToastWithContext(
                                   TypeMsg.error,
-                                  addingErrorMsg,
+                                  storeListNotifier.lastRefusal?.message(
+                                        l10n,
+                                      ) ??
+                                      addingErrorMsg,
                                 );
                               }
                             }

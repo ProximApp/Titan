@@ -52,15 +52,12 @@ void main() {
         .thenAnswer((_) => late(only(Loaner.empty())));
     when(repository.cdrSellersGet)
         .thenAnswer((_) => late(only(SellerComplete.empty())));
-    // The store is there either way: the right is held by its sellers
-    when(repository.mypaymentUsersMeStoresGet)
-        .thenAnswer((_) => late([UserStore.empty().copyWith(id: 'store-1')]));
-    when(() => repository.mypaymentStoresStoreIdSellersGet(storeId: 'store-1'))
-        .thenAnswer(
-          (_) => late([
-            Seller.empty().copyWith(userId: 'me', canManageEvents: allowed),
-          ]),
-        );
+    // The store is there either way: the right comes with it
+    when(repository.mypaymentUsersMeStoresGet).thenAnswer(
+      (_) => late([
+        UserStore.empty().copyWith(id: 'store-1', canManageEvents: allowed),
+      ]),
+    );
     return repository;
   }
 

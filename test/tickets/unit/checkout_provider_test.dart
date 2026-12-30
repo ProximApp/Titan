@@ -55,7 +55,7 @@ void main() {
       const original = CheckoutCreationState(
         isCreating: false,
         isSuccess: false,
-        error: 'boom',
+        error: CheckoutError.unknown,
       );
 
       final busy = original.copyWith(isCreating: true);
@@ -134,32 +134,50 @@ void main() {
         expect(state.isSuccess, isFalse);
         expect(state.checkout, isNull);
         // The raw backend message is swallowed so the UI can translate it.
-        expect(state.error, 'ticketsSessionSoldOut');
+        expect(state.error, CheckoutError.sessionSoldOut);
       },
     );
 
-    test('createCheckout keeps other failures as raw errors', () async {
-      when(
-        () => mockRepository.ticketsEventsEventIdCheckoutPost(
-          eventId: any(named: 'eventId'),
-          body: any(named: 'body'),
+    test('createCheckout names the reason of every refusal', () async {
+      for (final (detail, error) in [
+        (
+          'User does not have required membership to choose this category',
+          CheckoutError.membershipRequired,
         ),
-      ).thenAnswer(
-        (_) async => chopper.Response<CheckoutResponse>(
-          http.Response('payment refused', 402),
-          null,
-          error: 'payment refused',
-        ),
-      );
+        ('Event is sold out', CheckoutError.eventSoldOut),
+        ('Category is sold out', CheckoutError.categorySoldOut),
+        ('Session is sold out', CheckoutError.sessionSoldOut),
+        ('Event is closed', CheckoutError.closed),
+        ('Event is not open yet', CheckoutError.notOpenYet),
+        ('Event is disabled', CheckoutError.disabled),
+        ('Category is disabled', CheckoutError.disabled),
+        ('Session is disabled', CheckoutError.disabled),
+        ('HelloAsso is unavailable', CheckoutError.helloAssoUnavailable),
+        ('Something else', CheckoutError.unknown),
+      ]) {
+        final body = '{"detail":"$detail"}';
+        when(
+          () => mockRepository.ticketsEventsEventIdCheckoutPost(
+            eventId: any(named: 'eventId'),
+            body: any(named: 'body'),
+          ),
+        ).thenAnswer(
+          (_) async => chopper.Response<CheckoutResponse>(
+            http.Response(body, 400),
+            null,
+            error: body,
+          ),
+        );
 
-      await container
-          .read(checkoutProvider.notifier)
-          .createCheckout(checkout, 'event-1');
+        await container
+            .read(checkoutProvider.notifier)
+            .createCheckout(checkout, 'event-1');
 
-      final state = container.read(checkoutProvider);
-      expect(state.isSuccess, isFalse);
-      expect(state.isCreating, isFalse);
-      expect(state.error, contains('payment refused'));
+        final state = container.read(checkoutProvider);
+        expect(state.isSuccess, isFalse);
+        expect(state.isCreating, isFalse);
+        expect(state.error, error, reason: detail);
+      }
     });
 
     test('createCheckout surfaces thrown exceptions', () async {
@@ -177,7 +195,7 @@ void main() {
       final state = container.read(checkoutProvider);
       expect(state.isSuccess, isFalse);
       expect(state.isCreating, isFalse);
-      expect(state.error, isNotNull);
+      expect(state.error, CheckoutError.unknown);
     });
 
     test('reset returns to the idle state', () async {

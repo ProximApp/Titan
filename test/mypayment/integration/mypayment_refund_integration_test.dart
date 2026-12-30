@@ -88,13 +88,15 @@ History refundableTransaction({
   int total = 5000,
   HistoryType type = HistoryType.requestTransaction,
   TransactionStatus status = TransactionStatus.confirmed,
+  HistoryDirection direction = HistoryDirection.credited,
+  Duration age = const Duration(days: 2),
 }) => History.empty().copyWith(
   id: id,
   type: type,
-  direction: HistoryDirection.credited,
+  direction: direction,
   otherWalletName: 'BDE',
   total: total,
-  creation: DateTime(2026, 1, 5, 12, 30),
+  creation: DateTime.now().subtract(age),
   status: status,
 );
 
@@ -168,6 +170,23 @@ void main() {
     expect(find.textContaining('50'), findsWidgets);
     // No amount entered yet, so no digits and no currency marker.
     expect(find.text(' ʍ'), findsNothing);
+  });
+
+  testWidgets('a payment made by QR code opens the refund sheet too', (
+    tester,
+  ) async {
+    stubRefund(
+      scaffold,
+      storeHistory: [
+        refundableTransaction(type: HistoryType.directTransaction),
+      ],
+    );
+    await openStoreStats(tester);
+
+    await tester.tap(find.byType(TransactionCard).first);
+    await settle(tester, frames: 30);
+
+    expect(find.byType(ReFundPage), findsOneWidget);
   });
 
   testWidgets('the keypad fills the amount and the refund POSTs cents', (
@@ -403,14 +422,17 @@ void main() {
     expect(find.byType(ReFundPage), findsNothing);
   });
 
-  testWidgets('a pending or direct transaction cannot be refunded', (
+  testWidgets('only a recent, confirmed payment to the store can be refunded', (
     tester,
   ) async {
     stubRefund(
       scaffold,
       storeHistory: [
         refundableTransaction(id: 'h-1', status: TransactionStatus.pending),
-        refundableTransaction(id: 'h-2', type: HistoryType.directTransaction),
+        refundableTransaction(id: 'h-2', status: TransactionStatus.refunded),
+        refundableTransaction(id: 'h-3', direction: HistoryDirection.debited),
+        refundableTransaction(id: 'h-4', type: HistoryType.refund),
+        refundableTransaction(id: 'h-5', age: const Duration(days: 31)),
       ],
     );
     await openStoreStats(tester);

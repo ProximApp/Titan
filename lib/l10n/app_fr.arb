@@ -1,15 +1,85 @@
 {
   "@@locale": "fr",
-  "dateToday": "Aujourd'hui",
-  "dateYesterday": "Hier",
-  "dateTomorrow": "Demain",
-  "dateAt": "à",
-  "dateFrom": "de",
-  "dateTo": "à",
-  "dateBetweenDays": "au",
   "dateStarting": "Commence",
-  "dateLast": "",
-  "dateUntil": "Jusqu'au",
+  "newsDateAt": "{day, select, today{aujourd'hui} yesterday{hier} tomorrow{demain} other{{date}}} à {time}",
+  "@newsDateAt": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "newsDateAllDay": "{day, select, today{aujourd'hui} yesterday{hier} tomorrow{demain} other{{date}}}, toute la journée",
+  "@newsDateAllDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "newsDateUntil": "{day, select, today{Jusqu'à aujourd'hui} tomorrow{Jusqu'à demain} weekday{Jusqu'à {date}} other{Jusqu'au {date}}} à {time}",
+  "@newsDateUntil": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "newsDateSameDay": "{day, select, today{aujourd'hui} yesterday{hier} tomorrow{demain} other{{date}}} de {startTime} à {endTime}",
+  "@newsDateSameDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "startTime": {
+        "type": "String"
+      },
+      "endTime": {
+        "type": "String"
+      }
+    }
+  },
+  "newsDateRange": "{startDay, select, today{D'aujourd'hui} yesterday{D'hier} tomorrow{De demain} other{Du {startDate}}} à {startTime} {endDay, select, today{à aujourd'hui} yesterday{à hier} tomorrow{à demain} other{au {endDate}}} à {endTime}",
+  "@newsDateRange": {
+    "placeholders": {
+      "startDay": {
+        "type": "String"
+      },
+      "startDate": {
+        "type": "String"
+      },
+      "startTime": {
+        "type": "String"
+      },
+      "endDay": {
+        "type": "String"
+      },
+      "endDate": {
+        "type": "String"
+      },
+      "endTime": {
+        "type": "String"
+      }
+    }
+  },
   "feedFilterAll": "Tous",
   "feedFilterPending": "En attente",
   "feedFilterApproved": "Approuvés",
@@ -23,9 +93,10 @@
   "feedLocation": "Lieu",
   "feedSGDate": "Date du SG",
   "feedSGExternalLink": "Lien externe du SG",
+  "feedInvalidExternalLink": "Le lien doit commencer par http:// ou https://",
   "feedCreateEvent": "Créer l'événement",
   "feedUseExistingTicketing": "Utiliser une billetterie existante",
-  "feedUseExistingTicketingRequiresManageEventsPermission": "Le droit « Gérer les billeteries » dans MyEmpay est requis pour utiliser cette option.",
+  "feedUseExistingTicketingRequiresManageEventsPermission": "Le droit « Gérer les billetteries » dans MyEmpay est requis pour utiliser cette option.",
   "feedSelectTicketing": "Sélectionner une billetterie",
   "feedPleaseSelectTicketing": "Veuillez sélectionner une billetterie existante",
   "feedNotification": "Envoyer une notification",
@@ -46,6 +117,7 @@
     }
   },
   "feedEditEvent": "Modifier l'événement",
+  "feedEditNeedsApproval": "Une fois modifié, cet événement quitte le feed jusqu'à sa nouvelle approbation",
   "feedManageAssociationEvents": "Gérer les événements de l'association",
   "feedNews": "Calendrier",
   "feedNewsType": "Type d'actualité",
@@ -883,6 +955,8 @@
   "othersNoValue": "Veuillez entrer une valeur",
   "othersRetry": "Réessayer",
   "othersTooOldVersion": "Votre version de l'application est trop ancienne.\n\nVeuillez mettre à jour l'application.",
+  "othersTooOldWebVersion": "Cette page est trop ancienne.\n\nVeuillez la recharger pour obtenir la dernière version.",
+  "othersReload": "Recharger",
   "othersUnableToConnectToServer": "Impossible de se connecter au serveur : {url}",
   "@othersUnableToConnectToServer": {
     "description": "Message when the app can't connect to the server with the url of the server",
@@ -918,13 +992,15 @@
   "paiementCameraPerssionRequiredDescription": "Pour scanner un QR Code, vous devez autoriser l'accès à la caméra.",
   "paiementCanBank": "Peut encaisser",
   "paiementCanCancelTransaction": "Peut annuler des transactions",
-  "paiementCanManageEvents": "Peut gérer les billeteries",
+  "paiementCanManageEvents": "Peut gérer les billetteries",
   "paiementCanManageSellers": "Peut gérer les vendeurs",
   "paiementCanSeeHistory": "Peut voir l'historique",
   "paiementCantLaunchURL": "Impossible d'ouvrir le lien",
   "paiementClose": "Fermer",
   "paiementCompletePayment": "Finaliser le paiement",
   "paiementConfirmPayment": "Confirmer le paiement",
+  "paiementConfirmOnRegisteredPhone": "Pour confirmer ce paiement, ouvrez l'application sur un téléphone enregistré",
+  "paiementRegisterDeviceToConfirm": "Pour confirmer ce paiement, enregistrez d'abord cet appareil depuis la page des appareils",
   "paiementConfirmYourPurchase": "Confirmer votre achat",
   "paiementCreate": "Créer",
   "paiementCreateInvoice": "Créer une facture",
@@ -936,6 +1012,9 @@
   "paiementDeleteStore": "Supprimer le magasin",
   "paiementDeleteStoreDescription": "Voulez-vous vraiment supprimer ce magasin ?",
   "paiementDeleteStoreError": "Impossible de supprimer le magasin",
+  "paiementStoreNameTaken": "Un magasin porte déjà ce nom",
+  "paiementStoreAssociationTaken": "Cette association a déjà un magasin",
+  "paiementStoreHasHistory": "Ce magasin a un historique et ne peut plus être supprimé",
   "paiementDeleteSuccessfully": "Supprimé avec succès",
   "paiementDeletingSellerError": "Erreur lors de la suppression du vendeur",
   "paiementDeviceActivationReceived": "La demande d'activation est prise en compte, veuilliez consulter votre boite mail pour finaliser la démarche",
@@ -983,6 +1062,7 @@
   "paiementInsufficientBalance": "Solde insuffisant",
   "paiementInsufficientFunds": "Fonds insuffisants",
   "paiementInvoiceCreatedSuccessfully": "Facture créée avec succès",
+  "paiementInvoiceCreationError": "Erreur lors de la création de la facture",
   "paiementInvoices": "Factures",
   "paiementInvoicesPerPage": "{quantity} factures/page",
   "@paiementInvoicesPerPage": {
@@ -997,7 +1077,7 @@
   "paiementLimitedTo": "Limité à",
   "paiementLinkedAssociation": "Association liée",
   "paiementManagement": "Gestion",
-  "paiementManageEvents": "Gérer les billeteries",
+  "paiementManageEvents": "Gérer les billetteries",
   "paiementManageSellers": "Gérer les vendeurs",
   "paiementMarkPaid": "Marquer comme payé",
   "paiementMarkReceived": "Marquer comme reçu",
@@ -1081,7 +1161,7 @@
   "paiementSpent": "Déboursé",
   "paiementStats": "Stats",
   "paiementStoreBalance": "Solde du magasin",
-  "paiementStoreDeleted": "Magasin supprimée",
+  "paiementStoreDeleted": "Magasin supprimé",
   "paiementStoreName": "Nom du magasin",
   "paiementStores": "Magasins",
   "paiementStructureAdmin": "Administrateur de la structure",
@@ -1095,8 +1175,8 @@
     }
   },
   "paiementSuccededTransaction": "Paiement réussi",
-  "paiementSuccessfullyAddedStore": "Magasin ajoutée avec succès",
-  "paiementSuccessfullyModifiedStore": "Magasin modifiée avec succès",
+  "paiementSuccessfullyAddedStore": "Magasin ajouté avec succès",
+  "paiementSuccessfullyModifiedStore": "Magasin modifié avec succès",
   "paiementThe": "Le",
   "paiementThisDevice": "(cet appareil)",
   "paiementTimeRemaining": "Temps restant",
@@ -1648,6 +1728,7 @@
   "settingsValidate": "Valider",
   "settingsVersion": "Version",
   "toolDateRequired": "Date requise",
+  "toolRequiredField": "Ce champ est obligatoire",
   "toolInvalidNumber": "Chiffre invalide",
   "toolSuccess": "Succès",
   "voteAdd": "Ajouter",
@@ -1733,13 +1814,14 @@
   "ticketsTitle": "Billets",
   "ticketsAdmin": "Admin",
   "ticketsCreate": "Créer une billetterie",
-  "ticketsManageAssociation": "Gérer les billeteries de l'association",
+  "ticketsManageAssociation": "Gérer les billetteries de l'association",
   "ticketsTitleLabel": "Titre de la billetterie *",
   "ticketsPlacesLabel": "Quota",
   "ticketsStartDateLabel": "Date d'ouverture de la billetterie *",
   "ticketsEndDateLabel": "Date de fermeture de la billetterie",
   "ticketsTitleRequired": "Le titre est obligatoire",
   "ticketsStartDateRequired": "La date de début est obligatoire",
+  "ticketsCloseBeforeOpening": "La date de fermeture doit être après la date d'ouverture",
   "ticketsCategoriesRequired": "Au moins une catégorie est obligatoire",
   "ticketsSessionsRequired": "Au moins une session est obligatoire",
   "ticketsSave": "Enregistrer la billetterie",
@@ -1757,6 +1839,7 @@
   "ticketsQuestionTypeLabel": "Type de réponse",
   "ticketsAnswerTypeText": "Texte",
   "ticketsAnswerTypeNumber": "Nombre",
+  "ticketsWholeNumberRequired": "Saisissez un nombre entier",
   "ticketsAnswerTypeBoolean": "Oui/Non",
   "ticketsQuestionRequiredLabel": "Obligatoire",
   "ticketsEditTitle": "Modifier la billetterie",
@@ -1768,14 +1851,15 @@
   "ticketsDateLabel": "Date",
   "ticketsQuotaLabel": "Quota",
   "ticketsQuestions": "Questions",
-  "ticketsEditSuccess": "Billeterie modifiée avec succès",
+  "ticketsEditSuccess": "Billetterie modifiée avec succès",
   "ticketsSaveChanges": "Enregistrer les modifications",
   "ticketsManageTitle": "Gérer les tickets de l'association",
   "ticketsNoTickets": "Vous n'avez pas encore de billets",
-  "ticketsNotFound": "Billeterie non trouvée",
-  "ticketsNoTicketingForStore": "Aucune billeterie n'existe pour ce store",
+  "ticketsNotFound": "Billetterie non trouvée",
+  "ticketsNoTicketingForStore": "Aucune billetterie n'existe pour ce magasin",
   "ticketsBookTicket": "Réserver un billet",
   "ticketsCategoryLabel": "Catégorie",
+  "ticketsMembersOnly": "Réservé aux adhérents",
   "ticketsSessionLabel": "Session (horaire)",
   "ticketsPlaces": "places",
   "ticketsTotal": "Total",
@@ -1804,15 +1888,32 @@
       }
     }
   },
-  "ticketsReservationSuccess": "Billeterie créée avec succès !",
+  "ticketsReservationSuccess": "Billetterie créée avec succès !",
   "ticketsBookSuccess": "Billet réservé !",
   "ticketsMyTickets": "Mes billets",
+  "ticketsOpenTicketings": "Billetteries ouvertes",
+  "ticketsNoOpenTicketing": "Aucune billetterie n'est ouverte pour le moment",
+  "ticketsOpenTicketingsError": "Les billetteries ouvertes n'ont pas pu être chargées",
+  "ticketsClosesOn": "Ferme le {date}",
+  "@ticketsClosesOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "ticketsNoTicketsSubtitle": "Réservez votre place pour un événement !",
   "ticketsViewResults": "Voir les résultats",
   "ticketsMinPriceError": "Le prix doit être 0€ ou supérieur à 1€",
   "ticketsCreateError": "Erreur lors de la création de la billetterie",
   "ticketsInvalidFields": "Certains champs sont invalides",
   "ticketsSessionSoldOut": "Cette session est complète",
+  "ticketsCategorySoldOut": "Cette catégorie est complète",
+  "ticketsMembershipRequired": "Vous devez être adhérent pour choisir cette catégorie",
+  "ticketsSalesClosed": "Cette billetterie est fermée",
+  "ticketsSalesNotOpenYet": "Cette billetterie n'est pas encore ouverte",
+  "ticketsNoLongerAvailable": "Ce choix n'est plus disponible",
+  "ticketsBookError": "La réservation a échoué, veuillez réessayer",
   "ticketsOfferTicket": "Transférer ce billet",
   "ticketsOfferDescription": "Un email sera envoyé à cette adresse. La personne doit avoir un compte pour accepter le transfert. Toute invitation en cours sera remplacée.",
   "ticketsOfferSuccess": "Demande enregistrée. Un email va être envoyé à cette adresse ; un compte est nécessaire pour accepter le transfert.",
@@ -1878,14 +1979,10 @@
   "ticketsNewTicketing": "Nouvelle billetterie",
   "ticketsScanned": "Scanné",
   "ticketsValid": "Valide",
+  "ticketsUsed": "Utilisé",
   "ticketsSoldOut": "Complet",
   "ticketsEventSoldOut": "Cet évènement est complet",
   "ticketsStatistics": "Statistiques",
-  "ticketsCancelEvent": "Annuler l'évènement",
-  "ticketsCancelEventConfirm": "Annuler cet évènement ?",
-  "ticketsCancelEventDescription": "Les participants seront prévenus et leurs billets remboursés.",
-  "ticketsCancelEventSuccess": "Évènement annulé",
-  "ticketsCancelEventUnavailable": "L'annulation n'est pas encore disponible",
   "ticketsDateNotSet": "Non définie",
   "feedShotgunIn": "Shotgun {time}",
   "@feedShotgunIn": {

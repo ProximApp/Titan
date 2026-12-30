@@ -12,11 +12,15 @@ class ConfirmButton extends HookWidget {
   final VoidCallback onCancel;
   final int? totalSeconds;
 
+  /// Why the payment can not be confirmed here, shown in place of the button.
+  final String? blockedReason;
+
   const ConfirmButton({
     super.key,
     required this.onConfirm,
     required this.onCancel,
     required this.totalSeconds,
+    this.blockedReason,
   });
 
   @override
@@ -55,83 +59,93 @@ class ConfirmButton extends HookWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        GestureDetector(
-          onTap: isExpired.value ? null : onConfirm,
-          child: AnimatedBuilder(
-            animation: shimmerController,
-            builder: (context, child) {
-              return Stack(
-                children: [
-                  Center(
-                    child: Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 20,
-                        vertical: 14,
-                      ),
-                      decoration: isExpired.value
-                          ? BoxDecoration(
-                              color: Colors.grey,
-                              borderRadius: BorderRadius.circular(8),
-                            )
-                          : BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [_teal, _tealDark],
+        if (blockedReason != null)
+          Text(
+            blockedReason!,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: ColorConstants.tertiary,
+              fontSize: 16,
+            ),
+          )
+        else
+          GestureDetector(
+            onTap: isExpired.value ? null : onConfirm,
+            child: AnimatedBuilder(
+              animation: shimmerController,
+              builder: (context, child) {
+                return Stack(
+                  children: [
+                    Center(
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 14,
+                        ),
+                        decoration: isExpired.value
+                            ? BoxDecoration(
+                                color: Colors.grey,
+                                borderRadius: BorderRadius.circular(8),
+                              )
+                            : BoxDecoration(
+                                gradient: const LinearGradient(
+                                  colors: [_teal, _tealDark],
+                                ),
+                                borderRadius: BorderRadius.circular(8),
                               ),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                      child: Text(
-                        localizeWithContext.paiementConfirmPayment,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: ColorConstants.background,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w900,
+                        child: Text(
+                          localizeWithContext.paiementConfirmPayment,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: ColorConstants.background,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w900,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  if (!isExpired.value)
-                    Positioned.fill(
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: LayoutBuilder(
-                          builder: (context, constraints) {
-                            final shimmerWidth = constraints.maxWidth * 0.9;
-                            final startPosition = -shimmerWidth * 1.5;
-                            final endPosition = constraints.maxWidth;
-                            final totalDistance = endPosition - startPosition;
+                    if (!isExpired.value)
+                      Positioned.fill(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: LayoutBuilder(
+                            builder: (context, constraints) {
+                              final shimmerWidth = constraints.maxWidth * 0.9;
+                              final startPosition = -shimmerWidth * 1.5;
+                              final endPosition = constraints.maxWidth;
+                              final totalDistance = endPosition - startPosition;
 
-                            return Transform.translate(
-                              offset: Offset(
-                                startPosition +
-                                    (shimmerController.value * totalDistance),
-                                0,
-                              ),
-                              child: Container(
-                                width: shimmerWidth,
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    colors: [
-                                      Colors.white.withValues(alpha: 0.0),
-                                      Colors.white.withValues(alpha: 0.2),
-                                      Colors.white.withValues(alpha: 0.0),
-                                    ],
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
+                              return Transform.translate(
+                                offset: Offset(
+                                  startPosition +
+                                      (shimmerController.value * totalDistance),
+                                  0,
+                                ),
+                                child: Container(
+                                  width: shimmerWidth,
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      colors: [
+                                        Colors.white.withValues(alpha: 0.0),
+                                        Colors.white.withValues(alpha: 0.2),
+                                        Colors.white.withValues(alpha: 0.0),
+                                      ],
+                                      begin: Alignment.topLeft,
+                                      end: Alignment.bottomRight,
+                                    ),
                                   ),
                                 ),
-                              ),
-                            );
-                          },
+                              );
+                            },
+                          ),
                         ),
                       ),
-                    ),
-                ],
-              );
-            },
+                  ],
+                );
+              },
+            ),
           ),
-        ),
         const SizedBox(height: 10),
         Button.secondary(
           text: localizeWithContext.paiementRefuse,

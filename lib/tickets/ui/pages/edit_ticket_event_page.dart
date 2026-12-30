@@ -11,7 +11,8 @@ import 'package:titan/navigation/ui/scroll_to_hide_navbar.dart';
 import 'package:titan/tickets/adapters/category.dart';
 import 'package:titan/tickets/adapters/ticket_event.dart';
 import 'package:titan/tickets/providers/selected_ticket_event_provider.dart';
-import 'package:titan/tickets/providers/ticket_event_list_provider.dart';
+import 'package:titan/tickets/providers/store_tickets_list_provider.dart';
+import 'package:titan/tickets/providers/open_ticket_event_list_provider.dart';
 import 'package:titan/tickets/providers/ticket_event_provider.dart';
 import 'package:titan/tickets/tools/names.dart';
 import 'package:titan/tickets/tools/prices.dart';
@@ -100,14 +101,14 @@ class _EditTicketEventForm extends HookConsumerWidget {
     final placesController = useTextEditingController(
       text: ticketEvent.quota?.toString() ?? '',
     );
+    final initialStartDate = dateFormatter.format(ticketEvent.openDatetime);
+    final initialEndDate = ticketEvent.closeDatetime != null
+        ? dateFormatter.format(ticketEvent.closeDatetime!)
+        : '';
     final startDateController = useTextEditingController(
-      text: dateFormatter.format(ticketEvent.openDatetime),
+      text: initialStartDate,
     );
-    final endDateController = useTextEditingController(
-      text: ticketEvent.closeDatetime != null
-          ? dateFormatter.format(ticketEvent.closeDatetime!)
-          : '',
-    );
+    final endDateController = useTextEditingController(text: initialEndDate);
     // The date rows show their value as a subtitle, so they have to rebuild
     // when the picker writes back into the controller.
     final startDate = useValueListenable(startDateController).text;
@@ -151,6 +152,18 @@ class _EditTicketEventForm extends HookConsumerWidget {
       controller.text = dateFormatter.format(picked);
     }
 
+    // Read beforehand: a deletion unmounts this form.
+    final openTicketEventsNotifier = ref.read(
+      openTicketEventListProvider.notifier,
+    );
+    final storeTicketEventListNotifier = ref.read(
+      storeTicketEventListProvider.notifier,
+    );
+    Future<void> reloadLists() => Future.wait([
+      openTicketEventsNotifier.loadOpenTicketEvents(),
+      storeTicketEventListNotifier.refresh(),
+    ]);
+
     Future<void> save() async {
       if (titleController.text.trim().isEmpty) {
         displayToast(context, TypeMsg.error, l10n.ticketsTitleRequired);
@@ -164,12 +177,28 @@ class _EditTicketEventForm extends HookConsumerWidget {
       final DateTime openDatetime;
       DateTime? closeDatetime;
       try {
-        openDatetime = dateFormatter.parse(startDateController.text);
+        // An untouched date is sent back as it was, seconds included.
+        openDatetime = startDateController.text == initialStartDate
+            ? ticketEvent.openDatetime
+            : dateFormatter.parse(startDateController.text);
         if (endDateController.text.trim().isNotEmpty) {
-          closeDatetime = dateFormatter.parse(endDateController.text);
+          closeDatetime = endDateController.text == initialEndDate
+              ? ticketEvent.closeDatetime
+              : dateFormatter.parse(endDateController.text);
         }
       } catch (e) {
         displayToast(context, TypeMsg.error, "${l10n.othersError}: $e");
+        return;
+      }
+      // Events saved with such dates before they were refused can still be
+      // edited otherwise.
+      final areDatesEdited =
+          openDatetime != ticketEvent.openDatetime ||
+          closeDatetime != ticketEvent.closeDatetime;
+      if (areDatesEdited &&
+          closeDatetime != null &&
+          !closeDatetime.isAfter(openDatetime)) {
+        displayToast(context, TypeMsg.error, l10n.ticketsCloseBeforeOpening);
         return;
       }
       if (!formKey.currentState!.validate()) {
@@ -243,31 +272,9 @@ class _EditTicketEventForm extends HookConsumerWidget {
 
       if (!context.mounted) return;
       displayToast(context, TypeMsg.msg, l10n.ticketsEditSuccess);
-      await ref.read(ticketEventListProvider.notifier).loadShotgunList();
+      await reloadLists();
       if (!context.mounted) return;
       Navigator.of(context).pop();
-    }
-
-    Future<void> cancelEvent() async {
-      if (!await showCancelConfirm(context, ref)) return;
-      if (!context.mounted) return;
-
-      final success = await ticketEventNotifier.cancelEvent(ticketEvent.id);
-      if (!context.mounted) return;
-      if (!success) {
-        // The endpoint is still missing, so the only failure the user can hit
-        // today is that one. See TicketEventNotifier.cancelEvent.
-        showEditError(
-          context,
-          l10n,
-          reason: l10n.ticketsCancelEventUnavailable,
-        );
-        return;
-      }
-
-      await ref.read(ticketEventListProvider.notifier).loadShotgunList();
-      if (!context.mounted) return;
-      displayToast(context, TypeMsg.msg, l10n.ticketsCancelEventSuccess);
     }
 
     Future<void> deleteEvent() async {
@@ -287,7 +294,7 @@ class _EditTicketEventForm extends HookConsumerWidget {
         return;
       }
 
-      await ref.read(ticketEventListProvider.notifier).loadShotgunList();
+      await reloadLists();
       if (!navigatorContext.mounted) return;
       displayToast(
         navigatorContext,
@@ -412,11 +419,6 @@ class _EditTicketEventForm extends HookConsumerWidget {
                 const SizedBox(height: 24),
                 Button(text: l10n.ticketsSaveChanges, onPressed: save),
                 const SizedBox(height: 24),
-                Button.danger(
-                  text: l10n.ticketsCancelEvent,
-                  onPressed: cancelEvent,
-                ),
-                const SizedBox(height: 12),
                 if (!canDeleteEvent)
                   ReadOnlyBanner(message: l10n.ticketsCannotDeleteDueSales),
                 Button.danger(

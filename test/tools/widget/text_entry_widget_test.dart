@@ -53,7 +53,7 @@ void main() {
       // parsing yet — asserted after the frame the failed validate triggers.
       expect(formKey.currentState!.validate(), isFalse);
       await settle(tester, frames: 4);
-      expect(find.text('No value'), findsNWidgets(3));
+      expect(find.text('This field is required'), findsNWidgets(3));
 
       // Non-numeric input trips each numeric arm.
       await tester.enterText(

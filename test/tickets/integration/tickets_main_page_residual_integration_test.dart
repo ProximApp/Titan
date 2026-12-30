@@ -5,8 +5,10 @@ import 'package:mocktail/mocktail.dart';
 import 'package:qlevar_router/qlevar_router.dart';
 import 'package:titan/generated/openapi.models.swagger.dart' as models;
 import 'package:titan/generated/openapi.swagger.dart';
+import 'package:titan/tools/providers/path_forwarding_provider.dart';
 
 import '../../shared/app_scaffold.dart';
+import '../../shared/repository_test_support.dart' show chopperError;
 
 /// The tickets main page's untested behaviour: the admin modal's MANAGE
 /// action and the list's ordering/refresh.
@@ -75,6 +77,85 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('the open ticketings are listed and lead to their booking', (
+    tester,
+  ) async {
+    EventSimple event(String id, {DateTime? open, DateTime? close}) =>
+        EventSimple.empty().copyWith(
+          id: id,
+          name: 'Event $id',
+          openDatetime: open ?? DateTime(2020),
+          closeDatetime: close,
+        );
+    final container = seller().container(
+      myTickets: [ticket('1', 'Soon', DateTime(2100))],
+    );
+    addTearDown(container.dispose);
+    scaffold.setWideSurface(tester);
+    when(() => scaffold.repository.ticketsEventsGet()).thenAnswer(
+      (_) async => chopperListResponse([
+        event('open', close: DateTime(2100, 1, 2, 18)),
+        event('upcoming', open: DateTime(2100)),
+      ]),
+    );
+    when(() => scaffold.repository.ticketsEventsEventIdGet(eventId: 'open'))
+        .thenAnswer(
+          (_) async => chopperResponse(
+            EventPublic.empty().copyWith(id: 'open', name: 'Event open'),
+          ),
+        );
+
+    await scaffold.pumpApp(
+      tester,
+      container,
+      initialPath: '/tickets',
+      pumpAndSettle: false,
+    );
+    await settle(tester, frames: 30);
+
+    expect(find.text('Open ticketings'), findsOneWidget);
+    expect(find.text('Closes on Sat, Jan 2, 2100 18:00'), findsOneWidget);
+    expect(find.text('Event upcoming'), findsNothing);
+
+    await tester.tap(find.text('Event open'));
+    await settle(tester, frames: 20);
+    expect(QR.currentPath, '/tickets/book?ticketEventId=open');
+    expect(container.read(pathForwardingProvider).queryParameters, {
+      'ticketEventId': 'open',
+    });
+  });
+
+  testWidgets('the tickets stay visible without any open ticketing', (
+    tester,
+  ) async {
+    for (final (response, message) in [
+      (chopperListResponse<EventSimple>([]), 'No ticketing is open right now'),
+      (
+        chopperError<List<EventSimple>>(500),
+        'The open ticketings could not be loaded',
+      ),
+    ]) {
+      final container = seller().container(
+        myTickets: [ticket('1', 'Soon', DateTime(2100))],
+      );
+      addTearDown(container.dispose);
+      scaffold.setWideSurface(tester);
+      when(() => scaffold.repository.ticketsEventsGet())
+          .thenAnswer((_) async => response);
+      await scaffold.pumpApp(
+        tester,
+        container,
+        initialPath: '/tickets',
+        pumpAndSettle: false,
+      );
+      await settle(tester, frames: 30);
+
+      expect(find.text('Soon'), findsOneWidget);
+      expect(find.text(message), findsOneWidget);
+      await scaffold.unmountApp(tester);
+    }
+  });
+
   testWidgets(
     'mixed tickets sort upcoming-first, past-recent-first, and a pull reloads',
     (tester) async {
@@ -122,6 +203,8 @@ void main() {
         greaterThanOrEqualTo(1),
         reason: 'the pull-to-refresh callback must reload the tickets',
       );
+      verify(() => scaffold.repository.ticketsEventsGet())
+          .called(greaterThanOrEqualTo(1));
       await tester.pump(const Duration(seconds: 3));
       await tester.pump();
     },

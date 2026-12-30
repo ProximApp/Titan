@@ -3,24 +3,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:titan/generated/openapi.models.swagger.dart' as models;
 import 'package:titan/generated/openapi.swagger.dart';
-import 'package:titan/tickets/providers/ticket_event_provider.dart';
 import 'package:titan/tickets/ui/components/switch_row.dart';
 
 import '../../shared/app_scaffold.dart';
 import '../tickets_fixtures.dart';
 
-/// The edit page's state-switch arms and the successful cancellation.
+/// The edit page's state-switch arms.
 ///
-/// Three things the other edit files leave untouched:
+/// Two things the other edit files leave untouched:
 ///  * the EVENT switch — every fixture is activated, so neither the
 ///    "deactivated" title nor the toggle callback ever ran;
 ///  * the CATEGORY switch — the same, on the other card, and its staged edit
-///    is what makes the save fan out to the category endpoint;
-///  * a SUCCESSFUL cancellation. `TicketEventNotifier.cancelEvent` returns
-///    false unconditionally today (the endpoint is missing), so the
-///    success arm is unreachable through the real notifier; it is driven here
-///    through a notifier override that answers true, which is the only way to
-///    execute the reload-and-report sequence the page already has.
+///    is what makes the save fan out to the category endpoint.
 ///
 /// The rest of the page's uncovered lines are genuinely unreachable rather
 /// than untested: `openDatetime` is non-nullable on `EventAdmin`, so the
@@ -170,54 +164,4 @@ void main() {
       await scaffold.drainToast(tester);
     },
   );
-
-  testWidgets('an accepted cancellation reloads the list and reports it', (
-    tester,
-  ) async {
-    // The real notifier answers false (no endpoint), so the success arm is
-    // reached through an override that answers true.
-    final container = scaffold.makeContainer(
-      user: models.CoreUser.empty().copyWith(id: 'me'),
-      myStores: [models.UserStore.empty().copyWith(id: 'store-1', name: 'BDE')],
-      storeSellers: {
-        'store-1': [
-          Seller.empty().copyWith(userId: 'me', canManageEvents: true),
-        ],
-      },
-      providerOverrides: [ticketEventProvider.overrideWith(_Accepted.new)],
-    );
-    addTearDown(container.dispose);
-    when(() => scaffold.repository.ticketsEventsGet()).thenAnswer(
-      (_) async => chopperListResponse<EventSimple>(<EventSimple>[]),
-    );
-
-    await pumpEdit(scaffold, tester, container, fixture());
-
-    // The page's own mount already reloaded the list once; only the
-    // reload the cancellation triggers is counted here.
-    clearInteractions(scaffold.repository);
-    await scrollTo(tester, find.text('Cancel event'));
-    await tester.tap(find.text('Cancel event'));
-    await pumpFrames(tester, 14);
-    expect(find.text('Cancel this event?'), findsOneWidget);
-    await tester.tap(find.text('Confirm'));
-    await pumpFrames(tester, 18);
-
-    // The reload goes out before the page reports the cancellation.
-    // The reload goes out before the page reports the cancellation. The list
-    // provider refreshes it on mount as well, so the count is not pinned.
-    expect(
-      verify(() => scaffold.repository.ticketsEventsGet()).callCount,
-      greaterThanOrEqualTo(1),
-    );
-    expect(find.text('Event cancelled'), findsOneWidget);
-    await scaffold.drainToast(tester);
-  });
-}
-
-/// [TicketEventNotifier] with the missing endpoint stubbed to succeed, so the
-/// page's success arm (reload, then toast) can run.
-class _Accepted extends TicketEventNotifier {
-  @override
-  Future<bool> cancelEvent(String eventId) async => true;
 }

@@ -2,6 +2,7 @@ import 'package:chopper/chopper.dart' as chopper;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:mocktail/mocktail.dart';
 // The MODELS barrel on purpose: the umbrella `openapi.swagger.dart` also
 // exports a `Size` ENUM, which shadows dart:ui's Size for every measurement
@@ -27,6 +28,8 @@ import 'package:titan/phonebook/ui/components/groupement_bar.dart';
 import 'package:titan/seed-library/ui/components/types_bar.dart';
 import 'package:titan/settings/ui/pages/log_page/log_card.dart';
 import 'package:titan/tickets/ui/components/edit_ticket_event_helpers.dart';
+import 'package:titan/tickets/providers/open_ticket_event_list_provider.dart';
+import 'package:titan/tickets/ui/components/open_ticket_events_section.dart';
 import 'package:titan/tickets/ui/components/stat_tile.dart';
 import 'package:titan/tickets/ui/components/ticket_event_card.dart';
 import 'package:titan/tools/logs/log.dart';
@@ -319,6 +322,21 @@ void main() {
       'SectionCard',
       SectionCard,
       (c, _) => SectionCard(title: longTitle, child: Text(longName)),
+    ),
+    SweepCard(
+      'lib/tickets/ui/components/open_ticket_events_section.dart',
+      'OpenTicketEventsSection',
+      OpenTicketEventsSection,
+      (c, _) {
+        c.read(openTicketEventListProvider.notifier).state = AsyncValue.data([
+          EventSimple.empty().copyWith(
+            name: longTitle,
+            openDatetime: DateTime(2020),
+            closeDatetime: DateTime(2100, 10, 2),
+          ),
+        ]);
+        return const OpenTicketEventsSection();
+      },
     ),
     SweepCard(
       'lib/tickets/ui/components/stat_tile.dart',

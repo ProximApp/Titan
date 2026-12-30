@@ -1462,12 +1462,26 @@ class IntegrationScaffold {
         firebaseTokenProvider.overrideWithValue(Future<void>.value()),
         if (!runNotificationSetup)
           shouldSetupProvider.overrideWith(FakeShouldSetupNotifier.new),
-        // The tickets admin gate (canManageTicketEventsProvider) chains
-        // myStoresProvider → sellerStoreProvider(store.id) → canManageEvents;
-        // pre-seeding makes the gate deterministic instead of racing the
+        // The tickets admin gate (canManageTicketEventsProvider) reads
+        // canManageEvents on myStoresProvider; pre-seeding makes the gate deterministic instead of racing the
         // middleware's redirectGuard against repository answers.
         if (myStores.isNotEmpty)
-          myStoresProvider.overrideWith(() => FakeMyStoresNotifier(myStores)),
+          myStoresProvider.overrideWith(
+            () => FakeMyStoresNotifier([
+              // Like the backend, a store carries the rights of the user's
+              // own seller row.
+              for (final store in myStores)
+                store.copyWith(
+                  canManageEvents:
+                      store.canManageEvents ||
+                      (storeSellers[store.id] ?? []).any(
+                        (seller) =>
+                            seller.userId == (user?.id ?? userId) &&
+                            seller.canManageEvents,
+                      ),
+                ),
+            ]),
+          ),
         ...storeSellers.entries.map(
           (entry) => sellerStoreProvider(entry.key).overrideWith(
             () => FakeStoreSellerListNotifier(entry.key, entry.value),

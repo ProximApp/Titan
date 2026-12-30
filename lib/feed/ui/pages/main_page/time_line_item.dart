@@ -22,161 +22,134 @@ class TimelineItem extends ConsumerWidget {
     final locale = Localizations.localeOf(context).toString();
     final localizeWithContext = AppLocalizations.of(context)!;
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final eventCardWidth = constraints.maxWidth - 70;
-        final eventCardHeight = eventCardWidth / (851 / 315);
-
-        final baseHeight = 30 + eventCardHeight + 20;
-
-        final totalHeight = item.actionStart != null
-            ? baseHeight + 40
-            : baseHeight;
-
-        return SizedBox(
-          height: totalHeight,
-          child: Stack(
+    return Stack(
+      children: [
+        const Positioned(
+          top: 0,
+          bottom: 0,
+          left: 20,
+          child: DottedVerticalLine(),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 5),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Padding(
-                padding: const EdgeInsets.only(left: 20),
-                child: DottedVerticalLine(),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(top: 5),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.only(left: 10, right: 30),
+                    color: ColorConstants.background,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        Container(
-                          padding: const EdgeInsets.only(left: 10, right: 30),
-                          color: ColorConstants.background,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Text(
-                                DateFormat.d(locale.toString())
-                                    .format(item.start),
-                                style: const TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                  color: ColorConstants.main,
-                                ),
-                              ),
-                              Text(
-                                DateFormat.MMM(locale.toString())
-                                    .format(item.start)
-                                    .toUpperCase(),
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  color: ColorConstants.onTertiary,
-                                ),
-                              ),
-                            ],
+                        Text(
+                          DateFormat.d(locale.toString()).format(item.start),
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: ColorConstants.main,
                           ),
                         ),
-                        Expanded(
-                          child: GestureDetector(
-                            onTap: onTap,
-                            child: EventCard(item: item),
+                        Text(
+                          DateFormat.MMM(locale.toString())
+                              .format(item.start)
+                              .toUpperCase(),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: ColorConstants.onTertiary,
                           ),
                         ),
                       ],
                     ),
-                    Padding(
-                      padding: const EdgeInsets.only(top: 5, left: 45),
-                      child: EventCardTextContent(
-                        item: item,
-                        localizeWithContext: localizeWithContext,
-                      ),
+                  ),
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: onTap,
+                      child: EventCard(item: item),
                     ),
-                    if (item.actionStart != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Padding(
-                              padding: EdgeInsets.only(
-                                left: 11,
-                                right: 37,
-                                top: 3,
-                              ),
-                              child: Container(
-                                width: 20,
-                                height: 20,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: ColorConstants.background,
-                                  border: Border.all(
-                                    color: ColorConstants.secondary,
-                                    width: 2,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            Expanded(
-                              child: Builder(
-                                builder: (context) {
-                                  final isSoldOut = item.module == 'tickets'
-                                      ? ref
-                                            .watch(
-                                              publicTicketEventByIdProvider(
-                                                item.moduleObjectId,
-                                              ),
-                                            )
-                                            .maybeWhen(
-                                              data: (event) => event.soldOut,
-                                              orElse: () => false,
-                                            )
-                                      : false;
-                                  return EventAction(
-                                    title: getActionTitle(item, context),
-                                    waitingTitle: (timeToGo) => getWaitingTitle(
-                                      item,
-                                      context,
-                                      timeToGo: timeToGo,
-                                    ),
-                                    subtitle: getActionSubtitle(item, context),
-                                    onActionPressed: () =>
-                                        getActionButtonAction(
-                                          item,
-                                          context,
-                                          ref,
-                                        ),
-                                    actionEnableButtonText:
-                                        getActionEnableButtonText(
-                                          item,
-                                          context,
-                                        ),
-                                    actionValidatedButtonText:
-                                        getActionValidatedButtonText(
-                                          item,
-                                          context,
-                                        ),
-                                    isActionValidated: false,
-                                    eventEnd: item.end,
-                                    timeOpening: item.actionStart,
-                                    isDisabled: isSoldOut,
-                                    disabledLabel: isSoldOut
-                                        ? localizeWithContext.ticketsSoldOut
-                                        : null,
-                                  );
-                                },
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                  ],
+                  ),
+                ],
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 5, left: 45),
+                child: EventCardTextContent(
+                  item: item,
+                  localizeWithContext: localizeWithContext,
                 ),
               ),
+              if (item.actionStart != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.only(left: 11, right: 37, top: 3),
+                        child: Container(
+                          width: 20,
+                          height: 20,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: ColorConstants.background,
+                            border: Border.all(
+                              color: ColorConstants.secondary,
+                              width: 2,
+                            ),
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: Builder(
+                          builder: (context) {
+                            final isSoldOut = item.module == 'tickets'
+                                ? ref
+                                      .watch(
+                                        publicTicketEventByIdProvider(
+                                          item.moduleObjectId,
+                                        ),
+                                      )
+                                      .maybeWhen(
+                                        data: (event) => event.soldOut,
+                                        orElse: () => false,
+                                      )
+                                : false;
+                            return EventAction(
+                              title: getActionTitle(item, context),
+                              waitingTitle: (timeToGo) => getWaitingTitle(
+                                item,
+                                context,
+                                timeToGo: timeToGo,
+                              ),
+                              subtitle: getActionSubtitle(item, context),
+                              onActionPressed: () =>
+                                  getActionButtonAction(item, context, ref),
+                              actionEnableButtonText: getActionEnableButtonText(
+                                item,
+                                context,
+                              ),
+                              actionValidatedButtonText:
+                                  getActionValidatedButtonText(item, context),
+                              isActionValidated: false,
+                              eventEnd: item.end,
+                              timeOpening: item.actionStart,
+                              isDisabled: isSoldOut,
+                              disabledLabel: isSoldOut
+                                  ? localizeWithContext.ticketsSoldOut
+                                  : null,
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
             ],
           ),
-        );
-      },
+        ),
+      ],
     );
   }
 }

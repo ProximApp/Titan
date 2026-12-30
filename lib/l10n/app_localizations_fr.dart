@@ -10,34 +10,80 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
-  String get dateToday => 'Aujourd\'hui';
-
-  @override
-  String get dateYesterday => 'Hier';
-
-  @override
-  String get dateTomorrow => 'Demain';
-
-  @override
-  String get dateAt => 'à';
-
-  @override
-  String get dateFrom => 'de';
-
-  @override
-  String get dateTo => 'à';
-
-  @override
-  String get dateBetweenDays => 'au';
-
-  @override
   String get dateStarting => 'Commence';
 
   @override
-  String get dateLast => '';
+  String newsDateAt(String day, String date, String time) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'today': 'aujourd\'hui',
+      'yesterday': 'hier',
+      'tomorrow': 'demain',
+      'other': '$date',
+    });
+    return '$_temp0 à $time';
+  }
 
   @override
-  String get dateUntil => 'Jusqu\'au';
+  String newsDateAllDay(String day, String date) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'today': 'aujourd\'hui',
+      'yesterday': 'hier',
+      'tomorrow': 'demain',
+      'other': '$date',
+    });
+    return '$_temp0, toute la journée';
+  }
+
+  @override
+  String newsDateUntil(String day, String date, String time) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'today': 'Jusqu\'à aujourd\'hui',
+      'tomorrow': 'Jusqu\'à demain',
+      'weekday': 'Jusqu\'à $date',
+      'other': 'Jusqu\'au $date',
+    });
+    return '$_temp0 à $time';
+  }
+
+  @override
+  String newsDateSameDay(
+    String day,
+    String date,
+    String startTime,
+    String endTime,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'today': 'aujourd\'hui',
+      'yesterday': 'hier',
+      'tomorrow': 'demain',
+      'other': '$date',
+    });
+    return '$_temp0 de $startTime à $endTime';
+  }
+
+  @override
+  String newsDateRange(
+    String startDay,
+    String startDate,
+    String startTime,
+    String endDay,
+    String endDate,
+    String endTime,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(startDay, {
+      'today': 'D\'aujourd\'hui',
+      'yesterday': 'D\'hier',
+      'tomorrow': 'De demain',
+      'other': 'Du $startDate',
+    });
+    String _temp1 = intl.Intl.selectLogic(endDay, {
+      'today': 'à aujourd\'hui',
+      'yesterday': 'à hier',
+      'tomorrow': 'à demain',
+      'other': 'au $endDate',
+    });
+    return '$_temp0 à $startTime $_temp1 à $endTime';
+  }
 
   @override
   String get feedFilterAll => 'Tous';
@@ -79,6 +125,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get feedSGExternalLink => 'Lien externe du SG';
 
   @override
+  String get feedInvalidExternalLink =>
+      'Le lien doit commencer par http:// ou https://';
+
+  @override
   String get feedCreateEvent => 'Créer l\'événement';
 
   @override
@@ -86,7 +136,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get feedUseExistingTicketingRequiresManageEventsPermission =>
-      'Le droit « Gérer les billeteries » dans MyEmpay est requis pour utiliser cette option.';
+      'Le droit « Gérer les billetteries » dans MyEmpay est requis pour utiliser cette option.';
 
   @override
   String get feedSelectTicketing => 'Sélectionner une billetterie';
@@ -127,6 +177,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get feedEditEvent => 'Modifier l\'événement';
+
+  @override
+  String get feedEditNeedsApproval =>
+      'Une fois modifié, cet événement quitte le feed jusqu\'à sa nouvelle approbation';
 
   @override
   String get feedManageAssociationEvents =>
@@ -2441,6 +2495,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Votre version de l\'application est trop ancienne.\n\nVeuillez mettre à jour l\'application.';
 
   @override
+  String get othersTooOldWebVersion =>
+      'Cette page est trop ancienne.\n\nVeuillez la recharger pour obtenir la dernière version.';
+
+  @override
+  String get othersReload => 'Recharger';
+
+  @override
   String othersUnableToConnectToServer(String url) {
     return 'Impossible de se connecter au serveur : $url';
   }
@@ -2528,7 +2589,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get paiementCanCancelTransaction => 'Peut annuler des transactions';
 
   @override
-  String get paiementCanManageEvents => 'Peut gérer les billeteries';
+  String get paiementCanManageEvents => 'Peut gérer les billetteries';
 
   @override
   String get paiementCanManageSellers => 'Peut gérer les vendeurs';
@@ -2547,6 +2608,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get paiementConfirmPayment => 'Confirmer le paiement';
+
+  @override
+  String get paiementConfirmOnRegisteredPhone =>
+      'Pour confirmer ce paiement, ouvrez l\'application sur un téléphone enregistré';
+
+  @override
+  String get paiementRegisterDeviceToConfirm =>
+      'Pour confirmer ce paiement, enregistrez d\'abord cet appareil depuis la page des appareils';
 
   @override
   String get paiementConfirmYourPurchase => 'Confirmer votre achat';
@@ -2582,6 +2651,17 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get paiementDeleteStoreError => 'Impossible de supprimer le magasin';
+
+  @override
+  String get paiementStoreNameTaken => 'Un magasin porte déjà ce nom';
+
+  @override
+  String get paiementStoreAssociationTaken =>
+      'Cette association a déjà un magasin';
+
+  @override
+  String get paiementStoreHasHistory =>
+      'Ce magasin a un historique et ne peut plus être supprimé';
 
   @override
   String get paiementDeleteSuccessfully => 'Supprimé avec succès';
@@ -2680,6 +2760,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get paiementInvoiceCreatedSuccessfully => 'Facture créée avec succès';
 
   @override
+  String get paiementInvoiceCreationError =>
+      'Erreur lors de la création de la facture';
+
+  @override
   String get paiementInvoices => 'Factures';
 
   @override
@@ -2700,7 +2784,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get paiementManagement => 'Gestion';
 
   @override
-  String get paiementManageEvents => 'Gérer les billeteries';
+  String get paiementManageEvents => 'Gérer les billetteries';
 
   @override
   String get paiementManageSellers => 'Gérer les vendeurs';
@@ -2968,7 +3052,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get paiementStoreBalance => 'Solde du magasin';
 
   @override
-  String get paiementStoreDeleted => 'Magasin supprimée';
+  String get paiementStoreDeleted => 'Magasin supprimé';
 
   @override
   String get paiementStoreName => 'Nom du magasin';
@@ -2988,11 +3072,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get paiementSuccededTransaction => 'Paiement réussi';
 
   @override
-  String get paiementSuccessfullyAddedStore => 'Magasin ajoutée avec succès';
+  String get paiementSuccessfullyAddedStore => 'Magasin ajouté avec succès';
 
   @override
-  String get paiementSuccessfullyModifiedStore =>
-      'Magasin modifiée avec succès';
+  String get paiementSuccessfullyModifiedStore => 'Magasin modifié avec succès';
 
   @override
   String get paiementThe => 'Le';
@@ -4488,6 +4571,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get toolDateRequired => 'Date requise';
 
   @override
+  String get toolRequiredField => 'Ce champ est obligatoire';
+
+  @override
   String get toolInvalidNumber => 'Chiffre invalide';
 
   @override
@@ -4752,7 +4838,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get ticketsManageAssociation =>
-      'Gérer les billeteries de l\'association';
+      'Gérer les billetteries de l\'association';
 
   @override
   String get ticketsTitleLabel => 'Titre de la billetterie *';
@@ -4771,6 +4857,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get ticketsStartDateRequired => 'La date de début est obligatoire';
+
+  @override
+  String get ticketsCloseBeforeOpening =>
+      'La date de fermeture doit être après la date d\'ouverture';
 
   @override
   String get ticketsCategoriesRequired =>
@@ -4801,6 +4891,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get ticketsAnswerTypeNumber => 'Nombre';
+
+  @override
+  String get ticketsWholeNumberRequired => 'Saisissez un nombre entier';
 
   @override
   String get ticketsAnswerTypeBoolean => 'Oui/Non';
@@ -4836,7 +4929,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ticketsQuestions => 'Questions';
 
   @override
-  String get ticketsEditSuccess => 'Billeterie modifiée avec succès';
+  String get ticketsEditSuccess => 'Billetterie modifiée avec succès';
 
   @override
   String get ticketsSaveChanges => 'Enregistrer les modifications';
@@ -4848,17 +4941,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ticketsNoTickets => 'Vous n\'avez pas encore de billets';
 
   @override
-  String get ticketsNotFound => 'Billeterie non trouvée';
+  String get ticketsNotFound => 'Billetterie non trouvée';
 
   @override
   String get ticketsNoTicketingForStore =>
-      'Aucune billeterie n\'existe pour ce store';
+      'Aucune billetterie n\'existe pour ce magasin';
 
   @override
   String get ticketsBookTicket => 'Réserver un billet';
 
   @override
   String get ticketsCategoryLabel => 'Catégorie';
+
+  @override
+  String get ticketsMembersOnly => 'Réservé aux adhérents';
 
   @override
   String get ticketsSessionLabel => 'Session (horaire)';
@@ -4901,13 +4997,29 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get ticketsReservationSuccess => 'Billeterie créée avec succès !';
+  String get ticketsReservationSuccess => 'Billetterie créée avec succès !';
 
   @override
   String get ticketsBookSuccess => 'Billet réservé !';
 
   @override
   String get ticketsMyTickets => 'Mes billets';
+
+  @override
+  String get ticketsOpenTicketings => 'Billetteries ouvertes';
+
+  @override
+  String get ticketsNoOpenTicketing =>
+      'Aucune billetterie n\'est ouverte pour le moment';
+
+  @override
+  String get ticketsOpenTicketingsError =>
+      'Les billetteries ouvertes n\'ont pas pu être chargées';
+
+  @override
+  String ticketsClosesOn(String date) {
+    return 'Ferme le $date';
+  }
 
   @override
   String get ticketsNoTicketsSubtitle =>
@@ -4928,6 +5040,26 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get ticketsSessionSoldOut => 'Cette session est complète';
+
+  @override
+  String get ticketsCategorySoldOut => 'Cette catégorie est complète';
+
+  @override
+  String get ticketsMembershipRequired =>
+      'Vous devez être adhérent pour choisir cette catégorie';
+
+  @override
+  String get ticketsSalesClosed => 'Cette billetterie est fermée';
+
+  @override
+  String get ticketsSalesNotOpenYet =>
+      'Cette billetterie n\'est pas encore ouverte';
+
+  @override
+  String get ticketsNoLongerAvailable => 'Ce choix n\'est plus disponible';
+
+  @override
+  String get ticketsBookError => 'La réservation a échoué, veuillez réessayer';
 
   @override
   String get ticketsOfferTicket => 'Transférer ce billet';
@@ -5119,6 +5251,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ticketsValid => 'Valide';
 
   @override
+  String get ticketsUsed => 'Utilisé';
+
+  @override
   String get ticketsSoldOut => 'Complet';
 
   @override
@@ -5126,23 +5261,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get ticketsStatistics => 'Statistiques';
-
-  @override
-  String get ticketsCancelEvent => 'Annuler l\'évènement';
-
-  @override
-  String get ticketsCancelEventConfirm => 'Annuler cet évènement ?';
-
-  @override
-  String get ticketsCancelEventDescription =>
-      'Les participants seront prévenus et leurs billets remboursés.';
-
-  @override
-  String get ticketsCancelEventSuccess => 'Évènement annulé';
-
-  @override
-  String get ticketsCancelEventUnavailable =>
-      'L\'annulation n\'est pas encore disponible';
 
   @override
   String get ticketsDateNotSet => 'Non définie';

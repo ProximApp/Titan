@@ -3,7 +3,10 @@ import 'package:titan/l10n/app_localizations.dart';
 import 'package:titan/tools/constants.dart';
 
 class TextEntry extends StatelessWidget {
-  final String label, suffix, prefix, noValueError;
+  final String label, suffix, prefix;
+
+  /// Shown when a required value is missing, a generic message by default.
+  final String? noValueError;
   final bool isInt, isDouble, isNegative;
   final bool canBeEmpty;
   final bool enabled;
@@ -35,7 +38,7 @@ class TextEntry extends StatelessWidget {
     this.color = Colors.black,
     this.enabledColor = Colors.black,
     this.errorColor = ColorConstants.error,
-    this.noValueError = "This field is required",
+    this.noValueError,
     this.suffixIcon,
     this.isNegative = false,
     this.textInputAction = TextInputAction.next,
@@ -99,7 +102,7 @@ class TextEntry extends StatelessWidget {
           if (canBeEmpty) {
             return null;
           }
-          return noValueError;
+          return noValueError ?? localizeWithContext.toolRequiredField;
         }
 
         if (isInt) {

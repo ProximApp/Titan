@@ -253,6 +253,9 @@ void main() {
       expect(confirm, findsOneWidget);
       await tester.tap(confirm);
       await settle(tester, frames: 20);
+      // The success stays on screen for a moment.
+      await tester.pump(const Duration(milliseconds: 1600));
+      await settle(tester, frames: 10);
 
       expect(find.byType(PaimentDelegateModal), findsNothing);
       verify(
@@ -272,6 +275,69 @@ void main() {
       await scaffold.drainToast(tester);
     },
   );
+
+  testWidgets('two pending requests are shown one after the other', (
+    tester,
+  ) async {
+    Request$ request(String id, String name) => Request$(
+      id: id,
+      walletId: 'wallet-1',
+      creation: DateTime.now().subtract(const Duration(hours: 1)),
+      expirationDate: DateTime.now().add(const Duration(minutes: 5)),
+      total: 1250,
+      storeId: 'store-1',
+      name: name,
+      module: 'mypayment',
+      objectId: 'object-1',
+      status: RequestStatus.proposed,
+    );
+    stubMainPage(
+      scaffold,
+      structures: [bdeStructure],
+      bankAccountHolder: bdeStructure,
+      requests: [
+        request('req-first-of-two', 'Cafe des Arts'),
+        request('req-second-of-two', 'Gala 2026'),
+      ],
+    );
+    when(
+      () => scaffold.repository.mypaymentRequestsRequestIdAcceptPost(
+        requestId: any(named: 'requestId'),
+        body: any(named: 'body'),
+      ),
+    ).thenAnswer((_) async => chopperResponseVoid());
+    tester.view.physicalSize = const ui.Size(800, 760);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final container = scaffold.makeContainer(
+      user: CoreUser.empty().copyWith(id: 'user-1'),
+      deviceKeyId: 'device-1',
+    );
+    addTearDown(container.dispose);
+    await scaffold.pumpApp(
+      tester,
+      container,
+      initialPath: '/mypayment',
+      pumpAndSettle: false,
+    );
+    await settle(tester, frames: 20);
+    expect(find.text('Cafe des Arts'), findsOneWidget);
+    expect(find.text('Gala 2026'), findsNothing);
+
+    await tester.tap(find.text('Confirm Payment'));
+    await settle(tester, frames: 20);
+    // The success of the first one is still displayed.
+    expect(find.byType(PaimentDelegateModal), findsOneWidget);
+    expect(find.text('Gala 2026'), findsNothing);
+
+    await tester.pump(const Duration(milliseconds: 1600));
+    await settle(tester, frames: 20);
+    expect(find.byType(PaimentDelegateModal), findsOneWidget);
+    expect(find.text('Gala 2026'), findsOneWidget);
+
+    await scaffold.unmountApp(tester);
+    await scaffold.drainToast(tester);
+  });
 
   testWidgets('tapping another store in the list selects it', (tester) async {
     stubMainPage(

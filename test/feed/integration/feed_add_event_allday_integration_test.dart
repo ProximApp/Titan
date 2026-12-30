@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:titan/generated/openapi.models.swagger.dart' as models;
 import 'package:titan/generated/openapi.swagger.dart';
+import 'package:titan/tools/ui/builders/waiting_button.dart';
 
 import '../../shared/app_scaffold.dart';
 
@@ -124,6 +125,37 @@ void main() {
       tester.widget<Checkbox>(find.byType(Checkbox).last).value,
       !beforeNotification!,
     );
+
+    // The event lasts until the end of its last day.
+    EventBaseCreation? created;
+    when(() => scaffold.repository.calendarEventsPost(body: any(named: 'body')))
+        .thenAnswer((invocation) async {
+          created = invocation.namedArguments[#body] as EventBaseCreation;
+          return chopperResponse(
+            EventCompleteTicketUrl.empty().copyWith(id: 'e-new'),
+          );
+        });
+    for (final (label, text) in [
+      ('Title', 'Forum'),
+      ('Start date', '10/10/2026'),
+      ('End date', '10/11/2026'),
+      ('Location', 'Amphi'),
+    ]) {
+      await tester.ensureVisible(find.widgetWithText(TextField, label));
+      await tester.enterText(find.widgetWithText(TextField, label), text);
+    }
+    await dragTo(tester, find.byType(WaitingButton), -300);
+    await tester.drag(
+      find.byType(SingleChildScrollView).last,
+      const Offset(0, -120),
+    );
+    await settle(tester, frames: 2);
+    await tester.tap(find.byType(WaitingButton));
+    await settle(tester, frames: 14);
+    expect(created?.allDay, isTrue);
+    expect(created?.start, DateTime(2026, 10, 10));
+    expect(created?.end, DateTime(2026, 10, 11, 23, 59));
+    await scaffold.drainToast(tester);
     expect(tester.takeException(), isNull);
   });
 }

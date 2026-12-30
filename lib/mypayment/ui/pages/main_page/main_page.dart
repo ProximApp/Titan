@@ -90,16 +90,25 @@ class PaymentMainPage extends HookConsumerWidget {
       }
     }
 
+    // The requests are shown one after the other: answering one updates the
+    // list while its sheet is still open.
+    final isRequestShown = useRef(false);
+    final closedRequests = useState(0);
     Future<void> onShowRequestModal(Request$ request) async {
-      await showRequestModal(
-        context: context,
-        ref: ref,
-        request: request,
-        onSuccess: () async {
-          await myHistoryNotifier.getHistory();
-          await myWalletNotifier.getMyWallet();
-        },
-      );
+      try {
+        await showRequestModal(
+          context: context,
+          ref: ref,
+          request: request,
+          onSuccess: () async {
+            await myHistoryNotifier.getHistory();
+            await myWalletNotifier.getMyWallet();
+          },
+        );
+      } finally {
+        isRequestShown.value = false;
+        if (context.mounted) closedRequests.value++;
+      }
     }
 
     useEffect(() {
@@ -125,7 +134,8 @@ class PaymentMainPage extends HookConsumerWidget {
                   !_shownPendingRequestIds.contains(r.id),
             )
             .toList();
-        if (nextPending.isNotEmpty) {
+        if (nextPending.isNotEmpty && !isRequestShown.value) {
+          isRequestShown.value = true;
           _shownPendingRequestIds.add(nextPending.first.id);
           WidgetsBinding.instance.addPostFrameCallback((_) {
             onShowRequestModal(nextPending.first);
@@ -133,7 +143,7 @@ class PaymentMainPage extends HookConsumerWidget {
         }
       });
       return null;
-    }, [paymentRequests]);
+    }, [paymentRequests, closedRequests.value]);
 
     final tosFailed = tos.hasError;
     useEffect(() {

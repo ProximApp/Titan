@@ -4,7 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:titan/generated/openapi.models.swagger.dart' as models;
 import 'package:titan/generated/openapi.swagger.dart';
+import 'package:titan/tickets/providers/open_ticket_event_list_provider.dart';
 import 'package:titan/tickets/providers/selected_ticket_event_provider.dart';
+import 'package:titan/tickets/providers/store_tickets_list_provider.dart';
 import 'package:titan/tools/ui/styleguide/bottom_modal_template.dart';
 
 import '../../shared/app_scaffold.dart';
@@ -150,6 +152,15 @@ void main() {
 
   testWidgets('the save button round-trips the event patch', (tester) async {
     final container = sellerContainer();
+    when(
+      () => scaffold.repository.ticketsAdminStoreStoreIdEventsGet(
+        storeId: any(named: 'storeId'),
+      ),
+    ).thenAnswer((_) async => chopperListResponse<EventSimple>([]));
+    await container
+        .read(storeTicketEventListProvider.notifier)
+        .loadStoreTicketEventList('store-2');
+    clearInteractions(scaffold.repository);
     container.read(selectedTicketEventIdProvider.notifier).setId('evt-1');
     when(
       () => scaffold.repository.ticketsAdminEventsEventIdGet(eventId: 'evt-1'),
@@ -157,6 +168,8 @@ void main() {
     stubSaveChain();
 
     await pumpEdit(tester, container);
+
+    clearInteractions(scaffold.repository);
 
     await tester.enterText(find.byType(TextFormField).first, 'Gala renamed');
     await tester.scrollUntilVisible(
@@ -174,6 +187,15 @@ void main() {
         body: any(named: 'body'),
       ),
     ).called(1);
+    // The managed list on display is reloaded.
+    verify(
+      () => scaffold.repository.ticketsAdminStoreStoreIdEventsGet(
+        storeId: 'store-2',
+      ),
+    ).called(1);
+    // So are the open ones, displayed under this page.
+    verify(() => scaffold.repository.ticketsEventsGet()).called(1);
+    expect(container.read(openTicketEventListProvider).hasValue, isTrue);
     expect(find.text('Success'), findsOneWidget);
     // Drain the success toast (autoCloseDuration 2500ms + 400ms animation);
     // a pending timer would fail the test at teardown.
@@ -199,39 +221,108 @@ void main() {
     },
   );
 
-  testWidgets('both date rows open the date-and-time picker on tap', (
-    tester,
-  ) async {
+  /// Picks today, now, through the real showDatePicker/showTimePicker dialogs:
+  /// tap the row, OK the date picker, OK the time picker.
+  Future<void> pickNow(WidgetTester tester, String row) async {
+    await scrollTo(tester, find.text(row));
+    await tester.tap(find.text(row));
+    await pumpFrames(tester, 8);
+    await tester.tap(find.text('OK').first);
+    await pumpFrames(tester, 8);
+    await tester.tap(find.text('OK').first);
+    await pumpFrames(tester, 8);
+  }
+
+  Future<void> saveChanges(WidgetTester tester) async {
+    await scrollTo(tester, find.text('Save changes'));
+    await tester.tap(find.text('Save changes'));
+    await pumpFrames(tester, 12);
+  }
+
+  testWidgets('the date rows open the picker and the closing date must be '
+      'after the opening one', (tester) async {
     final container = sellerContainer();
     container.read(selectedTicketEventIdProvider.notifier).setId('evt-1');
     when(
       () => scaffold.repository.ticketsAdminEventsEventIdGet(eventId: 'evt-1'),
-    ).thenAnswer((_) async => chopperResponse(ticketEventFixture()));
+    ).thenAnswer(
+      (_) async => chopperResponse(
+        ticketEventFixture().copyWith(
+          openDatetime: DateTime(2020, 1, 10, 18),
+          closeDatetime: DateTime(2020, 1, 12, 22),
+        ),
+      ),
+    );
     stubSaveChain();
-
     await pumpEdit(tester, container);
 
-    // Both header rows go through the real showDatePicker/showTimePicker
-    // dialogs (getFullDate): tap the row, OK the date picker, OK the time
-    // picker.
-    for (final row in [
-      'Ticket opening date *',
-      'Ticketing closing date (Optional)',
-    ]) {
-      await scrollTo(tester, find.text(row));
-      await tester.tap(find.text(row));
-      await pumpFrames(tester, 8);
-      await tester.tap(find.text('OK').first);
-      await pumpFrames(tester, 8);
-      await tester.tap(find.text('OK').first);
-      await pumpFrames(tester, 8);
-    }
+    // The opening moves past the closing date.
+    await pickNow(tester, 'Ticket opening date *');
+    await saveChanges(tester);
+    expect(
+      find.text('The closing date must be after the opening date'),
+      findsOneWidget,
+    );
+    await scaffold.drainToast(tester);
+    verifyNever(
+      () => scaffold.repository.ticketsAdminEventsEventIdPatch(
+        eventId: any(named: 'eventId'),
+        body: any(named: 'body'),
+      ),
+    );
+  });
 
-    // Saving parses both controllers, including the end-date branch.
-    await scrollTo(tester, find.text('Save changes'));
-    await tester.tap(find.text('Save changes'));
-    await pumpFrames(tester, 12);
+  testWidgets('a later closing date is saved', (tester) async {
+    final container = sellerContainer();
+    container.read(selectedTicketEventIdProvider.notifier).setId('evt-1');
+    when(
+      () => scaffold.repository.ticketsAdminEventsEventIdGet(eventId: 'evt-1'),
+    ).thenAnswer(
+      (_) async => chopperResponse(
+        ticketEventFixture().copyWith(openDatetime: DateTime(2020)),
+      ),
+    );
+    stubSaveChain();
+    await pumpEdit(tester, container);
+
+    await pickNow(tester, 'Ticketing closing date (Optional)');
+    await saveChanges(tester);
     expect(find.text('Ticketing updated successfully'), findsOneWidget);
+    await scaffold.drainToast(tester);
+  });
+
+  testWidgets('an event already saved with reversed dates can still be '
+      'renamed', (tester) async {
+    final container = sellerContainer();
+    container.read(selectedTicketEventIdProvider.notifier).setId('evt-1');
+    final openDatetime = DateTime(2026, 1, 12, 18, 0, 30);
+    final closeDatetime = DateTime(2026, 1, 10, 18, 0, 30);
+    when(
+      () => scaffold.repository.ticketsAdminEventsEventIdGet(eventId: 'evt-1'),
+    ).thenAnswer(
+      (_) async => chopperResponse(
+        ticketEventFixture().copyWith(
+          openDatetime: openDatetime,
+          closeDatetime: closeDatetime,
+        ),
+      ),
+    );
+    stubSaveChain();
+    await pumpEdit(tester, container);
+
+    await tester.enterText(find.byType(TextFormField).first, 'Gala renamed');
+    await saveChanges(tester);
+
+    final body =
+        verify(
+              () => scaffold.repository.ticketsAdminEventsEventIdPatch(
+                eventId: 'evt-1',
+                body: captureAny(named: 'body'),
+              ),
+            ).captured.single
+            as EventUpdate;
+    expect(body.openDatetime, openDatetime);
+    expect(body.closeDatetime, closeDatetime);
     await scaffold.drainToast(tester);
   });
 

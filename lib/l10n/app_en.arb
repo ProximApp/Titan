@@ -1,15 +1,85 @@
 {
   "@@locale": "en",
-  "dateToday": "Today",
-  "dateYesterday": "Yesterday",
-  "dateTomorrow": "Tomorrow",
-  "dateAt": "at",
-  "dateFrom": "from",
-  "dateTo": "to",
-  "dateBetweenDays": "to",
   "dateStarting": "Starting",
-  "dateLast": "Last",
-  "dateUntil": "Until",
+  "newsDateAt": "{day, select, today{today} yesterday{yesterday} tomorrow{tomorrow} lastWeekday{last {date}} other{{date}}} at {time}",
+  "@newsDateAt": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "newsDateAllDay": "{day, select, today{today} yesterday{yesterday} tomorrow{tomorrow} lastWeekday{last {date}} other{{date}}}, all day",
+  "@newsDateAllDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "newsDateUntil": "Until {day, select, today{today} yesterday{yesterday} tomorrow{tomorrow} lastWeekday{last {date}} other{{date}}} at {time}",
+  "@newsDateUntil": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "newsDateSameDay": "{day, select, today{today} yesterday{yesterday} tomorrow{tomorrow} lastWeekday{last {date}} other{{date}}} from {startTime} to {endTime}",
+  "@newsDateSameDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "startTime": {
+        "type": "String"
+      },
+      "endTime": {
+        "type": "String"
+      }
+    }
+  },
+  "newsDateRange": "From {startDay, select, today{today} yesterday{yesterday} tomorrow{tomorrow} lastWeekday{last {startDate}} other{{startDate}}} at {startTime} to {endDay, select, today{today} yesterday{yesterday} tomorrow{tomorrow} lastWeekday{last {endDate}} other{{endDate}}} at {endTime}",
+  "@newsDateRange": {
+    "placeholders": {
+      "startDay": {
+        "type": "String"
+      },
+      "startDate": {
+        "type": "String"
+      },
+      "startTime": {
+        "type": "String"
+      },
+      "endDay": {
+        "type": "String"
+      },
+      "endDate": {
+        "type": "String"
+      },
+      "endTime": {
+        "type": "String"
+      }
+    }
+  },
   "feedFilterAll": "All",
   "feedFilterPending": "Pending",
   "feedFilterApproved": "Approved",
@@ -23,6 +93,7 @@
   "feedLocation": "Location",
   "feedSGDate": "SG Date",
   "feedSGExternalLink": "SG External link",
+  "feedInvalidExternalLink": "The link must start with http:// or https://",
   "feedCreateEvent": "Create an event",
   "feedUseExistingTicketing": "Use an existing ticketing",
   "feedUseExistingTicketingRequiresManageEventsPermission": "The \"Manage ticket events\" permission in MyEmpay is required to use this option.",
@@ -46,6 +117,7 @@
     }
   },
   "feedEditEvent": "Edit event",
+  "feedEditNeedsApproval": "Once edited, this event leaves the feed until it is approved again",
   "feedManageAssociationEvents": "Manage association events",
   "feedNews": "Calendar",
   "feedNewsType": "News type",
@@ -875,6 +947,8 @@
   "othersNoValue": "Please enter a value",
   "othersRetry": "Retry",
   "othersTooOldVersion": "Your app version is too old.\n\nPlease update the app.",
+  "othersTooOldWebVersion": "This page is too old.\n\nPlease reload it to get the latest version.",
+  "othersReload": "Reload",
   "othersUnableToConnectToServer": "Unable to connect to the server: {url}",
   "@othersUnableToConnectToServer": {
     "description": "Error message when the app can't connect to the server, with the URL of the server",
@@ -917,6 +991,8 @@
   "paiementClose": "Close",
   "paiementCompletePayment": "Complete payment",
   "paiementConfirmPayment": "Confirm Payment",
+  "paiementConfirmOnRegisteredPhone": "To confirm this payment, open the app on a registered phone",
+  "paiementRegisterDeviceToConfirm": "To confirm this payment, first register this device from the devices page",
   "paiementConfirmYourPurchase": "Confirm your purchase",
   "paiementCreate": "Create",
   "paiementCreateInvoice": "Create new invoice",
@@ -928,6 +1004,9 @@
   "paiementDeleteStore": "Delete store",
   "paiementDeleteStoreDescription": "Are you sure you want to delete this store?",
   "paiementDeleteStoreError": "Unable to delete the store",
+  "paiementStoreNameTaken": "A store with this name already exists",
+  "paiementStoreAssociationTaken": "This association already has a store",
+  "paiementStoreHasHistory": "This store has a history and can no longer be deleted",
   "paiementDeleteSuccessfully": "Successfully deleted",
   "paiementDeletingSellerError": "Error while deleting seller",
   "paiementDeviceActivationReceived": "The activation request has been received, please check your email to finalize the process",
@@ -975,6 +1054,7 @@
   "paiementInsufficientBalance": "Insufficient balance",
   "paiementInsufficientFunds": "Insufficient Funds",
   "paiementInvoiceCreatedSuccessfully": "Invoice created successfully",
+  "paiementInvoiceCreationError": "Error while creating the invoice",
   "paiementInvoices": "Invoices",
   "paiementInvoicesPerPage": "{quantity} invoices/page",
   "@paiementInvoicesPerPage": {
@@ -1640,6 +1720,7 @@
   "settingsValidate": "Confirm",
   "settingsVersion": "Version",
   "toolDateRequired": "Date required",
+  "toolRequiredField": "This field is required",
   "toolInvalidNumber": "Invalid number",
   "toolSuccess": "Success",
   "voteAdd": "Add",
@@ -1732,6 +1813,7 @@
   "ticketsEndDateLabel": "Ticketing closing date",
   "ticketsTitleRequired": "Title is required",
   "ticketsStartDateRequired": "Start date is required",
+  "ticketsCloseBeforeOpening": "The closing date must be after the opening date",
   "ticketsCategoriesRequired": "At least one category is required",
   "ticketsSessionsRequired": "At least one session is required",
   "ticketsSave": "Save tickets",
@@ -1749,6 +1831,7 @@
   "ticketsQuestionTypeLabel": "Answer type",
   "ticketsAnswerTypeText": "Text",
   "ticketsAnswerTypeNumber": "Number",
+  "ticketsWholeNumberRequired": "Enter a whole number",
   "ticketsAnswerTypeBoolean": "Yes/No",
   "ticketsQuestionRequiredLabel": "Required",
   "ticketsEditTitle": "Edit ticketing",
@@ -1768,6 +1851,7 @@
   "ticketsNoTicketingForStore": "No ticketing exists for this store",
   "ticketsBookTicket": "Book a ticket",
   "ticketsCategoryLabel": "Category",
+  "ticketsMembersOnly": "Members only",
   "ticketsSessionLabel": "Session (time)",
   "ticketsPlaces": "seats",
   "ticketsTotal": "Total",
@@ -1799,12 +1883,29 @@
   "ticketsReservationSuccess": "Ticketing created successfully!",
   "ticketsBookSuccess": "Ticket booked successfully!",
   "ticketsMyTickets": "My tickets",
+  "ticketsOpenTicketings": "Open ticketings",
+  "ticketsNoOpenTicketing": "No ticketing is open right now",
+  "ticketsOpenTicketingsError": "The open ticketings could not be loaded",
+  "ticketsClosesOn": "Closes on {date}",
+  "@ticketsClosesOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "ticketsNoTicketsSubtitle": "Book your seat for an event!",
   "ticketsViewResults": "View results",
   "ticketsMinPriceError": "Price must be 0€ or greater than 1€",
   "ticketsCreateError": "Error while creating the ticketing",
   "ticketsInvalidFields": "Some fields are invalid",
   "ticketsSessionSoldOut": "This session is sold out",
+  "ticketsCategorySoldOut": "This category is sold out",
+  "ticketsMembershipRequired": "You need to be a member to choose this category",
+  "ticketsSalesClosed": "This ticketing is closed",
+  "ticketsSalesNotOpenYet": "This ticketing is not open yet",
+  "ticketsNoLongerAvailable": "This choice is no longer available",
+  "ticketsBookError": "The booking failed, please try again",
   "ticketsOfferTicket": "Transfer this ticket",
   "ticketsOfferDescription": "An email will be sent to this address. The recipient needs an account to accept the transfer. Any pending invitation will be replaced.",
   "ticketsOfferSuccess": "Request registered. An email will be sent to this address; an account is needed to accept the transfer.",
@@ -1870,14 +1971,10 @@
   "ticketsNewTicketing": "New ticketing",
   "ticketsScanned": "Scanned",
   "ticketsValid": "Valid",
+  "ticketsUsed": "Used",
   "ticketsSoldOut": "Sold out",
   "ticketsEventSoldOut": "This event is sold out",
   "ticketsStatistics": "Statistics",
-  "ticketsCancelEvent": "Cancel event",
-  "ticketsCancelEventConfirm": "Cancel this event?",
-  "ticketsCancelEventDescription": "Attendees will be notified and their tickets refunded.",
-  "ticketsCancelEventSuccess": "Event cancelled",
-  "ticketsCancelEventUnavailable": "Cancellation is not available yet",
   "ticketsDateNotSet": "Not set",
   "feedShotgunIn": "Shotgun in {time}",
   "@feedShotgunIn": {

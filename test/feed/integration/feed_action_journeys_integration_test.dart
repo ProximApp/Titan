@@ -154,9 +154,10 @@ void main() {
 
     // 1. The booking template gets a back handler that returns to the feed.
     expect(container.read(ticketsOnBackProvider), isNotNull);
-    // 2. The booking path carries the event the news points at.
+    // 2. The booking address carries the event the news points at.
+    const bookingPath = '/tickets/book?ticketEventId=tk-1';
     final forwarding = container.read(pathForwardingProvider);
-    expect(forwarding.path, TicketsRouter.root + TicketsRouter.book);
+    expect(forwarding.path, bookingPath);
     expect(forwarding.queryParameters, {'ticketEventId': 'tk-1'});
     // 3. The tickets module joins the navbar so the user can come back.
     expect(
@@ -164,10 +165,7 @@ void main() {
       contains(TicketsRouter.root),
     );
     // 4. And the router is actually asked for the booking page.
-    expect(
-      navigation.navigated,
-      contains(TicketsRouter.root + TicketsRouter.book),
-    );
+    expect(navigation.navigated, contains(bookingPath));
 
     // The registered back callback is the feed's own: calling it forwards and
     // routes home instead of popping the tickets stack.

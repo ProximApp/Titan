@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' as ui;
 import 'dart:convert';
 
 import 'package:chopper/chopper.dart' as chopper;
@@ -399,7 +400,7 @@ void main() {
           itemDescription: '2 cafe',
           itemPrice: 1250,
           itemExpirationDate: DateTime.now().add(const Duration(minutes: 8)),
-          onConfirm: () {},
+          onConfirm: () async => false,
         ),
       );
 
@@ -427,7 +428,7 @@ void main() {
           itemExpirationDate: DateTime.now().subtract(
             const Duration(minutes: 1),
           ),
-          onConfirm: () {},
+          onConfirm: () async => false,
         ),
       );
 
@@ -448,7 +449,10 @@ void main() {
           itemDescription: '2 cafe',
           itemPrice: 1250,
           itemExpirationDate: DateTime.now().add(const Duration(seconds: 2)),
-          onConfirm: () => confirmed++,
+          onConfirm: () async {
+            confirmed++;
+            return true;
+          },
         ),
       );
       expect(find.byType(CountdownTimer), findsOneWidget);
@@ -464,11 +468,42 @@ void main() {
       expect(find.text('Confirm your purchase'), findsOneWidget);
     });
 
-    testWidgets('confirming runs loading then success then pops', (
+    testWidgets('the success is only announced once the payment is accepted', (
       tester,
     ) async {
       stubWallet(scaffold, 5000);
-      var confirmed = 0;
+      for (final isAccepted in [true, false]) {
+        final answer = Completer<bool>();
+        await pumpModal(
+          tester,
+          PaimentDelegateModal(
+            itemTitle: 'Cafe des Arts',
+            itemDescription: '2 cafe',
+            itemPrice: 1250,
+            itemExpirationDate: DateTime.now().add(const Duration(minutes: 8)),
+            onConfirm: () => answer.future,
+          ),
+        );
+        await tester.tap(find.text('Confirm Payment'), warnIfMissed: false);
+        await tester.pump(const Duration(seconds: 3));
+        expect(find.byType(FeedbackOverlay), findsNothing);
+
+        answer.complete(isAccepted);
+        await settle(tester, frames: 10);
+        expect(
+          find.text('Payment successful!'),
+          isAccepted ? findsOneWidget : findsNothing,
+        );
+        await tester.pump(const Duration(milliseconds: 1600));
+        await settle(tester, frames: 10);
+        expect(find.byType(PaimentDelegateModal), findsNothing);
+      }
+    });
+
+    testWidgets('a payment blocked on this device can only be refused', (
+      tester,
+    ) async {
+      stubWallet(scaffold, 5000);
       await pumpModal(
         tester,
         PaimentDelegateModal(
@@ -476,31 +511,14 @@ void main() {
           itemDescription: '2 cafe',
           itemPrice: 1250,
           itemExpirationDate: DateTime.now().add(const Duration(minutes: 8)),
-          onConfirm: () => confirmed++,
+          onConfirm: () async => true,
+          blockedReason: 'Use a registered phone',
         ),
       );
 
-      await tester.tap(find.text('Confirm Payment'), warnIfMissed: false);
-      await settle(tester, frames: 2);
-      expect(confirmed, 1);
-      // Loading keeps the idle content on screen, swapped for a spinner inside
-      // the WaitingButton-style flow; the overlay is not up yet.
-      expect(find.byType(FeedbackOverlay), findsNothing);
-
-      // 600ms later the success overlay replaces the whole idle stack, at the
-      // idle stack's own measured height.
-      await tester.pump(const Duration(milliseconds: 700));
-      await tester.pump(const Duration(milliseconds: 500));
-      expect(find.byType(FeedbackOverlay), findsOneWidget);
-      expect(find.text('Payment successful!'), findsOneWidget);
-      expect(find.byType(ProductCard), findsNothing);
-
-      // 1500ms after that the sheet dismisses itself.
-      await tester.pump(const Duration(milliseconds: 1600));
-      // The route is popped, but stays in the tree through its exit
-      // transition, so the disappearance needs real frames.
-      await settle(tester, frames: 10);
-      expect(find.byType(PaimentDelegateModal), findsNothing);
+      expect(find.text('Confirm Payment'), findsNothing);
+      expect(find.text('Use a registered phone'), findsOneWidget);
+      expect(find.text('Refuse'), findsOneWidget);
     });
 
     testWidgets(
@@ -514,7 +532,7 @@ void main() {
             itemDescription: '2 cafe',
             itemPrice: 1250,
             itemExpirationDate: DateTime.now().add(const Duration(minutes: 8)),
-            onConfirm: () {},
+            onConfirm: () async => false,
           ),
         );
 
@@ -534,8 +552,7 @@ void main() {
 
     testWidgets('a refuse callback takes over the cancel path', (tester) async {
       // With a delegate present, "Refuse" is a server action, not a local
-      // dismissal: the modal shows NO overlay and never pops itself, leaving
-      // the caller to close it once the request has actually been refused.
+      // dismissal: the modal shows NO overlay and closes once it is over.
       stubWallet(scaffold, 5000);
       var refused = 0;
       await pumpModal(
@@ -545,8 +562,8 @@ void main() {
           itemDescription: '2 cafe',
           itemPrice: 1250,
           itemExpirationDate: DateTime.now().add(const Duration(minutes: 8)),
-          onConfirm: () {},
-          onRefuse: () => refused++,
+          onConfirm: () async => false,
+          onRefuse: () async => refused++,
         ),
       );
 
@@ -555,10 +572,55 @@ void main() {
       await tester.pump(const Duration(milliseconds: 1600));
       await tester.pump();
 
+      await settle(tester, frames: 10);
       expect(refused, 1);
       expect(find.byType(FeedbackOverlay), findsNothing);
-      expect(find.byType(PaimentDelegateModal), findsOneWidget);
+      expect(find.byType(PaimentDelegateModal), findsNothing);
     });
+  });
+
+  group('what showRequestModal offers with', () {
+    for (final (deviceKeyId, isWeb, reason) in [
+      ('device-1', false, null),
+      (null, false, 'first register this device'),
+      ('device-1', true, 'open the app on a registered phone'),
+    ]) {
+      testWidgets('key $deviceKeyId, web $isWeb', (tester) async {
+        stubWallet(scaffold, 5000);
+        final container = scaffold.makeContainer(deviceKeyId: deviceKeyId);
+        addTearDown(container.dispose);
+        tester.view.physicalSize = const ui.Size(800, 2000);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await scaffold.pumpWidgetApp(
+          tester,
+          Consumer(
+            builder: (context, ref, _) => TextButton(
+              onPressed: () => showRequestModal(
+                context: context,
+                ref: ref,
+                request: requestWith(status: RequestStatus.proposed),
+                isWeb: isWeb,
+              ),
+              child: const Text('Open'),
+            ),
+          ),
+          container,
+        );
+        await tester.tap(find.text('Open'));
+        await settle(tester, frames: 20);
+
+        expect(
+          find.text('Confirm Payment'),
+          reason == null ? findsOneWidget : findsNothing,
+        );
+        if (reason != null) {
+          expect(find.textContaining(reason), findsOneWidget);
+        }
+        expect(find.text('Refuse'), findsOneWidget);
+        await scaffold.unmountApp(tester);
+      });
+    }
   });
 
   group('RequestDetailModal', () {
@@ -738,28 +800,8 @@ void main() {
       // The server call flips the request to accepted in the list, and the
       // sheet is popped.
       await tester.pump(const Duration(milliseconds: 2500));
-      await tester.pump();
+      await settle(tester, frames: 10);
       expect(find.byType(PaimentDelegateModal), findsNothing);
-      await scaffold.drainToast(tester);
-    });
-
-    testWidgets('a device with no key refuses the request before signing', (
-      tester,
-    ) async {
-      await openRequestModal(
-        tester,
-        requestWith(status: RequestStatus.proposed),
-        keyId: null,
-      );
-
-      await tester.tap(find.text('Confirm Payment'), warnIfMissed: false);
-      await settle(tester, frames: 20);
-
-      // No key means no signature, so the sheet is dismissed immediately
-      // rather than waiting out the 600ms + 1500ms success animation.
-      expect(find.byType(PaimentDelegateModal), findsNothing);
-      await tester.pump(const Duration(milliseconds: 2500));
-      await tester.pump();
       await scaffold.drainToast(tester);
     });
 
@@ -771,7 +813,7 @@ void main() {
         requestWith(status: RequestStatus.proposed),
       );
 
-      // Refuse takes the delegate path: no local overlay, the caller closes.
+      // Refuse takes the delegate path: no local overlay.
       await tester.tap(find.text('Refuse'), warnIfMissed: false);
       await settle(tester, frames: 20);
 

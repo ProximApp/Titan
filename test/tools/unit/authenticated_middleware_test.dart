@@ -142,6 +142,23 @@ void main() {
       expect(container.read(pathForwardingProvider).path, '/loan/list');
     });
 
+    test('a booking asked while signed out keeps its ticket event', () async {
+      const booking = '/tickets/book?ticketEventId=evt-1';
+      final signedOut = makeContainer(loggedIn: false);
+      expect(
+        await middlewareOn(signedOut).redirectGuard(booking),
+        LoginRouter.root,
+      );
+      final asked = signedOut.read(pathForwardingProvider);
+      expect(asked.path, booking);
+
+      final signedIn = makeContainer();
+      signedIn.read(pathForwardingProvider.notifier).state = asked;
+      // The login page then opens the remembered address.
+      expect(await middlewareOn(signedIn).redirectGuard(booking), isNull);
+      expect(signedIn.read(pathForwardingProvider).path, booking);
+    });
+
     test('a signed-in account without roots is sent to no-module', () async {
       final container = makeContainer(roots: const []);
 

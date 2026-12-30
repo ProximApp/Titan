@@ -5,7 +5,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:qlevar_router/qlevar_router.dart';
 import 'package:titan/l10n/app_localizations.dart';
 import 'package:titan/generated/openapi.models.swagger.dart';
-import 'package:titan/mypayment/providers/my_stores_provider.dart';
+import 'package:titan/tickets/providers/can_manage_ticket_events_provider.dart';
 import 'package:titan/tickets/providers/store_tickets_list_provider.dart';
 import 'package:titan/tickets/router.dart';
 import 'package:titan/tickets/ui/components/ticket_event_card.dart';
@@ -21,23 +21,17 @@ class ManageTicketEventPage extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final myStores = ref.watch(myStoresProvider);
+    final stores = ref.watch(ticketEventStoresProvider);
     final storeTicketEventList = ref.watch(storeTicketEventListProvider);
     final storeTicketEventListNotifier = ref.watch(
       storeTicketEventListProvider.notifier,
     );
-    final selectedStore = useState<UserStore?>(
-      myStores.value?.isNotEmpty ?? false ? myStores.value?.first : null,
-    );
+    final selectedStore = useState<UserStore?>(stores.firstOrNull);
 
     useEffect(() {
-      if (selectedStore.value == null &&
-          myStores.hasValue &&
-          (myStores.value?.isNotEmpty ?? false)) {
-        selectedStore.value = myStores.value?.first;
-      }
+      selectedStore.value ??= stores.firstOrNull;
       return null;
-    }, [myStores]);
+    }, [stores]);
 
     useEffect(() {
       if (selectedStore.value != null) {
@@ -74,7 +68,7 @@ class ManageTicketEventPage extends HookConsumerWidget {
           SizedBox(
             height: 50,
             child: HorizontalMultiSelect<UserStore>(
-              items: myStores.value ?? [],
+              items: stores,
               selectedItem: selectedStore.value,
               onItemSelected: (store) {
                 selectedStore.value = store;
@@ -119,6 +113,7 @@ class ManageTicketEventPage extends HookConsumerWidget {
                       );
                     }
                     return ListView.builder(
+                      padding: const EdgeInsets.only(bottom: 100),
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       itemCount: ticketEventList.length,

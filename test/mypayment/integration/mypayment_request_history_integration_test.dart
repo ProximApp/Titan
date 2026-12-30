@@ -142,7 +142,7 @@ void main() {
     }
   });
 
-  testWidgets('confirming without a device key is refused on the spot', (
+  testWidgets('a payment can not be confirmed without a device key', (
     tester,
   ) async {
     tester.view.physicalSize = const ui.Size(800, 2000);
@@ -164,13 +164,11 @@ void main() {
 
     await tester.tap(find.text('Soda'));
     await settle(tester, frames: 30);
-    await tester.tap(find.text('Confirm Payment'));
-    await settle(tester, frames: 30);
 
-    // No key on this device: nothing is signed, nothing is accepted, and the
-    // sheet closes with the reason.
-    expect(find.text('Confirm your purchase'), findsNothing);
-    expect(find.text('Error processing payment request'), findsOneWidget);
+    // No key on this device: the sheet says what to do, and nothing can be
+    // accepted from here.
+    expect(find.text('Confirm Payment'), findsNothing);
+    expect(find.textContaining('first register this device'), findsOneWidget);
     verifyNever(
       () => scaffold.repository.mypaymentRequestsRequestIdAcceptPost(
         requestId: any(named: 'requestId'),

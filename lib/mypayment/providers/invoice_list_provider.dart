@@ -1,9 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:titan/generated/openapi.swagger.dart';
+import 'package:titan/mypayment/tools/last_refusal.dart';
 import 'package:titan/tools/providers/list_notifier_api.dart';
 import 'package:titan/tools/repository/repository.dart';
 
-class InvoiceListNotifier extends ListNotifierAPI<Invoice> {
+class InvoiceListNotifier extends ListNotifierAPI<Invoice> with LastRefusal {
   Openapi get invoicesRepository => ref.watch(repositoryProvider);
 
   @override
@@ -48,13 +49,19 @@ class InvoiceListNotifier extends ListNotifierAPI<Invoice> {
   }
 
   Future<bool> createInvoice(Structure structure) async {
+    forgetRefusal();
     return await add(
-      () => invoicesRepository.mypaymentInvoicesStructuresStructureIdPost(
-        structureId: structure.id,
+      () => keepRefusal(
+        invoicesRepository.mypaymentInvoicesStructuresStructureIdPost(
+          structureId: structure.id,
+        ),
       ),
       Invoice.empty(),
     );
   }
+
+  /// Whether the last invoice was refused for want of anything to invoice.
+  bool get hadNothingToInvoice => wasRefusedFor('No invoice to create');
 
   Future<bool> updateInvoicePaidStatus(Invoice invoice, bool paid) async {
     return await update(

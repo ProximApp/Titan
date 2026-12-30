@@ -823,9 +823,10 @@ real window and stays uncovered on the VM.
   construction).
 - `makeContainer` also takes `myStores:` (list of `UserStore`) and
   `storeSellers:` (map store-id → seller list) — the tickets admin gate
-  (`canManageTicketEventsProvider`) chains those two repository-backed
-  providers and the middleware evaluates them at deep-link time, so both
-  must be pre-seeded (the same deep-link-time gate trap).
+  (`canManageTicketEventsProvider`) reads `canManageEvents` on the user's
+  stores, which the scaffold fills from the user's own seller row like the
+  backend does. The middleware evaluates it at deep-link time, so it must be
+  pre-seeded (the same deep-link-time gate trap).
 - **`shellSetUp()`** — the standard preamble (binding init, `QR.reset`,
   shared-prefs mock, `stubInformation` + `stubFeed`); every shell file's
   `setUp` is now `scaffold = IntegrationScaffold(); scaffold.shellSetUp();`
@@ -1090,7 +1091,7 @@ stateful `QrCode`) |
 | `seed-library/integration/species_add_edit_integration_test.dart` | `/seed_library/species/add_edit_species`: form render (Optional label suffixes, raw enum-name type chips), empty-name/malformed-prefix validation, create → real `seedLibrarySpeciesPost` body |
 | `tools/integration/styleguide_page_integration_test.dart` | `/styleguide` catalog render + tap demos (buttons, list items, icon buttons, toggle rows, search bar); FloatingNavbar empty-items layout storm absorbed |
 | `tickets/integration/tickets_edit_integration_test.dart` | `/tickets/edit`: gate-passed mount, full form render, save round-trip through the real `ticketsAdminEventsEventIdPatch`, missing-id unmount (own file ordering: redirects last) |
-| `tickets/integration/tickets_edit_sections_integration_test.dart` | `/tickets/edit` item sections: locked rows (disabled fields, read-only banner, hidden add-question), add-category/add-session modals → real POST bodies (euros→cents, real picker dialogs), category DELETE via confirm modal, cancel-event unavailable toast, disabled vs allowed delete-event |
+| `tickets/integration/tickets_edit_sections_integration_test.dart` | `/tickets/edit` item sections: locked rows (disabled fields, read-only banner, hidden add-question), add-category/add-session modals → real POST bodies (euros→cents, real picker dialogs), category DELETE via confirm modal, disabled vs allowed delete-event |
 | `tickets/integration/tickets_edit_gating_integration_test.dart` | `/tickets/edit` bounce for sellers without `canManageEvents` (own file: convention 11) |
 | `tickets/integration/tickets_book_integration_test.dart` | `/tickets/book`: not-found branch, category/session/question forms, checkout POST round-trip + success toast, sold-out badge blocks booking  Extended with the purchase GATE: a required question renders its `*` marker, leaves the Book button disabled until it is answered, and the typed answer then reaches the checkout body together with the category, session and the HelloAsso transfer request method. Then the THIRD checkout outcome: a non-zero price with no `paymentUrl` is the myempay case and must route to `/mypayment`, not to a browser or back to the module root — the free and HelloAsso arms were the only two ever driven. |
 | `amap/integration/amap_list_products_integration_test.dart` | the customer `ListProductPage`: category pages built from the delivery's products, the overflow "See more" branch, the in-memory basket (+/- per row, the empty-basket refusal), and the real `amapOrdersPost` behind Confirm. Extended with the two branches the confirm bar decides between and nothing reached: an order ALREADY in the basket PATCHes that order (`amapOrdersOrderIdPatch`, and `verifyNever` a second POST — adding would leave the customer with two orders for one basket) and toasts "Order updated"; and the X on a non-empty basket asks first, leaving the basket intact behind the question, then really clears it on Confirm |
@@ -1177,7 +1178,8 @@ render, and the test pins those resolved asset names. |
 | `feed/integration/feed_association_events_residual_integration_test.dart` | the association-events page's remaining arms: the card's Delete sheet → confirm modal (nothing is deleted before "Confirm") → DELETE → the card leaves the list, plus pull-to-refresh reloading the selected association. Found and fixed a real defect: `deleteEvent` went through `ListNotifierAPI.update`, which re-inserted the event at its own index, so a successful deletion left the card on screen (ledger fix in `fix: removing a deleted association event from the list`). The null-association refresh arm is unreachable — `FeedMiddleware` bounces a user with no association, which the file asserts |
 | `feed/integration/feed_event_handling_residual_integration_test.dart` | `/feed/event_handling` residuals: the location row and the reject button of `AdminEventCard` (mirror of the approve journey), the All/Approved empty messages, the shell's pull-to-refresh, and the top bar's back arrow that reloads the public feed before popping |
 | `feed/integration/feed_main_page_loading_integration_test.dart` | the filter sheet opened while the news is still loading: `allNews.maybeWhen(orElse: [])` is the state a user on a slow network sees, so the sheet opens with empty chip rows instead of crashing. Also documents why `onItemTap: (item) {}` is dead (the outer detector only wraps `EventCard`, whose own detector always wins the arena) |
-| `feed/unit/news_helper_connector_test.dart` | the multi-day connector of `getNewsSubtitle`, read in FRENCH because `dateTo` and `dateBetweenDays` are the same word in English: an event that ends today narrows to "à", one that ends weeks later stays "au" |
+| `feed/unit/news_helper_connector_test.dart` | the sentences of `getNewsSubtitle` in FRENCH, at a fixed date, from the cases of `news_subtitle_cases.dart` |
+| `feed/unit/news_subtitle_english_test.dart` | the same cases in ENGLISH. One file per language: only the first language loaded in an isolate renders |
 | `feed/unit/feed_router_test.dart` | `FeedRouter.module`'s two localized callbacks (name "Events", the description) read from a real localized context |
 
 

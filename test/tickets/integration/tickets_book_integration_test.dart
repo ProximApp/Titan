@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:qlevar_router/qlevar_router.dart';
@@ -7,6 +8,7 @@ import 'package:titan/generated/openapi.swagger.dart';
 import 'package:titan/tickets/ui/components/sold_out_badge.dart';
 import 'package:titan/tickets/ui/pages/book_ticket_page.dart';
 import 'package:titan/tools/functions.dart';
+import 'package:titan/tickets/providers/tickets_on_back_provider.dart';
 import 'package:titan/tools/providers/path_forwarding_provider.dart';
 
 import '../../shared/app_scaffold.dart';
@@ -124,6 +126,79 @@ void main() {
     await settle(tester, frames: 12);
   }
 
+  testWidgets('the event of the address is opened, not a former one', (
+    tester,
+  ) async {
+    scaffold.setWideSurface(tester);
+    final container = scaffold.makeContainer();
+    addTearDown(container.dispose);
+    container
+        .read(pathForwardingProvider.notifier)
+        .forward(
+          '/tickets/book?ticketEventId=evt-1',
+          queryParameters: {'ticketEventId': 'former'},
+        );
+    when(() => scaffold.repository.ticketsEventsEventIdGet(eventId: 'evt-1'))
+        .thenAnswer((_) async => chopperResponse(bookableEvent()));
+    stubWalletChain();
+
+    await scaffold.pumpApp(
+      tester,
+      container,
+      initialPath: '/tickets/book?ticketEventId=evt-1',
+      pumpAndSettle: false,
+    );
+    await settle(tester, frames: 12);
+
+    expect(find.text(bookableEvent().name), findsOneWidget);
+    verifyNever(
+      () => scaffold.repository.ticketsEventsEventIdGet(eventId: 'former'),
+    );
+  });
+
+  testWidgets('leaving the booking forgets the way back it was opened with', (
+    tester,
+  ) async {
+    await pumpBook(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.text('Book a ticket')),
+    );
+    container.read(ticketsOnBackProvider.notifier).setOnBack(() {});
+    await settle(tester, frames: 4);
+    expect(container.read(ticketsOnBackProvider), isNotNull);
+
+    QR.to('/tickets');
+    await settle(tester, frames: 12);
+
+    expect(find.text('Book a ticket'), findsNothing);
+    expect(container.read(ticketsOnBackProvider), isNull);
+  });
+
+  testWidgets('a member-only category says so and can be chosen', (
+    tester,
+  ) async {
+    final event = bookableEvent();
+    final category = event.categories.first;
+    await pumpEvent(
+      tester,
+      event.copyWith(
+        categories: [
+          category,
+          category.copyWith(
+            id: 'cat-members',
+            name: 'Members',
+            requiredMembership: 'membership-1',
+          ),
+        ],
+      ),
+    );
+
+    expect(find.text('Members only'), findsOneWidget);
+    await tester.tap(find.text('Members'));
+    await settle(tester, frames: 6);
+    expect(find.text('Payment method'), findsOneWidget);
+  });
+
   testWidgets(
     'deep link to /tickets/book without an event id shows not found',
     (tester) async {
@@ -147,7 +222,7 @@ void main() {
     // priceInEuros is a double, so the label is "10.0€".
     expect(find.text('10.0€'), findsOneWidget);
     expect(find.text('Premium'), findsOneWidget);
-    expect(find.textContaining('Saturday - '), findsOneWidget);
+    expect(find.text('Saturday - Sun, Jan 11, 2026 20:00'), findsOneWidget);
     expect(find.textContaining('Allergies?'), findsOneWidget);
     // The single session is auto-selected: its radio shows the checked icon.
     expect(find.byIcon(Icons.radio_button_checked), findsOneWidget);
@@ -231,23 +306,35 @@ void main() {
     await tester.pump();
   });
 
-  testWidgets('a non-numeric answer to a number question is rejected', (
-    tester,
-  ) async {
+  testWidgets('only whole numbers answer a number question', (tester) async {
     await pumpBook(tester);
+    await tester.tap(find.text('Normal'));
+    await settle(tester, frames: 6);
+    final bookButton = find.widgetWithText(ElevatedButton, 'Book');
 
     // The number question is the page's LAST text field (text, boolean radio,
     // then number), and its validator runs on user interaction.
-    await tester.enterText(find.byType(TextFormField).last, 'twelve');
-    await settle(tester, frames: 6);
+    for (final (answer, isValid) in [
+      ('twelve', false),
+      ('1.5', false),
+      ('1,5', false),
+      ('0', true),
+      ('-2', true),
+    ]) {
+      await tester.enterText(find.byType(TextFormField).last, answer);
+      await settle(tester, frames: 6);
 
-    // The field says why (wording checked loosely so a copy change names
-    // itself instead of failing on a literal).
-    expect(
-      anyVisibleTextContains(tester, 'number'),
-      isTrue,
-      reason: 'validation messages on screen: ${visibleTexts(tester)}',
-    );
+      expect(
+        find.text('Enter a whole number'),
+        isValid ? findsNothing : findsOneWidget,
+        reason: answer,
+      );
+      expect(
+        tester.widget<ElevatedButton>(bookButton).onPressed != null,
+        isValid,
+        reason: answer,
+      );
+    }
     expect(tester.takeException(), isNull);
   });
 
@@ -409,9 +496,13 @@ void main() {
         eventId: 'evt-1',
         body: any(named: 'body'),
       ),
-    ).thenAnswer((_) async => chopperError(400, error: 'payment declined'));
+    ).thenAnswer(
+      (_) async => chopperError(400, error: '{"detail":"declined"}'),
+    );
     await book(tester);
-    expect(find.textContaining('payment declined'), findsOneWidget);
+    // An unforeseen refusal is reported in plain words, not as received.
+    expect(find.text('The booking failed, please try again'), findsOneWidget);
+    expect(find.textContaining('declined'), findsNothing);
     await tester.pump(const Duration(seconds: 3));
     await tester.pump();
 

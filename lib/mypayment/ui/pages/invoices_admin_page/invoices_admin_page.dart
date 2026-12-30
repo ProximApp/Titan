@@ -173,8 +173,11 @@ class InvoicesAdminPage extends HookConsumerWidget {
                                     } else {
                                       displayToastWithContext(
                                         TypeMsg.error,
-                                        localizeWithContext
-                                            .paiementNoInvoiceToCreate,
+                                        invoicesNotifier.hadNothingToInvoice
+                                            ? localizeWithContext
+                                                  .paiementNoInvoiceToCreate
+                                            : localizeWithContext
+                                                  .paiementInvoiceCreationError,
                                       );
                                     }
                                   },

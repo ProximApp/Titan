@@ -14,6 +14,7 @@ import 'package:titan/event/ui/pages/event_pages/checkbox_entry.dart';
 import 'package:titan/feed/providers/association_event_list_provider.dart';
 import 'package:titan/feed/providers/event_image_provider.dart';
 import 'package:titan/feed/providers/event_provider.dart';
+import 'package:titan/feed/providers/feed_requests_provider.dart';
 import 'package:titan/feed/providers/news_list_provider.dart';
 import 'package:titan/feed/ui/feed.dart';
 import 'package:titan/generated/openapi.enums.swagger.dart';
@@ -29,6 +30,14 @@ import 'package:titan/tools/ui/styleguide/horizontal_multi_select.dart';
 import 'package:titan/tools/ui/styleguide/text_entry.dart';
 import 'package:titan/tools/ui/widgets/date_entry.dart';
 import 'package:titan/tools/ui/widgets/image_picker_on_tap.dart';
+
+/// Whether the feed can open [link]: without its protocol, it would not.
+bool _isWebAddress(String link) {
+  final uri = Uri.tryParse(link.trim());
+  return uri != null &&
+      (uri.isScheme('http') || uri.isScheme('https')) &&
+      uri.host.isNotEmpty;
+}
 
 class AddEditEventPage extends HookConsumerWidget {
   const AddEditEventPage({super.key});
@@ -146,6 +155,12 @@ class AddEditEventPage extends HookConsumerWidget {
               .where((element) => element.id == syncEvent.associationId)
               .firstOrNull
               ?.name;
+
+    // The backend asks for a new approval, unless the user could give it.
+    final losesApproval =
+        syncEvent.id != "" &&
+        syncEvent.decision == Decision.approved &&
+        !ref.watch(canManageEventsProvider);
 
     return FeedTemplate(
       child: Form(
@@ -300,6 +315,11 @@ class AddEditEventPage extends HookConsumerWidget {
                       label: localizeWithContext.feedSGExternalLink,
                       controller: externalLinkController,
                       canBeEmpty: true,
+                      keyboardType: TextInputType.url,
+                      textCapitalization: TextCapitalization.none,
+                      validator: (value) => _isWebAddress(value)
+                          ? null
+                          : localizeWithContext.feedInvalidExternalLink,
                     ),
                   ],
                   const SizedBox(height: 10),
@@ -409,6 +429,14 @@ class AddEditEventPage extends HookConsumerWidget {
                       ),
                     ),
                   ),
+                  if (losesApproval) ...[
+                    const SizedBox(height: 20),
+                    Text(
+                      localizeWithContext.feedEditNeedsApproval,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: ColorConstants.main),
+                    ),
+                  ],
                   const SizedBox(height: 40),
                   WaitingButton(
                     child: Text(
@@ -472,12 +500,13 @@ class AddEditEventPage extends HookConsumerWidget {
                         return;
                       }
                       if (key.currentState!.validate()) {
+                        final endDate = processDateBackWithHourMaybe(
+                          endDateController.text,
+                          locale.toString(),
+                        );
                         if (endDateController.text.contains("/") &&
                             isDateBefore(
-                              processDateBackWithHourMaybe(
-                                endDateController.text,
-                                locale.toString(),
-                              ),
+                              endDate,
                               processDateBackWithHourMaybe(
                                 startDateController.text,
                                 locale.toString(),
@@ -489,6 +518,7 @@ class AddEditEventPage extends HookConsumerWidget {
                             localizeWithContext.eventInvalidDates,
                           );
                         } else {
+                          final end = DateTime.parse(endDate);
                           final newEvent = EventCompleteTicketUrl(
                             id: syncEvent.id,
                             start: DateTime.parse(
@@ -497,12 +527,11 @@ class AddEditEventPage extends HookConsumerWidget {
                                 locale.toString(),
                               ),
                             ),
-                            end: DateTime.parse(
-                              processDateBackWithHourMaybe(
-                                endDateController.text,
-                                locale.toString(),
-                              ),
-                            ),
+                            // Ending at midnight, the event would be over
+                            // before its last day.
+                            end: allDay.value
+                                ? DateTime(end.year, end.month, end.day, 23, 59)
+                                : end,
                             location: locationController.text,
                             ticketUrlOpening:
                                 useExistingTicketEvent.value ||
@@ -523,7 +552,7 @@ class AddEditEventPage extends HookConsumerWidget {
                                 : selectedAssociation.value!.id,
                             ticketUrl: useExistingTicketEvent.value
                                 ? null
-                                : externalLinkController.text,
+                                : externalLinkController.text.trim(),
                             ticketEventId: useExistingTicketEvent.value
                                 ? selectedTicketEventId.value
                                 : null,

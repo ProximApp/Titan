@@ -94,65 +94,53 @@ abstract class AppLocalizations {
     Locale('fr'),
   ];
 
-  /// No description provided for @dateToday.
-  ///
-  /// In fr, this message translates to:
-  /// **'Aujourd\'hui'**
-  String get dateToday;
-
-  /// No description provided for @dateYesterday.
-  ///
-  /// In fr, this message translates to:
-  /// **'Hier'**
-  String get dateYesterday;
-
-  /// No description provided for @dateTomorrow.
-  ///
-  /// In fr, this message translates to:
-  /// **'Demain'**
-  String get dateTomorrow;
-
-  /// No description provided for @dateAt.
-  ///
-  /// In fr, this message translates to:
-  /// **'à'**
-  String get dateAt;
-
-  /// No description provided for @dateFrom.
-  ///
-  /// In fr, this message translates to:
-  /// **'de'**
-  String get dateFrom;
-
-  /// No description provided for @dateTo.
-  ///
-  /// In fr, this message translates to:
-  /// **'à'**
-  String get dateTo;
-
-  /// No description provided for @dateBetweenDays.
-  ///
-  /// In fr, this message translates to:
-  /// **'au'**
-  String get dateBetweenDays;
-
   /// No description provided for @dateStarting.
   ///
   /// In fr, this message translates to:
   /// **'Commence'**
   String get dateStarting;
 
-  /// No description provided for @dateLast.
+  /// No description provided for @newsDateAt.
   ///
   /// In fr, this message translates to:
-  /// **''**
-  String get dateLast;
+  /// **'{day, select, today{aujourd\'hui} yesterday{hier} tomorrow{demain} other{{date}}} à {time}'**
+  String newsDateAt(String day, String date, String time);
 
-  /// No description provided for @dateUntil.
+  /// No description provided for @newsDateAllDay.
   ///
   /// In fr, this message translates to:
-  /// **'Jusqu\'au'**
-  String get dateUntil;
+  /// **'{day, select, today{aujourd\'hui} yesterday{hier} tomorrow{demain} other{{date}}}, toute la journée'**
+  String newsDateAllDay(String day, String date);
+
+  /// No description provided for @newsDateUntil.
+  ///
+  /// In fr, this message translates to:
+  /// **'{day, select, today{Jusqu\'à aujourd\'hui} tomorrow{Jusqu\'à demain} weekday{Jusqu\'à {date}} other{Jusqu\'au {date}}} à {time}'**
+  String newsDateUntil(String day, String date, String time);
+
+  /// No description provided for @newsDateSameDay.
+  ///
+  /// In fr, this message translates to:
+  /// **'{day, select, today{aujourd\'hui} yesterday{hier} tomorrow{demain} other{{date}}} de {startTime} à {endTime}'**
+  String newsDateSameDay(
+    String day,
+    String date,
+    String startTime,
+    String endTime,
+  );
+
+  /// No description provided for @newsDateRange.
+  ///
+  /// In fr, this message translates to:
+  /// **'{startDay, select, today{D\'aujourd\'hui} yesterday{D\'hier} tomorrow{De demain} other{Du {startDate}}} à {startTime} {endDay, select, today{à aujourd\'hui} yesterday{à hier} tomorrow{à demain} other{au {endDate}}} à {endTime}'**
+  String newsDateRange(
+    String startDay,
+    String startDate,
+    String startTime,
+    String endDay,
+    String endDate,
+    String endTime,
+  );
 
   /// No description provided for @feedFilterAll.
   ///
@@ -232,6 +220,12 @@ abstract class AppLocalizations {
   /// **'Lien externe du SG'**
   String get feedSGExternalLink;
 
+  /// No description provided for @feedInvalidExternalLink.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le lien doit commencer par http:// ou https://'**
+  String get feedInvalidExternalLink;
+
   /// No description provided for @feedCreateEvent.
   ///
   /// In fr, this message translates to:
@@ -247,7 +241,7 @@ abstract class AppLocalizations {
   /// No description provided for @feedUseExistingTicketingRequiresManageEventsPermission.
   ///
   /// In fr, this message translates to:
-  /// **'Le droit « Gérer les billeteries » dans MyEmpay est requis pour utiliser cette option.'**
+  /// **'Le droit « Gérer les billetteries » dans MyEmpay est requis pour utiliser cette option.'**
   String get feedUseExistingTicketingRequiresManageEventsPermission;
 
   /// No description provided for @feedSelectTicketing.
@@ -321,6 +315,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Modifier l\'événement'**
   String get feedEditEvent;
+
+  /// No description provided for @feedEditNeedsApproval.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une fois modifié, cet événement quitte le feed jusqu\'à sa nouvelle approbation'**
+  String get feedEditNeedsApproval;
 
   /// No description provided for @feedManageAssociationEvents.
   ///
@@ -4768,6 +4768,18 @@ abstract class AppLocalizations {
   /// **'Votre version de l\'application est trop ancienne.\n\nVeuillez mettre à jour l\'application.'**
   String get othersTooOldVersion;
 
+  /// No description provided for @othersTooOldWebVersion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette page est trop ancienne.\n\nVeuillez la recharger pour obtenir la dernière version.'**
+  String get othersTooOldWebVersion;
+
+  /// No description provided for @othersReload.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recharger'**
+  String get othersReload;
+
   /// Message when the app can't connect to the server with the url of the server
   ///
   /// In fr, this message translates to:
@@ -4933,7 +4945,7 @@ abstract class AppLocalizations {
   /// No description provided for @paiementCanManageEvents.
   ///
   /// In fr, this message translates to:
-  /// **'Peut gérer les billeteries'**
+  /// **'Peut gérer les billetteries'**
   String get paiementCanManageEvents;
 
   /// No description provided for @paiementCanManageSellers.
@@ -4971,6 +4983,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Confirmer le paiement'**
   String get paiementConfirmPayment;
+
+  /// No description provided for @paiementConfirmOnRegisteredPhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour confirmer ce paiement, ouvrez l\'application sur un téléphone enregistré'**
+  String get paiementConfirmOnRegisteredPhone;
+
+  /// No description provided for @paiementRegisterDeviceToConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour confirmer ce paiement, enregistrez d\'abord cet appareil depuis la page des appareils'**
+  String get paiementRegisterDeviceToConfirm;
 
   /// No description provided for @paiementConfirmYourPurchase.
   ///
@@ -5037,6 +5061,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Impossible de supprimer le magasin'**
   String get paiementDeleteStoreError;
+
+  /// No description provided for @paiementStoreNameTaken.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un magasin porte déjà ce nom'**
+  String get paiementStoreNameTaken;
+
+  /// No description provided for @paiementStoreAssociationTaken.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette association a déjà un magasin'**
+  String get paiementStoreAssociationTaken;
+
+  /// No description provided for @paiementStoreHasHistory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce magasin a un historique et ne peut plus être supprimé'**
+  String get paiementStoreHasHistory;
 
   /// No description provided for @paiementDeleteSuccessfully.
   ///
@@ -5194,6 +5236,12 @@ abstract class AppLocalizations {
   /// **'Facture créée avec succès'**
   String get paiementInvoiceCreatedSuccessfully;
 
+  /// No description provided for @paiementInvoiceCreationError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Erreur lors de la création de la facture'**
+  String get paiementInvoiceCreationError;
+
   /// No description provided for @paiementInvoices.
   ///
   /// In fr, this message translates to:
@@ -5233,7 +5281,7 @@ abstract class AppLocalizations {
   /// No description provided for @paiementManageEvents.
   ///
   /// In fr, this message translates to:
-  /// **'Gérer les billeteries'**
+  /// **'Gérer les billetteries'**
   String get paiementManageEvents;
 
   /// No description provided for @paiementManageSellers.
@@ -5737,7 +5785,7 @@ abstract class AppLocalizations {
   /// No description provided for @paiementStoreDeleted.
   ///
   /// In fr, this message translates to:
-  /// **'Magasin supprimée'**
+  /// **'Magasin supprimé'**
   String get paiementStoreDeleted;
 
   /// No description provided for @paiementStoreName.
@@ -5773,13 +5821,13 @@ abstract class AppLocalizations {
   /// No description provided for @paiementSuccessfullyAddedStore.
   ///
   /// In fr, this message translates to:
-  /// **'Magasin ajoutée avec succès'**
+  /// **'Magasin ajouté avec succès'**
   String get paiementSuccessfullyAddedStore;
 
   /// No description provided for @paiementSuccessfullyModifiedStore.
   ///
   /// In fr, this message translates to:
-  /// **'Magasin modifiée avec succès'**
+  /// **'Magasin modifié avec succès'**
   String get paiementSuccessfullyModifiedStore;
 
   /// No description provided for @paiementThe.
@@ -8590,6 +8638,12 @@ abstract class AppLocalizations {
   /// **'Date requise'**
   String get toolDateRequired;
 
+  /// No description provided for @toolRequiredField.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce champ est obligatoire'**
+  String get toolRequiredField;
+
   /// No description provided for @toolInvalidNumber.
   ///
   /// In fr, this message translates to:
@@ -9103,7 +9157,7 @@ abstract class AppLocalizations {
   /// No description provided for @ticketsManageAssociation.
   ///
   /// In fr, this message translates to:
-  /// **'Gérer les billeteries de l\'association'**
+  /// **'Gérer les billetteries de l\'association'**
   String get ticketsManageAssociation;
 
   /// No description provided for @ticketsTitleLabel.
@@ -9141,6 +9195,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'La date de début est obligatoire'**
   String get ticketsStartDateRequired;
+
+  /// No description provided for @ticketsCloseBeforeOpening.
+  ///
+  /// In fr, this message translates to:
+  /// **'La date de fermeture doit être après la date d\'ouverture'**
+  String get ticketsCloseBeforeOpening;
 
   /// No description provided for @ticketsCategoriesRequired.
   ///
@@ -9195,6 +9255,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Nombre'**
   String get ticketsAnswerTypeNumber;
+
+  /// No description provided for @ticketsWholeNumberRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez un nombre entier'**
+  String get ticketsWholeNumberRequired;
 
   /// No description provided for @ticketsAnswerTypeBoolean.
   ///
@@ -9265,7 +9331,7 @@ abstract class AppLocalizations {
   /// No description provided for @ticketsEditSuccess.
   ///
   /// In fr, this message translates to:
-  /// **'Billeterie modifiée avec succès'**
+  /// **'Billetterie modifiée avec succès'**
   String get ticketsEditSuccess;
 
   /// No description provided for @ticketsSaveChanges.
@@ -9289,13 +9355,13 @@ abstract class AppLocalizations {
   /// No description provided for @ticketsNotFound.
   ///
   /// In fr, this message translates to:
-  /// **'Billeterie non trouvée'**
+  /// **'Billetterie non trouvée'**
   String get ticketsNotFound;
 
   /// No description provided for @ticketsNoTicketingForStore.
   ///
   /// In fr, this message translates to:
-  /// **'Aucune billeterie n\'existe pour ce store'**
+  /// **'Aucune billetterie n\'existe pour ce magasin'**
   String get ticketsNoTicketingForStore;
 
   /// No description provided for @ticketsBookTicket.
@@ -9309,6 +9375,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Catégorie'**
   String get ticketsCategoryLabel;
+
+  /// No description provided for @ticketsMembersOnly.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réservé aux adhérents'**
+  String get ticketsMembersOnly;
 
   /// No description provided for @ticketsSessionLabel.
   ///
@@ -9385,7 +9457,7 @@ abstract class AppLocalizations {
   /// No description provided for @ticketsReservationSuccess.
   ///
   /// In fr, this message translates to:
-  /// **'Billeterie créée avec succès !'**
+  /// **'Billetterie créée avec succès !'**
   String get ticketsReservationSuccess;
 
   /// No description provided for @ticketsBookSuccess.
@@ -9399,6 +9471,30 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Mes billets'**
   String get ticketsMyTickets;
+
+  /// No description provided for @ticketsOpenTicketings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Billetteries ouvertes'**
+  String get ticketsOpenTicketings;
+
+  /// No description provided for @ticketsNoOpenTicketing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune billetterie n\'est ouverte pour le moment'**
+  String get ticketsNoOpenTicketing;
+
+  /// No description provided for @ticketsOpenTicketingsError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les billetteries ouvertes n\'ont pas pu être chargées'**
+  String get ticketsOpenTicketingsError;
+
+  /// No description provided for @ticketsClosesOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ferme le {date}'**
+  String ticketsClosesOn(String date);
 
   /// No description provided for @ticketsNoTicketsSubtitle.
   ///
@@ -9435,6 +9531,42 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Cette session est complète'**
   String get ticketsSessionSoldOut;
+
+  /// No description provided for @ticketsCategorySoldOut.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette catégorie est complète'**
+  String get ticketsCategorySoldOut;
+
+  /// No description provided for @ticketsMembershipRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous devez être adhérent pour choisir cette catégorie'**
+  String get ticketsMembershipRequired;
+
+  /// No description provided for @ticketsSalesClosed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette billetterie est fermée'**
+  String get ticketsSalesClosed;
+
+  /// No description provided for @ticketsSalesNotOpenYet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette billetterie n\'est pas encore ouverte'**
+  String get ticketsSalesNotOpenYet;
+
+  /// No description provided for @ticketsNoLongerAvailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce choix n\'est plus disponible'**
+  String get ticketsNoLongerAvailable;
+
+  /// No description provided for @ticketsBookError.
+  ///
+  /// In fr, this message translates to:
+  /// **'La réservation a échoué, veuillez réessayer'**
+  String get ticketsBookError;
 
   /// No description provided for @ticketsOfferTicket.
   ///
@@ -9790,6 +9922,12 @@ abstract class AppLocalizations {
   /// **'Valide'**
   String get ticketsValid;
 
+  /// No description provided for @ticketsUsed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utilisé'**
+  String get ticketsUsed;
+
   /// No description provided for @ticketsSoldOut.
   ///
   /// In fr, this message translates to:
@@ -9807,36 +9945,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Statistiques'**
   String get ticketsStatistics;
-
-  /// No description provided for @ticketsCancelEvent.
-  ///
-  /// In fr, this message translates to:
-  /// **'Annuler l\'évènement'**
-  String get ticketsCancelEvent;
-
-  /// No description provided for @ticketsCancelEventConfirm.
-  ///
-  /// In fr, this message translates to:
-  /// **'Annuler cet évènement ?'**
-  String get ticketsCancelEventConfirm;
-
-  /// No description provided for @ticketsCancelEventDescription.
-  ///
-  /// In fr, this message translates to:
-  /// **'Les participants seront prévenus et leurs billets remboursés.'**
-  String get ticketsCancelEventDescription;
-
-  /// No description provided for @ticketsCancelEventSuccess.
-  ///
-  /// In fr, this message translates to:
-  /// **'Évènement annulé'**
-  String get ticketsCancelEventSuccess;
-
-  /// No description provided for @ticketsCancelEventUnavailable.
-  ///
-  /// In fr, this message translates to:
-  /// **'L\'annulation n\'est pas encore disponible'**
-  String get ticketsCancelEventUnavailable;
 
   /// No description provided for @ticketsDateNotSet.
   ///

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:titan/tools/ui/heroicons.dart';
 import 'package:titan/generated/openapi.models.swagger.dart';
 import 'package:titan/l10n/app_localizations.dart';
+import 'package:titan/mypayment/providers/my_stores_provider.dart';
 import 'package:titan/mypayment/providers/selected_store_provider.dart';
 import 'package:titan/mypayment/providers/store_sellers_list_provider.dart';
 import 'package:titan/tools/functions.dart';
@@ -26,6 +27,7 @@ class SellerRightCard extends ConsumerWidget {
     final sellerStoreNotifier = ref.watch(
       sellerStoreProvider(store.id).notifier,
     );
+    final myStoresNotifier = ref.read(myStoresProvider.notifier);
     final rightsIcons = [];
     final rightsLabel = [];
 
@@ -135,78 +137,85 @@ class SellerRightCard extends ConsumerWidget {
                       const SizedBox(height: 10),
                       for (var i = 0; i < icons.length; i++)
                         if (i < 5 || isStructureAdmin)
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 5),
-                            child: Row(
-                              children: [
-                                icons[i],
-                                const SizedBox(width: 15),
-                                Expanded(
-                                  child: Text(
-                                    labels[i],
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      color: Color.fromARGB(255, 0, 29, 29),
-                                      fontSize: 14,
+                          MergeSemantics(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 5),
+                              child: Row(
+                                children: [
+                                  icons[i],
+                                  const SizedBox(width: 15),
+                                  Expanded(
+                                    child: Text(
+                                      labels[i],
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        color: Color.fromARGB(255, 0, 29, 29),
+                                        fontSize: 14,
+                                      ),
                                     ),
                                   ),
-                                ),
-                                if (me.canManageSellers &&
-                                    !isStructureAdmin &&
-                                    i < sellerRights.length)
-                                  Checkbox(
-                                    value: sellerRights[i],
-                                    activeColor: const Color(0xff204550),
-                                    visualDensity: const VisualDensity(
-                                      horizontal: -4,
-                                      vertical: -4,
-                                    ),
-                                    onChanged: (value) async {
-                                      final rightsUpdatedMsg =
-                                          AppLocalizations.of(context)!
-                                              .paiementRightsUpdated;
-                                      final rightsUpdateErrorMsg =
-                                          AppLocalizations.of(context)!
-                                              .paiementRightsUpdateError;
-                                      final value = await sellerStoreNotifier
-                                          .updateStoreSeller(
-                                            storeSeller.copyWith(
-                                              canBank: i == 0
-                                                  ? !sellerRights[0]
-                                                  : sellerRights[0],
-                                              canSeeHistory: i == 1
-                                                  ? !sellerRights[1]
-                                                  : sellerRights[1],
-                                              canCancel: i == 2
-                                                  ? !sellerRights[2]
-                                                  : sellerRights[2],
-                                              canManageSellers: i == 3
-                                                  ? !sellerRights[3]
-                                                  : sellerRights[3],
-                                              canManageEvents: i == 4
-                                                  ? !sellerRights[4]
-                                                  : sellerRights[4],
-                                            ),
+                                  if (me.canManageSellers &&
+                                      !isStructureAdmin &&
+                                      i < sellerRights.length)
+                                    Checkbox(
+                                      value: sellerRights[i],
+                                      activeColor: const Color(0xff204550),
+                                      visualDensity: const VisualDensity(
+                                        horizontal: -4,
+                                        vertical: -4,
+                                      ),
+                                      onChanged: (value) async {
+                                        final rightsUpdatedMsg =
+                                            AppLocalizations.of(context)!
+                                                .paiementRightsUpdated;
+                                        final rightsUpdateErrorMsg =
+                                            AppLocalizations.of(context)!
+                                                .paiementRightsUpdateError;
+                                        final value = await sellerStoreNotifier
+                                            .updateStoreSeller(
+                                              storeSeller.copyWith(
+                                                canBank: i == 0
+                                                    ? !sellerRights[0]
+                                                    : sellerRights[0],
+                                                canSeeHistory: i == 1
+                                                    ? !sellerRights[1]
+                                                    : sellerRights[1],
+                                                canCancel: i == 2
+                                                    ? !sellerRights[2]
+                                                    : sellerRights[2],
+                                                canManageSellers: i == 3
+                                                    ? !sellerRights[3]
+                                                    : sellerRights[3],
+                                                canManageEvents: i == 4
+                                                    ? !sellerRights[4]
+                                                    : sellerRights[4],
+                                              ),
+                                            );
+                                        if (value) {
+                                          displayToastWithContext(
+                                            TypeMsg.msg,
+                                            rightsUpdatedMsg,
                                           );
-                                      if (value) {
-                                        displayToastWithContext(
-                                          TypeMsg.msg,
-                                          rightsUpdatedMsg,
-                                        );
-                                        sellerRights[i] = !sellerRights[i];
-                                        if (context.mounted) {
-                                          Navigator.pop(context);
+                                          if (storeSeller.userId == me.userId) {
+                                            // What I can do in this store is
+                                            // read from my stores.
+                                            myStoresNotifier.getMyStores();
+                                          }
+                                          sellerRights[i] = !sellerRights[i];
+                                          if (context.mounted) {
+                                            Navigator.pop(context);
+                                          }
+                                        } else {
+                                          displayToastWithContext(
+                                            TypeMsg.error,
+                                            rightsUpdateErrorMsg,
+                                          );
                                         }
-                                      } else {
-                                        displayToastWithContext(
-                                          TypeMsg.error,
-                                          rightsUpdateErrorMsg,
-                                        );
-                                      }
-                                    },
-                                  ),
-                              ],
+                                      },
+                                    ),
+                                ],
+                              ),
                             ),
                           ),
                       if (me.canManageSellers && !isStructureAdmin)
@@ -216,7 +225,7 @@ class SellerRightCard extends ConsumerWidget {
                               context: context,
                               builder: (context) => CustomDialogBox(
                                 title: AppLocalizations.of(context)!
-                                    .paiementDeleteStore,
+                                    .paiementDeleteSeller,
                                 descriptions: AppLocalizations.of(context)!
                                     .paiementDeleteSellerDescription,
                                 onYes: () async {
@@ -308,7 +317,10 @@ class SellerRightCard extends ConsumerWidget {
                 children: List.generate(rightsIcons.length, (index) {
                   return Positioned(
                     left: (icons.length - rightsIcons.length + index) * 25,
-                    child: rightsIcons[index],
+                    child: Semantics(
+                      label: rightsLabel[index],
+                      child: rightsIcons[index],
+                    ),
                   );
                 }),
               ),

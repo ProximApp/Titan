@@ -42,6 +42,7 @@ class StoreStatsPage extends ConsumerWidget {
                 SummaryCard(history: sortedByDate),
                 const SizedBox(height: 20),
                 StoreTransactionsDetail(history: sortedByDate),
+                const SizedBox(height: 100),
               ],
             );
           },

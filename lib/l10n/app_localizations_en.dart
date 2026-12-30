@@ -10,34 +10,86 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get dateToday => 'Today';
-
-  @override
-  String get dateYesterday => 'Yesterday';
-
-  @override
-  String get dateTomorrow => 'Tomorrow';
-
-  @override
-  String get dateAt => 'at';
-
-  @override
-  String get dateFrom => 'from';
-
-  @override
-  String get dateTo => 'to';
-
-  @override
-  String get dateBetweenDays => 'to';
-
-  @override
   String get dateStarting => 'Starting';
 
   @override
-  String get dateLast => 'Last';
+  String newsDateAt(String day, String date, String time) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'today': 'today',
+      'yesterday': 'yesterday',
+      'tomorrow': 'tomorrow',
+      'lastWeekday': 'last $date',
+      'other': '$date',
+    });
+    return '$_temp0 at $time';
+  }
 
   @override
-  String get dateUntil => 'Until';
+  String newsDateAllDay(String day, String date) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'today': 'today',
+      'yesterday': 'yesterday',
+      'tomorrow': 'tomorrow',
+      'lastWeekday': 'last $date',
+      'other': '$date',
+    });
+    return '$_temp0, all day';
+  }
+
+  @override
+  String newsDateUntil(String day, String date, String time) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'today': 'today',
+      'yesterday': 'yesterday',
+      'tomorrow': 'tomorrow',
+      'lastWeekday': 'last $date',
+      'other': '$date',
+    });
+    return 'Until $_temp0 at $time';
+  }
+
+  @override
+  String newsDateSameDay(
+    String day,
+    String date,
+    String startTime,
+    String endTime,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'today': 'today',
+      'yesterday': 'yesterday',
+      'tomorrow': 'tomorrow',
+      'lastWeekday': 'last $date',
+      'other': '$date',
+    });
+    return '$_temp0 from $startTime to $endTime';
+  }
+
+  @override
+  String newsDateRange(
+    String startDay,
+    String startDate,
+    String startTime,
+    String endDay,
+    String endDate,
+    String endTime,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(startDay, {
+      'today': 'today',
+      'yesterday': 'yesterday',
+      'tomorrow': 'tomorrow',
+      'lastWeekday': 'last $startDate',
+      'other': '$startDate',
+    });
+    String _temp1 = intl.Intl.selectLogic(endDay, {
+      'today': 'today',
+      'yesterday': 'yesterday',
+      'tomorrow': 'tomorrow',
+      'lastWeekday': 'last $endDate',
+      'other': '$endDate',
+    });
+    return 'From $_temp0 at $startTime to $_temp1 at $endTime';
+  }
 
   @override
   String get feedFilterAll => 'All';
@@ -77,6 +129,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get feedSGExternalLink => 'SG External link';
+
+  @override
+  String get feedInvalidExternalLink =>
+      'The link must start with http:// or https://';
 
   @override
   String get feedCreateEvent => 'Create an event';
@@ -125,6 +181,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get feedEditEvent => 'Edit event';
+
+  @override
+  String get feedEditNeedsApproval =>
+      'Once edited, this event leaves the feed until it is approved again';
 
   @override
   String get feedManageAssociationEvents => 'Manage association events';
@@ -2420,6 +2480,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your app version is too old.\n\nPlease update the app.';
 
   @override
+  String get othersTooOldWebVersion =>
+      'This page is too old.\n\nPlease reload it to get the latest version.';
+
+  @override
+  String get othersReload => 'Reload';
+
+  @override
   String othersUnableToConnectToServer(String url) {
     return 'Unable to connect to the server: $url';
   }
@@ -2525,6 +2592,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paiementConfirmPayment => 'Confirm Payment';
 
   @override
+  String get paiementConfirmOnRegisteredPhone =>
+      'To confirm this payment, open the app on a registered phone';
+
+  @override
+  String get paiementRegisterDeviceToConfirm =>
+      'To confirm this payment, first register this device from the devices page';
+
+  @override
   String get paiementConfirmYourPurchase => 'Confirm your purchase';
 
   @override
@@ -2558,6 +2633,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paiementDeleteStoreError => 'Unable to delete the store';
+
+  @override
+  String get paiementStoreNameTaken => 'A store with this name already exists';
+
+  @override
+  String get paiementStoreAssociationTaken =>
+      'This association already has a store';
+
+  @override
+  String get paiementStoreHasHistory =>
+      'This store has a history and can no longer be deleted';
 
   @override
   String get paiementDeleteSuccessfully => 'Successfully deleted';
@@ -2651,6 +2737,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get paiementInvoiceCreatedSuccessfully =>
       'Invoice created successfully';
+
+  @override
+  String get paiementInvoiceCreationError => 'Error while creating the invoice';
 
   @override
   String get paiementInvoices => 'Invoices';
@@ -4434,6 +4523,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get toolDateRequired => 'Date required';
 
   @override
+  String get toolRequiredField => 'This field is required';
+
+  @override
   String get toolInvalidNumber => 'Invalid number';
 
   @override
@@ -4716,6 +4808,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ticketsStartDateRequired => 'Start date is required';
 
   @override
+  String get ticketsCloseBeforeOpening =>
+      'The closing date must be after the opening date';
+
+  @override
   String get ticketsCategoriesRequired => 'At least one category is required';
 
   @override
@@ -4743,6 +4839,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ticketsAnswerTypeNumber => 'Number';
+
+  @override
+  String get ticketsWholeNumberRequired => 'Enter a whole number';
 
   @override
   String get ticketsAnswerTypeBoolean => 'Yes/No';
@@ -4802,6 +4901,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ticketsCategoryLabel => 'Category';
 
   @override
+  String get ticketsMembersOnly => 'Members only';
+
+  @override
   String get ticketsSessionLabel => 'Session (time)';
 
   @override
@@ -4851,6 +4953,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ticketsMyTickets => 'My tickets';
 
   @override
+  String get ticketsOpenTicketings => 'Open ticketings';
+
+  @override
+  String get ticketsNoOpenTicketing => 'No ticketing is open right now';
+
+  @override
+  String get ticketsOpenTicketingsError =>
+      'The open ticketings could not be loaded';
+
+  @override
+  String ticketsClosesOn(String date) {
+    return 'Closes on $date';
+  }
+
+  @override
   String get ticketsNoTicketsSubtitle => 'Book your seat for an event!';
 
   @override
@@ -4867,6 +4984,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ticketsSessionSoldOut => 'This session is sold out';
+
+  @override
+  String get ticketsCategorySoldOut => 'This category is sold out';
+
+  @override
+  String get ticketsMembershipRequired =>
+      'You need to be a member to choose this category';
+
+  @override
+  String get ticketsSalesClosed => 'This ticketing is closed';
+
+  @override
+  String get ticketsSalesNotOpenYet => 'This ticketing is not open yet';
+
+  @override
+  String get ticketsNoLongerAvailable => 'This choice is no longer available';
+
+  @override
+  String get ticketsBookError => 'The booking failed, please try again';
 
   @override
   String get ticketsOfferTicket => 'Transfer this ticket';
@@ -5056,6 +5192,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ticketsValid => 'Valid';
 
   @override
+  String get ticketsUsed => 'Used';
+
+  @override
   String get ticketsSoldOut => 'Sold out';
 
   @override
@@ -5063,23 +5202,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ticketsStatistics => 'Statistics';
-
-  @override
-  String get ticketsCancelEvent => 'Cancel event';
-
-  @override
-  String get ticketsCancelEventConfirm => 'Cancel this event?';
-
-  @override
-  String get ticketsCancelEventDescription =>
-      'Attendees will be notified and their tickets refunded.';
-
-  @override
-  String get ticketsCancelEventSuccess => 'Event cancelled';
-
-  @override
-  String get ticketsCancelEventUnavailable =>
-      'Cancellation is not available yet';
 
   @override
   String get ticketsDateNotSet => 'Not set';

@@ -18,8 +18,10 @@ import 'package:titan/generated/openapi.swagger.dart';
 import 'package:titan/tickets/adapters/category.dart';
 import 'package:titan/tickets/providers/checkout_provider.dart';
 import 'package:titan/tickets/providers/ticket_event_provider.dart';
+import 'package:titan/tickets/providers/tickets_on_back_provider.dart';
 import 'package:titan/tickets/providers/user_tickets_provider.dart';
 import 'package:titan/tickets/router.dart';
+import 'package:titan/tickets/tools/open_booking.dart';
 import 'package:titan/tickets/tools/prices.dart';
 import 'package:titan/tickets/ui/components/sold_out_badge.dart';
 import 'package:titan/tickets/ui/tickets_module.dart';
@@ -63,7 +65,26 @@ class BookTicketPage extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final pathForwarding = ref.watch(pathForwardingProvider);
-    final ticketEventId = pathForwarding.queryParameters?['ticketEventId'];
+    final onBack = ref.watch(ticketsOnBackProvider);
+    final onBackNotifier = ref.read(ticketsOnBackProvider.notifier);
+    // The way back only holds for this booking: left through the navbar, the
+    // next pages of the module would otherwise lead back to the feed. The tree
+    // is being built when the page is disposed, hence the microtask.
+    useEffect(() {
+      if (onBack == null) return null;
+      return () => Future.microtask(() => onBackNotifier.forget(onBack));
+    }, [onBack]);
+
+    // The address comes first: the forwarded event may be a former one. It is
+    // kept, as the address already changed when the page is being left.
+    final addressEventId = useRef<String?>(null);
+    final addressParam = QR.params[ticketEventIdParam]?.toString();
+    if (addressParam != null && addressParam.isNotEmpty) {
+      addressEventId.value = addressParam;
+    }
+    final ticketEventId =
+        addressEventId.value ??
+        pathForwarding.queryParameters?[ticketEventIdParam];
     final l10n = AppLocalizations.of(context)!;
     if (ticketEventId == null || ticketEventId.isEmpty) {
       return TicketTemplate(
@@ -97,7 +118,8 @@ class _TicketEventContent extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final timeFormat = DateFormat.Hm('fr');
+    final locale = Localizations.localeOf(context).toString();
+    final sessionDateFormat = DateFormat.yMMMEd(locale).add_Hm();
 
     final selectedCategory = useState<CategoryPublic?>(null);
     final selectedSession = useState<SessionPublic?>(null);
@@ -325,19 +347,19 @@ class _TicketEventContent extends HookConsumerWidget {
       } else if (checkoutState.error != null) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (context.mounted) {
-            // Map translation keys to localized messages
-            String errorMessage;
-            switch (checkoutState.error) {
-              case 'ticketsSessionSoldOut':
-                errorMessage = l10n.ticketsSessionSoldOut;
-                break;
-              case 'paiementHelloAssoUnavailable':
-                errorMessage = l10n.paiementHelloAssoUnavailable;
-                break;
-              default:
-                errorMessage = checkoutState.error!;
-            }
-            displayToast(context, TypeMsg.error, errorMessage);
+            displayToast(context, TypeMsg.error, switch (checkoutState.error!) {
+              CheckoutError.membershipRequired =>
+                l10n.ticketsMembershipRequired,
+              CheckoutError.eventSoldOut => l10n.ticketsEventSoldOut,
+              CheckoutError.categorySoldOut => l10n.ticketsCategorySoldOut,
+              CheckoutError.sessionSoldOut => l10n.ticketsSessionSoldOut,
+              CheckoutError.closed => l10n.ticketsSalesClosed,
+              CheckoutError.notOpenYet => l10n.ticketsSalesNotOpenYet,
+              CheckoutError.disabled => l10n.ticketsNoLongerAvailable,
+              CheckoutError.helloAssoUnavailable =>
+                l10n.paiementHelloAssoUnavailable,
+              CheckoutError.unknown => l10n.ticketsBookError,
+            });
           }
           // Reset after showing error
           ref.read(checkoutProvider.notifier).reset();
@@ -476,18 +498,36 @@ class _TicketEventContent extends HookConsumerWidget {
                                       ),
                                       const SizedBox(width: 12),
                                       Expanded(
-                                        child: Text(
-                                          category.name.trim(),
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodyMedium
-                                              ?.copyWith(
-                                                color:
-                                                    ColorConstants.onTertiary,
-                                                fontWeight: isSelected
-                                                    ? FontWeight.w600
-                                                    : FontWeight.normal,
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              category.name.trim(),
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .bodyMedium
+                                                  ?.copyWith(
+                                                    color: ColorConstants
+                                                        .onTertiary,
+                                                    fontWeight: isSelected
+                                                        ? FontWeight.w600
+                                                        : FontWeight.normal,
+                                                  ),
+                                            ),
+                                            if (category.requiredMembership !=
+                                                null)
+                                              Text(
+                                                l10n.ticketsMembersOnly,
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .bodySmall
+                                                    ?.copyWith(
+                                                      color: ColorConstants
+                                                          .secondary,
+                                                    ),
                                               ),
+                                          ],
                                         ),
                                       ),
                                       if (isCategorySoldOut) ...[
@@ -525,7 +565,7 @@ class _TicketEventContent extends HookConsumerWidget {
                               selectedSession.value?.id == session.id;
                           final isSessionSoldOut =
                               session.soldOut || isEventSoldOut;
-                          final sessionTime = timeFormat.format(
+                          final sessionDate = sessionDateFormat.format(
                             session.startDatetime,
                           );
                           return Padding(
@@ -572,7 +612,7 @@ class _TicketEventContent extends HookConsumerWidget {
                                       const SizedBox(width: 12),
                                       Expanded(
                                         child: Text(
-                                          '${session.name.trim()} - $sessionTime',
+                                          '${session.name.trim()} - $sessionDate',
                                           style: Theme.of(context)
                                               .textTheme
                                               .bodyMedium
@@ -1031,14 +1071,18 @@ class _QuestionAnswerField extends StatelessWidget {
             if (isRequired && (val == null || val.trim().isEmpty)) {
               return l10n.ticketsQuestionRequiredLabel;
             }
-            if (val != null && val.isNotEmpty && num.tryParse(val) == null) {
-              return l10n.toolInvalidNumber;
+            if (val != null &&
+                val.isNotEmpty &&
+                int.tryParse(val, radix: 10) == null) {
+              return l10n.ticketsWholeNumberRequired;
             }
             return null;
           },
           decoration: _answerDecoration(l10n.ticketsAnswerTypeNumber),
           onChanged: (val) => onChanged(
-            val.isEmpty ? null : num.tryParse(val) ?? _unreadableAnswer,
+            val.isEmpty
+                ? null
+                : int.tryParse(val, radix: 10) ?? _unreadableAnswer,
           ),
         );
 
