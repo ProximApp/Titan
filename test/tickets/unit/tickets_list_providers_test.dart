@@ -260,28 +260,38 @@ void main() {
         expect(result.value, events);
       });
 
-      test('createTicketEvent adds the converted event to the list', () async {
-        final eventAdmin = EventAdmin.empty().copyWith(
-          id: 'event-1',
-          name: 'Gala',
-          storeId: 'store-1',
-          openDatetime: DateTime(2100),
-        );
-        when(
-          () => mockRepository.ticketsAdminEventsPost(body: any(named: 'body')),
-        ).thenAnswer(
-          (_) async => chopper.Response(http.Response('body', 201), eventAdmin),
-        );
+      test(
+        'createTicketEvent reloads the list after a successful POST',
+        () async {
+          final eventAdmin = EventAdmin.empty().copyWith(
+            id: 'event-1',
+            name: 'Gala',
+            storeId: 'store-1',
+            openDatetime: DateTime(2100),
+          );
+          when(
+            () =>
+                mockRepository.ticketsAdminEventsPost(body: any(named: 'body')),
+          ).thenAnswer(
+            (_) async =>
+                chopper.Response(http.Response('body', 201), eventAdmin),
+          );
+          when(() => mockRepository.ticketsEventsGet()).thenAnswer(
+            (_) async => chopper.Response(http.Response('body', 200), [
+              eventSimple('event-1', 'Gala'),
+            ]),
+          );
 
-        final result = await notifier.createTicketEvent(
-          EventCreate.empty().copyWith(name: 'Gala', storeId: 'store-1'),
-        );
+          final result = await notifier.createTicketEvent(
+            EventCreate.empty().copyWith(name: 'Gala', storeId: 'store-1'),
+          );
 
-        // The repository answers an EventAdmin; the notifier converts it to an
-        // EventSimple before appending it, because the list holds EventSimple.
-        expect(result, isTrue);
-        expect(notifier.state.value, [eventSimple('event-1', 'Gala')]);
-      });
+          // The POST body is not recast: the list reloads from the backend.
+          expect(result, isTrue);
+          expect(notifier.state.value, [eventSimple('event-1', 'Gala')]);
+          verify(() => mockRepository.ticketsEventsGet()).called(2);
+        },
+      );
 
       test(
         'createTicketEvent fails when the backend rejects the event',
