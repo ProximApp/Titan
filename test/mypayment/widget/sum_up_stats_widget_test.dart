@@ -198,6 +198,64 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  /// The page shown, whose two charts are the received then the spent side.
+  double? shownPage(WidgetTester tester) =>
+      tester.widget<PageView>(find.byType(PageView)).controller!.page;
+
+  testWidgets('a month without income opens on the spendings', (tester) async {
+    final now = DateTime.now();
+    final purchase = history(
+      status: TransactionStatus.confirmed,
+      type: HistoryType.directTransaction,
+      direction: HistoryDirection.debited,
+      creation: now,
+      total: 1234,
+    );
+    final topUp = history(
+      status: TransactionStatus.confirmed,
+      type: HistoryType.directTransfer,
+      creation: now,
+      total: 500,
+    );
+    final container = containerWith(const []);
+    final notifier = container.read(myHistoryProvider.notifier);
+    notifier.state = const AsyncValue.loading();
+    await scaffold.pumpWidgetApp(
+      tester,
+      SumUpChart(currentMonth: DateTime(now.year, now.month)),
+      container,
+    );
+
+    notifier.state = AsyncValue.data([purchase]);
+    await pumpFrames(tester);
+    expect(shownPage(tester), 1);
+
+    // A refresh does not change the page being read.
+    notifier.state = AsyncValue.data([purchase, topUp]);
+    await pumpFrames(tester);
+    expect(shownPage(tester), 1);
+  });
+
+  testWidgets('a month with an income opens on it', (tester) async {
+    final now = DateTime.now();
+    final container = containerWith([
+      history(
+        status: TransactionStatus.confirmed,
+        type: HistoryType.directTransfer,
+        creation: now,
+        total: 500,
+      ),
+    ]);
+    await scaffold.pumpWidgetApp(
+      tester,
+      SumUpChart(currentMonth: DateTime(now.year, now.month)),
+      container,
+    );
+    await pumpFrames(tester);
+
+    expect(shownPage(tester), 0);
+  });
+
   testWidgets('an empty month shows the no-transaction message', (
     tester,
   ) async {

@@ -21,7 +21,6 @@ class SumUpChart extends HookConsumerWidget {
     final locale = ref.watch(localeProvider);
     final selected = useState(-1);
     final history = ref.watch(myHistoryProvider);
-    final pageController = usePageController();
     final selectedTransactionsNotifier = ref.read(
       selectedTransactionsProvider(currentMonth).notifier,
     );
@@ -81,103 +80,128 @@ class SumUpChart extends HookConsumerWidget {
         }
 
         return confirmedTransaction.isNotEmpty
-            ? Stack(
-                children: [
-                  SizedBox(
-                    height: 345,
-                    child: Column(
-                      children: [
-                        Expanded(
-                          child: PageView(
-                            controller: pageController,
-                            clipBehavior: Clip.none,
-                            physics: const BouncingScrollPhysics(),
-                            children: [
-                              TransactionChart(
-                                currentMonth: currentMonth,
-                                transactionPerStore:
-                                    creditedTransactionPerStore,
-                              ),
-                              TransactionChart(
-                                currentMonth: currentMonth,
-                                transactionPerStore: transactionPerStore,
-                              ),
-                            ],
-                          ),
-                        ),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            // Its own widget, as the page to open on is only known once the
+            // history is loaded.
+            ? HookBuilder(
+                builder: (context) {
+                  final pageController = usePageController(
+                    initialPage: creditedTransactionPerStore.isEmpty ? 1 : 0,
+                  );
+                  return Stack(
+                    children: [
+                      SizedBox(
+                        height: 345,
+                        child: Column(
                           children: [
-                            GestureDetector(
-                              onTap: () {
-                                selected.value = -1;
-                                selectedTransactionsNotifier
-                                    .updateSelectedTransactions(
-                                      confirmedTransaction.toList(),
-                                    );
-                                pageController.animateToPage(
-                                  0,
-                                  duration: const Duration(milliseconds: 500),
-                                  curve: Curves.decelerate,
-                                );
-                              },
-                              child: MonthSectionSummary(
-                                title: AppLocalizations.of(context)!
-                                    .paiementReceived,
-                                amount: formatter.format(transferTotal / 100),
-                                color: const Color.fromARGB(255, 255, 119, 7),
-                                darkColor: const Color.fromARGB(
-                                  255,
-                                  230,
-                                  103,
-                                  0,
-                                ),
-                                shadowColor: const Color.fromARGB(
-                                  255,
-                                  97,
-                                  44,
-                                  0,
-                                ).withValues(alpha: 0.2),
+                            Expanded(
+                              child: PageView(
+                                controller: pageController,
+                                clipBehavior: Clip.none,
+                                physics: const BouncingScrollPhysics(),
+                                children: [
+                                  TransactionChart(
+                                    currentMonth: currentMonth,
+                                    transactionPerStore:
+                                        creditedTransactionPerStore,
+                                  ),
+                                  TransactionChart(
+                                    currentMonth: currentMonth,
+                                    transactionPerStore: transactionPerStore,
+                                  ),
+                                ],
                               ),
                             ),
-                            GestureDetector(
-                              onTap: () {
-                                selected.value = -1;
-                                selectedTransactionsNotifier
-                                    .updateSelectedTransactions(
-                                      confirmedTransaction.toList(),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                              children: [
+                                GestureDetector(
+                                  onTap: () {
+                                    selected.value = -1;
+                                    selectedTransactionsNotifier
+                                        .updateSelectedTransactions(
+                                          confirmedTransaction.toList(),
+                                        );
+                                    pageController.animateToPage(
+                                      0,
+                                      duration: const Duration(
+                                        milliseconds: 500,
+                                      ),
+                                      curve: Curves.decelerate,
                                     );
-                                pageController.animateToPage(
-                                  1,
-                                  duration: const Duration(milliseconds: 500),
-                                  curve: Curves.decelerate,
-                                );
-                              },
-                              child: MonthSectionSummary(
-                                title: AppLocalizations.of(context)!
-                                    .paiementSpent,
-                                amount: formatter.format(total / 100),
-                                color: const Color.fromARGB(255, 1, 127, 128),
-                                darkColor: const Color.fromARGB(
-                                  255,
-                                  0,
-                                  102,
-                                  103,
+                                  },
+                                  child: MonthSectionSummary(
+                                    title: AppLocalizations.of(context)!
+                                        .paiementReceived,
+                                    amount: formatter.format(
+                                      transferTotal / 100,
+                                    ),
+                                    color: const Color.fromARGB(
+                                      255,
+                                      255,
+                                      119,
+                                      7,
+                                    ),
+                                    darkColor: const Color.fromARGB(
+                                      255,
+                                      230,
+                                      103,
+                                      0,
+                                    ),
+                                    shadowColor: const Color.fromARGB(
+                                      255,
+                                      97,
+                                      44,
+                                      0,
+                                    ).withValues(alpha: 0.2),
+                                  ),
                                 ),
-                                shadowColor: const Color.fromARGB(
-                                  255,
-                                  0,
-                                  44,
-                                  45,
-                                ).withValues(alpha: 0.3),
-                              ),
+                                GestureDetector(
+                                  onTap: () {
+                                    selected.value = -1;
+                                    selectedTransactionsNotifier
+                                        .updateSelectedTransactions(
+                                          confirmedTransaction.toList(),
+                                        );
+                                    pageController.animateToPage(
+                                      1,
+                                      duration: const Duration(
+                                        milliseconds: 500,
+                                      ),
+                                      curve: Curves.decelerate,
+                                    );
+                                  },
+                                  child: MonthSectionSummary(
+                                    title: AppLocalizations.of(context)!
+                                        .paiementSpent,
+                                    amount: formatter.format(total / 100),
+                                    color: const Color.fromARGB(
+                                      255,
+                                      1,
+                                      127,
+                                      128,
+                                    ),
+                                    darkColor: const Color.fromARGB(
+                                      255,
+                                      0,
+                                      102,
+                                      103,
+                                    ),
+                                    shadowColor: const Color.fromARGB(
+                                      255,
+                                      0,
+                                      44,
+                                      45,
+                                    ).withValues(alpha: 0.3),
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
-                      ],
-                    ),
-                  ),
-                ],
+                      ),
+                    ],
+                  );
+                },
               )
             : Container(
                 height: 300,
