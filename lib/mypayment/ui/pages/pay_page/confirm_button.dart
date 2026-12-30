@@ -13,6 +13,7 @@ import 'package:titan/mypayment/providers/my_wallet_provider.dart';
 import 'package:titan/mypayment/providers/pay_amount_provider.dart';
 import 'package:titan/mypayment/ui/pages/pay_page/info_card.dart';
 import 'package:titan/mypayment/ui/pages/pay_page/qr_code.dart';
+import 'package:titan/tools/amount.dart';
 import 'package:titan/tools/functions.dart';
 import 'package:titan/tools/providers/locale_notifier.dart';
 import 'package:titan/tools/ui/layouts/add_edit_button_layout.dart';
@@ -40,11 +41,9 @@ class ConfirmButton extends ConsumerWidget {
       data: (wallet) => wallet.balance,
     );
 
-    final amount = payAmount.isNotEmpty
-        ? double.parse(payAmount.replaceAll(',', '.'))
-        : 0.0;
+    final amountInCents = parseEurosToCents(payAmount) ?? 0;
 
-    final enabled = amount > 0 && amount * 100 <= myWalletBalance;
+    final enabled = amountInCents > 0 && amountInCents <= myWalletBalance;
 
     final formatter = NumberFormat.currency(
       locale: locale.toString(),
