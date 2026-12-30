@@ -306,4 +306,20 @@ void main() {
     );
     await scaffold.drainToast(tester);
   });
+
+  testWidgets('a row renamed with spaces blocks the save', (tester) async {
+    await pumpEdit(scaffold, tester, sellerContainer(scaffold), eventFixture());
+    await scrollTo(tester, field('Category 1'));
+    await tester.enterText(field('Category 1'), '  ');
+    await save(tester);
+
+    expect(find.text('Please enter a value'), findsOneWidget);
+    verifyNever(
+      () => scaffold.repository.ticketsAdminEventsEventIdPatch(
+        eventId: any(named: 'eventId'),
+        body: any(named: 'body'),
+      ),
+    );
+    await scaffold.drainToast(tester);
+  });
 }

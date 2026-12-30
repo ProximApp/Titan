@@ -13,6 +13,7 @@ import 'package:titan/tickets/adapters/ticket_event.dart';
 import 'package:titan/tickets/providers/selected_ticket_event_provider.dart';
 import 'package:titan/tickets/providers/ticket_event_list_provider.dart';
 import 'package:titan/tickets/providers/ticket_event_provider.dart';
+import 'package:titan/tickets/tools/names.dart';
 import 'package:titan/tickets/tools/prices.dart';
 import 'package:titan/tickets/ui/components/edit_ticket_event_helpers.dart';
 import 'package:titan/tickets/ui/components/read_only_banner.dart';
@@ -435,11 +436,6 @@ class _EditTicketEventForm extends HookConsumerWidget {
   }
 }
 
-/// TextEntry only refuses an empty value, and a name made of spaces is trimmed
-/// to one before being sent.
-String? _blankError(AppLocalizations l10n, String value) =>
-    value.trim().isEmpty ? l10n.othersNoValue : null;
-
 // ── Edit Categories Section ──────────────────────────────────────────────────
 
 class _EditCategoriesSection extends ConsumerWidget {
@@ -577,6 +573,7 @@ class _CategoryRow extends HookWidget {
                   label: l10n.ticketsTariffLabel(index + 1),
                   controller: nameController,
                   noValueError: l10n.othersNoValue,
+                  validator: (value) => blankNameError(l10n, value),
                   enabled: !locked,
                   onChanged: (value) =>
                       onChanged(category.copyWith(name: value)),
@@ -691,7 +688,7 @@ class _AddCategoryModal extends HookWidget {
               label: l10n.ticketsTariffLabel(tariffIndex),
               controller: nameController,
               noValueError: l10n.othersNoValue,
-              validator: (value) => _blankError(l10n, value),
+              validator: (value) => blankNameError(l10n, value),
               onChanged: (_) {},
             ),
             const SizedBox(height: 8),
@@ -883,6 +880,7 @@ class _SessionRow extends HookWidget {
                   label: l10n.ticketsSessionLabelNumbered(index + 1),
                   controller: nameController,
                   noValueError: l10n.othersNoValue,
+                  validator: (value) => blankNameError(l10n, value),
                   enabled: !locked,
                   onChanged: (value) =>
                       onChanged(session.copyWith(name: value)),
@@ -999,7 +997,7 @@ class _AddSessionModal extends HookWidget {
               label: l10n.ticketsSessionLabelNumbered(sessionIndex),
               controller: nameController,
               noValueError: l10n.othersNoValue,
-              validator: (value) => _blankError(l10n, value),
+              validator: (value) => blankNameError(l10n, value),
               onChanged: (_) {},
             ),
             const SizedBox(height: 8),
@@ -1207,6 +1205,7 @@ class _QuestionRow extends HookWidget {
                       label: l10n.ticketsQuestionLabel(index + 1),
                       controller: textController,
                       noValueError: l10n.othersNoValue,
+                      validator: (value) => blankNameError(l10n, value),
                       enabled: !locked,
                       onChanged: (value) =>
                           onChanged(question.copyWith(question: value)),
@@ -1358,7 +1357,7 @@ class _AddQuestionModal extends HookWidget {
               label: l10n.ticketsQuestionLabel(questionIndex),
               controller: textController,
               noValueError: l10n.othersNoValue,
-              validator: (value) => _blankError(l10n, value),
+              validator: (value) => blankNameError(l10n, value),
               onChanged: (_) {},
             ),
             const SizedBox(height: 8),

@@ -415,4 +415,21 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
     await tester.pump();
   });
+
+  testWidgets('names made of spaces are refused', (tester) async {
+    await pumpCreate(tester, sellerContainer());
+    await fillForm(tester, price: '5');
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(4), '  ');
+    await tester.enterText(fields.at(6), '  ');
+    await tapSave(tester);
+
+    expect(find.text('Please enter a value'), findsNWidgets(2));
+    verifyNever(
+      () =>
+          scaffold.repository.ticketsAdminEventsPost(body: any(named: 'body')),
+    );
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump();
+  });
 }

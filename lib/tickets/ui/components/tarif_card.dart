@@ -3,6 +3,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:titan/tools/ui/heroicons.dart';
 import 'package:titan/l10n/app_localizations.dart';
 import 'package:titan/generated/openapi.swagger.dart';
+import 'package:titan/tickets/tools/names.dart';
 import 'package:titan/tickets/tools/prices.dart';
 import 'package:titan/tools/amount.dart';
 import 'package:titan/tools/constants.dart';
@@ -68,6 +69,7 @@ class TarifCard extends HookWidget {
                         label: l10n.ticketsTariffLabel(i + 1),
                         controller: entries.value[i]['label']!,
                         noValueError: l10n.othersNoValue,
+                        validator: (value) => blankNameError(l10n, value),
                         textCapitalization: TextCapitalization.sentences,
                         onChanged: (_) => notify(),
                       ),
