@@ -4803,6 +4803,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ticketsAnswerTypeNumber => 'Nombre';
 
   @override
+  String get ticketsWholeNumberRequired => 'Saisissez un nombre entier';
+
+  @override
   String get ticketsAnswerTypeBoolean => 'Oui/Non';
 
   @override

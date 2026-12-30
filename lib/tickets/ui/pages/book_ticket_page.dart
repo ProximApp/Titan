@@ -1053,14 +1053,18 @@ class _QuestionAnswerField extends StatelessWidget {
             if (isRequired && (val == null || val.trim().isEmpty)) {
               return l10n.ticketsQuestionRequiredLabel;
             }
-            if (val != null && val.isNotEmpty && num.tryParse(val) == null) {
-              return l10n.toolInvalidNumber;
+            if (val != null &&
+                val.isNotEmpty &&
+                int.tryParse(val, radix: 10) == null) {
+              return l10n.ticketsWholeNumberRequired;
             }
             return null;
           },
           decoration: _answerDecoration(l10n.ticketsAnswerTypeNumber),
           onChanged: (val) => onChanged(
-            val.isEmpty ? null : num.tryParse(val) ?? _unreadableAnswer,
+            val.isEmpty
+                ? null
+                : int.tryParse(val, radix: 10) ?? _unreadableAnswer,
           ),
         );
 

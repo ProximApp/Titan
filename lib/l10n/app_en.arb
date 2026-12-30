@@ -1749,6 +1749,7 @@
   "ticketsQuestionTypeLabel": "Answer type",
   "ticketsAnswerTypeText": "Text",
   "ticketsAnswerTypeNumber": "Number",
+  "ticketsWholeNumberRequired": "Enter a whole number",
   "ticketsAnswerTypeBoolean": "Yes/No",
   "ticketsQuestionRequiredLabel": "Required",
   "ticketsEditTitle": "Edit ticketing",

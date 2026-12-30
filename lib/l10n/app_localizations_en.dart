@@ -4745,6 +4745,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ticketsAnswerTypeNumber => 'Number';
 
   @override
+  String get ticketsWholeNumberRequired => 'Enter a whole number';
+
+  @override
   String get ticketsAnswerTypeBoolean => 'Yes/No';
 
   @override

@@ -1757,6 +1757,7 @@
   "ticketsQuestionTypeLabel": "Type de réponse",
   "ticketsAnswerTypeText": "Texte",
   "ticketsAnswerTypeNumber": "Nombre",
+  "ticketsWholeNumberRequired": "Saisissez un nombre entier",
   "ticketsAnswerTypeBoolean": "Oui/Non",
   "ticketsQuestionRequiredLabel": "Obligatoire",
   "ticketsEditTitle": "Modifier la billetterie",

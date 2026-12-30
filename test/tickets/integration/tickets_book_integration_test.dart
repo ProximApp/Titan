@@ -281,23 +281,35 @@ void main() {
     await tester.pump();
   });
 
-  testWidgets('a non-numeric answer to a number question is rejected', (
-    tester,
-  ) async {
+  testWidgets('only whole numbers answer a number question', (tester) async {
     await pumpBook(tester);
+    await tester.tap(find.text('Normal'));
+    await settle(tester, frames: 6);
+    final bookButton = find.widgetWithText(ElevatedButton, 'Book');
 
     // The number question is the page's LAST text field (text, boolean radio,
     // then number), and its validator runs on user interaction.
-    await tester.enterText(find.byType(TextFormField).last, 'twelve');
-    await settle(tester, frames: 6);
+    for (final (answer, isValid) in [
+      ('twelve', false),
+      ('1.5', false),
+      ('1,5', false),
+      ('0', true),
+      ('-2', true),
+    ]) {
+      await tester.enterText(find.byType(TextFormField).last, answer);
+      await settle(tester, frames: 6);
 
-    // The field says why (wording checked loosely so a copy change names
-    // itself instead of failing on a literal).
-    expect(
-      anyVisibleTextContains(tester, 'number'),
-      isTrue,
-      reason: 'validation messages on screen: ${visibleTexts(tester)}',
-    );
+      expect(
+        find.text('Enter a whole number'),
+        isValid ? findsNothing : findsOneWidget,
+        reason: answer,
+      );
+      expect(
+        tester.widget<ElevatedButton>(bookButton).onPressed != null,
+        isValid,
+        reason: answer,
+      );
+    }
     expect(tester.takeException(), isNull);
   });
 

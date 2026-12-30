@@ -9196,6 +9196,12 @@ abstract class AppLocalizations {
   /// **'Nombre'**
   String get ticketsAnswerTypeNumber;
 
+  /// No description provided for @ticketsWholeNumberRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez un nombre entier'**
+  String get ticketsWholeNumberRequired;
+
   /// No description provided for @ticketsAnswerTypeBoolean.
   ///
   /// In fr, this message translates to:
