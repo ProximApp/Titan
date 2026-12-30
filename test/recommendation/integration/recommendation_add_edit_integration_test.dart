@@ -231,6 +231,17 @@ void main() {
         capturedDeal!.description,
         'Every tuesday at Partneria, on presentation of the card.',
       );
+      // The picture follows the created deal, not the one listed before it.
+      expect(
+        verify(
+          () => scaffold.repository
+              .recommendationRecommendationsRecommendationIdPicturePost(
+                recommendationId: captureAny(named: 'recommendationId'),
+                image: any(named: 'image'),
+              ),
+        ).captured,
+        ['r-new'],
+      );
       // Back on the main page with the success toast.
       expect(find.text('Deal added'), findsOneWidget);
       // Drain the toast timer.

@@ -292,7 +292,7 @@ void main() {
   });
 
   testWidgets(
-    'a successful create uploads the poster onto the list tail and toasts',
+    'a successful create uploads the poster of the new session and toasts',
     (tester) async {
       stubSessions(sessions: [shortSession('c-1', 'Blade Runner')]);
       when(
@@ -320,12 +320,10 @@ void main() {
       verify(
         () => scaffold.repository.cinemaSessionsPost(body: any(named: 'body')),
       ).called(1);
-      // The maybeWhen closes over the list AS IT WAS AT BUILD TIME, so the
-      // logo upload targets the pre-existing tail (c-1), not the POSTed
-      // c-new — pinning the actual behaviour, not the intent.
+      // The poster follows the created session, not the one listed before it.
       verify(
         () => scaffold.repository.cinemaSessionsSessionIdPosterPost(
-          sessionId: 'c-1',
+          sessionId: 'c-new',
           image: any(named: 'image'),
         ),
       ).called(1);
