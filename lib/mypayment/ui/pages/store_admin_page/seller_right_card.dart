@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:titan/tools/ui/heroicons.dart';
 import 'package:titan/generated/openapi.models.swagger.dart';
 import 'package:titan/l10n/app_localizations.dart';
+import 'package:titan/mypayment/providers/my_stores_provider.dart';
 import 'package:titan/mypayment/providers/selected_store_provider.dart';
 import 'package:titan/mypayment/providers/store_sellers_list_provider.dart';
 import 'package:titan/tools/functions.dart';
@@ -26,6 +27,7 @@ class SellerRightCard extends ConsumerWidget {
     final sellerStoreNotifier = ref.watch(
       sellerStoreProvider(store.id).notifier,
     );
+    final myStoresNotifier = ref.read(myStoresProvider.notifier);
     final rightsIcons = [];
     final rightsLabel = [];
 
@@ -195,6 +197,11 @@ class SellerRightCard extends ConsumerWidget {
                                             TypeMsg.msg,
                                             rightsUpdatedMsg,
                                           );
+                                          if (storeSeller.userId == me.userId) {
+                                            // What I can do in this store is
+                                            // read from my stores.
+                                            myStoresNotifier.getMyStores();
+                                          }
                                           sellerRights[i] = !sellerRights[i];
                                           if (context.mounted) {
                                             Navigator.pop(context);
