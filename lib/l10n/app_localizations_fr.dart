@@ -136,7 +136,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get feedUseExistingTicketingRequiresManageEventsPermission =>
-      'Le droit « Gérer les billeteries » dans MyEmpay est requis pour utiliser cette option.';
+      'Le droit « Gérer les billetteries » dans MyEmpay est requis pour utiliser cette option.';
 
   @override
   String get feedSelectTicketing => 'Sélectionner une billetterie';
@@ -2589,7 +2589,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get paiementCanCancelTransaction => 'Peut annuler des transactions';
 
   @override
-  String get paiementCanManageEvents => 'Peut gérer les billeteries';
+  String get paiementCanManageEvents => 'Peut gérer les billetteries';
 
   @override
   String get paiementCanManageSellers => 'Peut gérer les vendeurs';
@@ -2784,7 +2784,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get paiementManagement => 'Gestion';
 
   @override
-  String get paiementManageEvents => 'Gérer les billeteries';
+  String get paiementManageEvents => 'Gérer les billetteries';
 
   @override
   String get paiementManageSellers => 'Gérer les vendeurs';
@@ -3052,7 +3052,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get paiementStoreBalance => 'Solde du magasin';
 
   @override
-  String get paiementStoreDeleted => 'Magasin supprimée';
+  String get paiementStoreDeleted => 'Magasin supprimé';
 
   @override
   String get paiementStoreName => 'Nom du magasin';
@@ -3072,11 +3072,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get paiementSuccededTransaction => 'Paiement réussi';
 
   @override
-  String get paiementSuccessfullyAddedStore => 'Magasin ajoutée avec succès';
+  String get paiementSuccessfullyAddedStore => 'Magasin ajouté avec succès';
 
   @override
-  String get paiementSuccessfullyModifiedStore =>
-      'Magasin modifiée avec succès';
+  String get paiementSuccessfullyModifiedStore => 'Magasin modifié avec succès';
 
   @override
   String get paiementThe => 'Le';
@@ -4839,7 +4838,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get ticketsManageAssociation =>
-      'Gérer les billeteries de l\'association';
+      'Gérer les billetteries de l\'association';
 
   @override
   String get ticketsTitleLabel => 'Titre de la billetterie *';
@@ -4930,7 +4929,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ticketsQuestions => 'Questions';
 
   @override
-  String get ticketsEditSuccess => 'Billeterie modifiée avec succès';
+  String get ticketsEditSuccess => 'Billetterie modifiée avec succès';
 
   @override
   String get ticketsSaveChanges => 'Enregistrer les modifications';
@@ -4942,11 +4941,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ticketsNoTickets => 'Vous n\'avez pas encore de billets';
 
   @override
-  String get ticketsNotFound => 'Billeterie non trouvée';
+  String get ticketsNotFound => 'Billetterie non trouvée';
 
   @override
   String get ticketsNoTicketingForStore =>
-      'Aucune billeterie n\'existe pour ce store';
+      'Aucune billetterie n\'existe pour ce magasin';
 
   @override
   String get ticketsBookTicket => 'Réserver un billet';
@@ -4998,7 +4997,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get ticketsReservationSuccess => 'Billeterie créée avec succès !';
+  String get ticketsReservationSuccess => 'Billetterie créée avec succès !';
 
   @override
   String get ticketsBookSuccess => 'Billet réservé !';

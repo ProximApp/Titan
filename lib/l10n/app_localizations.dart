@@ -241,7 +241,7 @@ abstract class AppLocalizations {
   /// No description provided for @feedUseExistingTicketingRequiresManageEventsPermission.
   ///
   /// In fr, this message translates to:
-  /// **'Le droit « Gérer les billeteries » dans MyEmpay est requis pour utiliser cette option.'**
+  /// **'Le droit « Gérer les billetteries » dans MyEmpay est requis pour utiliser cette option.'**
   String get feedUseExistingTicketingRequiresManageEventsPermission;
 
   /// No description provided for @feedSelectTicketing.
@@ -4945,7 +4945,7 @@ abstract class AppLocalizations {
   /// No description provided for @paiementCanManageEvents.
   ///
   /// In fr, this message translates to:
-  /// **'Peut gérer les billeteries'**
+  /// **'Peut gérer les billetteries'**
   String get paiementCanManageEvents;
 
   /// No description provided for @paiementCanManageSellers.
@@ -5281,7 +5281,7 @@ abstract class AppLocalizations {
   /// No description provided for @paiementManageEvents.
   ///
   /// In fr, this message translates to:
-  /// **'Gérer les billeteries'**
+  /// **'Gérer les billetteries'**
   String get paiementManageEvents;
 
   /// No description provided for @paiementManageSellers.
@@ -5785,7 +5785,7 @@ abstract class AppLocalizations {
   /// No description provided for @paiementStoreDeleted.
   ///
   /// In fr, this message translates to:
-  /// **'Magasin supprimée'**
+  /// **'Magasin supprimé'**
   String get paiementStoreDeleted;
 
   /// No description provided for @paiementStoreName.
@@ -5821,13 +5821,13 @@ abstract class AppLocalizations {
   /// No description provided for @paiementSuccessfullyAddedStore.
   ///
   /// In fr, this message translates to:
-  /// **'Magasin ajoutée avec succès'**
+  /// **'Magasin ajouté avec succès'**
   String get paiementSuccessfullyAddedStore;
 
   /// No description provided for @paiementSuccessfullyModifiedStore.
   ///
   /// In fr, this message translates to:
-  /// **'Magasin modifiée avec succès'**
+  /// **'Magasin modifié avec succès'**
   String get paiementSuccessfullyModifiedStore;
 
   /// No description provided for @paiementThe.
@@ -9157,7 +9157,7 @@ abstract class AppLocalizations {
   /// No description provided for @ticketsManageAssociation.
   ///
   /// In fr, this message translates to:
-  /// **'Gérer les billeteries de l\'association'**
+  /// **'Gérer les billetteries de l\'association'**
   String get ticketsManageAssociation;
 
   /// No description provided for @ticketsTitleLabel.
@@ -9331,7 +9331,7 @@ abstract class AppLocalizations {
   /// No description provided for @ticketsEditSuccess.
   ///
   /// In fr, this message translates to:
-  /// **'Billeterie modifiée avec succès'**
+  /// **'Billetterie modifiée avec succès'**
   String get ticketsEditSuccess;
 
   /// No description provided for @ticketsSaveChanges.
@@ -9355,13 +9355,13 @@ abstract class AppLocalizations {
   /// No description provided for @ticketsNotFound.
   ///
   /// In fr, this message translates to:
-  /// **'Billeterie non trouvée'**
+  /// **'Billetterie non trouvée'**
   String get ticketsNotFound;
 
   /// No description provided for @ticketsNoTicketingForStore.
   ///
   /// In fr, this message translates to:
-  /// **'Aucune billeterie n\'existe pour ce store'**
+  /// **'Aucune billetterie n\'existe pour ce magasin'**
   String get ticketsNoTicketingForStore;
 
   /// No description provided for @ticketsBookTicket.
@@ -9457,7 +9457,7 @@ abstract class AppLocalizations {
   /// No description provided for @ticketsReservationSuccess.
   ///
   /// In fr, this message translates to:
-  /// **'Billeterie créée avec succès !'**
+  /// **'Billetterie créée avec succès !'**
   String get ticketsReservationSuccess;
 
   /// No description provided for @ticketsBookSuccess.
