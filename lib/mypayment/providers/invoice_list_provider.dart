@@ -49,6 +49,7 @@ class InvoiceListNotifier extends ListNotifierAPI<Invoice> with LastRefusal {
   }
 
   Future<bool> createInvoice(Structure structure) async {
+    forgetRefusal();
     return await add(
       () => keepRefusal(
         invoicesRepository.mypaymentInvoicesStructuresStructureIdPost(

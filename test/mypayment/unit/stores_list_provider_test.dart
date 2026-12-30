@@ -169,6 +169,35 @@ void main() {
       }
     });
 
+    test(
+      'a refusal is not the reason of an action which was not sent',
+      () async {
+        when(
+          () => mockRepository.mypaymentStoresStoreIdDelete(storeId: 'store-1'),
+        ).thenAnswer(
+          (_) async => chopper.Response(
+            http.Response('', 400),
+            null,
+            error: '{"detail":"Store has items in history and cannot be deleted anymore"}',
+          ),
+        );
+        final structure = Structure.empty();
+        for (final action in [
+          () => notifier.createStore(structure, store),
+          () => notifier.updateStore(store),
+          () => notifier.deleteStore(store),
+        ]) {
+          notifier.state = AsyncValue.data([store]);
+          expect(await notifier.deleteStore(store), isFalse);
+          expect(notifier.lastRefusal, StoreRefusal.hasHistory);
+
+          notifier.state = const AsyncValue.loading();
+          expect(await action(), isFalse);
+          expect(notifier.lastRefusal, isNull);
+        }
+      },
+    );
+
     test('toUserStore maps a Store to a UserStore without seller rights', () {
       final mapped = Store.empty()
           .copyWith(id: 'store-1', name: 'Foyer', associationId: 'asso-1')

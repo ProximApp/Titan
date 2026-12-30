@@ -23,6 +23,7 @@ class StoreListNotifier extends ListNotifierAPI<UserStore> with LastRefusal {
   }
 
   Future<bool> createStore(Structure structure, UserStore store) async {
+    forgetRefusal();
     return await add(() async {
       final response = await keepRefusal(
         repository.mypaymentStructuresStructureIdStoresPost(
@@ -53,6 +54,7 @@ class StoreListNotifier extends ListNotifierAPI<UserStore> with LastRefusal {
   }
 
   Future<bool> updateStore(UserStore store) async {
+    forgetRefusal();
     return await update(
       () => keepRefusal(
         repository.mypaymentStoresStoreIdPatch(
@@ -69,6 +71,7 @@ class StoreListNotifier extends ListNotifierAPI<UserStore> with LastRefusal {
   }
 
   Future<bool> deleteStore(UserStore store) async {
+    forgetRefusal();
     return await delete(
       () => keepRefusal(
         repository.mypaymentStoresStoreIdDelete(storeId: store.id),

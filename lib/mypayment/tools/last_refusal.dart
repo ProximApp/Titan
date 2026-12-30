@@ -7,8 +7,11 @@ mixin LastRefusal {
 
   bool wasRefusedFor(String detail) => _lastRefusal?.contains(detail) ?? false;
 
+  /// To call before each action: a list which is not loaded refuses it without
+  /// sending any request.
+  void forgetRefusal() => _lastRefusal = null;
+
   Future<Response<T>> keepRefusal<T>(Future<Response<T>> request) async {
-    _lastRefusal = null;
     final response = await request;
     if (!response.isSuccessful) _lastRefusal = response.error?.toString();
     return response;
