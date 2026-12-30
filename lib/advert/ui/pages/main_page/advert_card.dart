@@ -190,8 +190,9 @@ class AdvertCard extends HookConsumerWidget {
     }
     final isLong = end < content.length;
 
-    final displayContent = isLong && !isExpanded.value
-        ? '${content.substring(0, end).trimRight()}...'
+    final isCut = isLong && !isExpanded.value;
+    final displayContent = isCut
+        ? content.substring(0, end).trimRight()
         : content;
 
     // The words and what separates them, line breaks included.
@@ -234,6 +235,9 @@ class AdvertCard extends HookConsumerWidget {
         spans.add(TextSpan(text: word));
       }
     }
+
+    // On its own, not to become a part of the link it may follow.
+    if (isCut) spans.add(const TextSpan(text: '...'));
 
     if (isLong) {
       spans.add(const TextSpan(text: '  '));

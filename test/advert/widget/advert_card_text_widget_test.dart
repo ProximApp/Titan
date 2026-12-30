@@ -132,7 +132,8 @@ void main() {
     expect(find.text('voir plus'), findsNothing);
 
     await pumpCard(tester, content: '$link and more');
-    expect(body(tester).trim(), startsWith(link));
+    expect(links(tester), [link]);
+    expect(body(tester).trim(), '$link...');
     expect(find.text('voir plus'), findsOneWidget);
   });
 }
