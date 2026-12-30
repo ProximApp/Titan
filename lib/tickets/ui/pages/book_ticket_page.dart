@@ -154,11 +154,13 @@ class _TicketEventContent extends HookConsumerWidget {
     );
 
     // What the backend charges: the category, plus every question answered,
-    // whatever the answer is.
-    final totalCents = answeredQuestions.fold(
-      selectedCategory.value?.price ?? 0,
-      (total, question) => total + (question.price ?? 0),
-    );
+    // unless the answer is no.
+    final totalCents = answeredQuestions
+        .where((question) => answersMap.value[question.id] != false)
+        .fold(
+          selectedCategory.value?.price ?? 0,
+          (total, question) => total + (question.price ?? 0),
+        );
 
     // Why each method cannot pay this total. The balance and the terms are
     // unknown until loaded: that is no reason to report them as lacking.
