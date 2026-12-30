@@ -118,6 +118,34 @@ void main() {
         expect(notifier.state, isA<AsyncLoading>());
       });
 
+      test('refresh reloads the store on display, if any', () async {
+        when(
+          () => mockRepository.ticketsAdminStoreStoreIdEventsGet(
+            storeId: any(named: 'storeId'),
+          ),
+        ).thenAnswer(
+          (_) async =>
+              chopper.Response(http.Response('body', 200), <EventSimple>[]),
+        );
+
+        await notifier.refresh();
+        verifyNever(
+          () => mockRepository.ticketsAdminStoreStoreIdEventsGet(
+            storeId: any(named: 'storeId'),
+          ),
+        );
+
+        await notifier.loadStoreTicketEventList('store-1');
+        await notifier.loadStoreTicketEventList('store-2');
+        clearInteractions(mockRepository);
+        await notifier.refresh();
+        verify(
+          () => mockRepository.ticketsAdminStoreStoreIdEventsGet(
+            storeId: 'store-2',
+          ),
+        ).called(1);
+      });
+
       test('loadStoreTicketEventList exposes the fetched events', () async {
         final events = [eventSimple('1', 'Gala'), eventSimple('2', 'Soirée')];
         when(

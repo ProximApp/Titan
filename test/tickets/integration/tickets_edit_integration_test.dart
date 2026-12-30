@@ -5,6 +5,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:titan/generated/openapi.models.swagger.dart' as models;
 import 'package:titan/generated/openapi.swagger.dart';
 import 'package:titan/tickets/providers/selected_ticket_event_provider.dart';
+import 'package:titan/tickets/providers/store_tickets_list_provider.dart';
 import 'package:titan/tools/ui/styleguide/bottom_modal_template.dart';
 
 import '../../shared/app_scaffold.dart';
@@ -150,6 +151,15 @@ void main() {
 
   testWidgets('the save button round-trips the event patch', (tester) async {
     final container = sellerContainer();
+    when(
+      () => scaffold.repository.ticketsAdminStoreStoreIdEventsGet(
+        storeId: any(named: 'storeId'),
+      ),
+    ).thenAnswer((_) async => chopperListResponse<EventSimple>([]));
+    await container
+        .read(storeTicketEventListProvider.notifier)
+        .loadStoreTicketEventList('store-2');
+    clearInteractions(scaffold.repository);
     container.read(selectedTicketEventIdProvider.notifier).setId('evt-1');
     when(
       () => scaffold.repository.ticketsAdminEventsEventIdGet(eventId: 'evt-1'),
@@ -172,6 +182,12 @@ void main() {
       () => scaffold.repository.ticketsAdminEventsEventIdPatch(
         eventId: 'evt-1',
         body: any(named: 'body'),
+      ),
+    ).called(1);
+    // The managed list on display is reloaded.
+    verify(
+      () => scaffold.repository.ticketsAdminStoreStoreIdEventsGet(
+        storeId: 'store-2',
       ),
     ).called(1);
     expect(find.text('Success'), findsOneWidget);

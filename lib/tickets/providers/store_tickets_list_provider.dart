@@ -11,12 +11,22 @@ class StoreTicketEventListNotifier extends ListNotifierAPI<EventSimple> {
     return const AsyncValue.loading();
   }
 
+  /// The store whose events are displayed.
+  String? _storeId;
+
   Future<AsyncValue<List<EventSimple>>> loadStoreTicketEventList(
     String storeId,
   ) async {
+    _storeId = storeId;
     return await loadList(
       () => repository.ticketsAdminStoreStoreIdEventsGet(storeId: storeId),
     );
+  }
+
+  /// Reloads the displayed events, once one of them changed.
+  Future<void> refresh() async {
+    final storeId = _storeId;
+    if (storeId != null) await loadStoreTicketEventList(storeId);
   }
 }
 

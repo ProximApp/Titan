@@ -11,6 +11,7 @@ import 'package:titan/navigation/ui/scroll_to_hide_navbar.dart';
 import 'package:titan/tickets/adapters/category.dart';
 import 'package:titan/tickets/adapters/ticket_event.dart';
 import 'package:titan/tickets/providers/selected_ticket_event_provider.dart';
+import 'package:titan/tickets/providers/store_tickets_list_provider.dart';
 import 'package:titan/tickets/providers/ticket_event_list_provider.dart';
 import 'package:titan/tickets/providers/ticket_event_provider.dart';
 import 'package:titan/tickets/tools/names.dart';
@@ -151,6 +152,16 @@ class _EditTicketEventForm extends HookConsumerWidget {
       controller.text = dateFormatter.format(picked);
     }
 
+    // Read beforehand: a deletion unmounts this form.
+    final ticketEventListNotifier = ref.read(ticketEventListProvider.notifier);
+    final storeTicketEventListNotifier = ref.read(
+      storeTicketEventListProvider.notifier,
+    );
+    Future<void> reloadLists() => Future.wait([
+      ticketEventListNotifier.loadShotgunList(),
+      storeTicketEventListNotifier.refresh(),
+    ]);
+
     Future<void> save() async {
       if (titleController.text.trim().isEmpty) {
         displayToast(context, TypeMsg.error, l10n.ticketsTitleRequired);
@@ -259,7 +270,7 @@ class _EditTicketEventForm extends HookConsumerWidget {
 
       if (!context.mounted) return;
       displayToast(context, TypeMsg.msg, l10n.ticketsEditSuccess);
-      await ref.read(ticketEventListProvider.notifier).loadShotgunList();
+      await reloadLists();
       if (!context.mounted) return;
       Navigator.of(context).pop();
     }
@@ -281,7 +292,7 @@ class _EditTicketEventForm extends HookConsumerWidget {
         return;
       }
 
-      await ref.read(ticketEventListProvider.notifier).loadShotgunList();
+      await reloadLists();
       if (!navigatorContext.mounted) return;
       displayToast(
         navigatorContext,
