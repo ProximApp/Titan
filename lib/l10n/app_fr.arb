@@ -973,8 +973,8 @@
       }
     }
   },
-  "paiementGetBalanceError": "Erreur lors de la récupération du solde : ",
-  "paiementGetTransactionsError": "Erreur lors de la récupération des transactions : ",
+  "paiementGetBalanceError": "Impossible de récupérer le solde",
+  "paiementGetTransactionsError": "Impossible de récupérer les transactions",
   "paiementHandOver": "Passation",
   "paiementHistory": "Historique",
   "paiementHurryUp": "Dépêchez-vous !",

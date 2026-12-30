@@ -2620,11 +2620,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get paiementGetBalanceError => 'Error while retrieving balance: ';
+  String get paiementGetBalanceError => 'The balance could not be loaded';
 
   @override
   String get paiementGetTransactionsError =>
-      'Error while retrieving transactions: ';
+      'The transactions could not be loaded';
 
   @override
   String get paiementHandOver => 'Handover';

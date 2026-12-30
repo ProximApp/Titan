@@ -5137,13 +5137,13 @@ abstract class AppLocalizations {
   /// No description provided for @paiementGetBalanceError.
   ///
   /// In fr, this message translates to:
-  /// **'Erreur lors de la récupération du solde : '**
+  /// **'Impossible de récupérer le solde'**
   String get paiementGetBalanceError;
 
   /// No description provided for @paiementGetTransactionsError.
   ///
   /// In fr, this message translates to:
-  /// **'Erreur lors de la récupération des transactions : '**
+  /// **'Impossible de récupérer les transactions'**
   String get paiementGetTransactionsError;
 
   /// No description provided for @paiementHandOver.

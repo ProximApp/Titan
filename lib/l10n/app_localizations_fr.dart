@@ -2647,12 +2647,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get paiementGetBalanceError =>
-      'Erreur lors de la récupération du solde : ';
+  String get paiementGetBalanceError => 'Impossible de récupérer le solde';
 
   @override
   String get paiementGetTransactionsError =>
-      'Erreur lors de la récupération des transactions : ';
+      'Impossible de récupérer les transactions';
 
   @override
   String get paiementHandOver => 'Passation';

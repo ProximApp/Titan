@@ -965,8 +965,8 @@
       }
     }
   },
-  "paiementGetBalanceError": "Error while retrieving balance: ",
-  "paiementGetTransactionsError": "Error while retrieving transactions: ",
+  "paiementGetBalanceError": "The balance could not be loaded",
+  "paiementGetTransactionsError": "The transactions could not be loaded",
   "paiementHandOver": "Handover",
   "paiementHistory": "History",
   "paiementHurryUp": "Hurry up!",

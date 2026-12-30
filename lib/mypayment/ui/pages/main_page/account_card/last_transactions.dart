@@ -80,6 +80,11 @@ class LastTransactions extends ConsumerWidget {
                   }
                   groupedByDay[day]!.add(transaction);
                 }
+                if (groupedByDay.isEmpty) {
+                  return Text(
+                    AppLocalizations.of(context)!.paiementNoTransaction,
+                  );
+                }
                 final sortedByDayKeys = stringDate.keys.toList()
                   ..sort((a, b) => stringDate[b]!.compareTo(stringDate[a]!));
                 final sortedByDay = {
@@ -110,7 +115,7 @@ class LastTransactions extends ConsumerWidget {
               },
               errorBuilder: (error, stack) => Center(
                 child: Text(
-                  "${AppLocalizations.of(context)!.paiementGetTransactionsError} : $error",
+                  AppLocalizations.of(context)!.paiementGetTransactionsError,
                   style: TextStyle(color: Colors.red),
                 ),
               ),

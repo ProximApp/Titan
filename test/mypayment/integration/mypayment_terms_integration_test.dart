@@ -63,7 +63,7 @@ void main() {
     await settle(tester);
 
     expect(find.textContaining('25,10'), findsOneWidget);
-    expect(find.textContaining('Error while'), findsNothing);
+    expect(find.textContaining('could not be loaded'), findsNothing);
     verify(() => scaffold.repository.mypaymentUsersMeRegisterPost()).called(1);
     expect(tester.takeException(), isNull);
   });
@@ -129,5 +129,36 @@ void main() {
     expect(signed, [2, 3]);
     expect(find.text('New Terms of Service'), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a wallet that cannot be read says so in plain words', (
+    tester,
+  ) async {
+    stubMainPage(scaffold);
+    when(() => scaffold.repository.mypaymentUsersMeWalletGet())
+        .thenAnswer((_) async => chopperError(500));
+    when(() => scaffold.repository.mypaymentUsersMeWalletHistoryGet())
+        .thenAnswer((_) async => chopperError(500));
+
+    await openMyPayment(tester);
+
+    expect(find.text('The balance could not be loaded'), findsOneWidget);
+    expect(find.text('The transactions could not be loaded'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a history holding only pending transactions is empty', (
+    tester,
+  ) async {
+    stubMainPage(
+      scaffold,
+      historyList: [
+        History.empty().copyWith(status: TransactionStatus.pending),
+      ],
+    );
+
+    await openMyPayment(tester);
+
+    expect(find.text('No transaction'), findsOneWidget);
   });
 }
