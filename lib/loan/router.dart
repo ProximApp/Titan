@@ -25,6 +25,9 @@ class LoanRouter {
   static const String addEditLoan = '/add_edit_loan';
   static const String addEditItem = '/add_edit_item';
   static const String detail = '/detail';
+  static const String detailId = '/detail/:loanId';
+  static String detailPath(String loanId) =>
+      '$root/detail/${Uri.encodeComponent(loanId)}';
   static final Module module = Module(
     getName: (context) => AppLocalizations.of(context)!.moduleLoan,
     getDescription: (context) =>
@@ -32,6 +35,20 @@ class LoanRouter {
     root: LoanRouter.root,
   );
   LoanRouter(this.ref);
+
+  QRoute detailRoute() => QRoute(
+    name: "loan_detail",
+    path: LoanRouter.root + LoanRouter.detailId,
+    builder: () => detail_loan_page.DetailLoanDeepLinkPage(),
+    middleware: [
+      AuthenticatedMiddleware(ref),
+      DeferredLoadingMiddleware(detail_loan_page.loadLibrary),
+    ],
+    pageType: QCustomPage(
+      transitionsBuilder: (_, animation, _, child) =>
+          FadeTransition(opacity: animation, child: child),
+    ),
+  );
 
   QRoute route() => QRoute(
     name: "loan",
