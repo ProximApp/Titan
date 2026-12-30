@@ -27,7 +27,6 @@ class AssociationAddEditPage extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final key = GlobalKey<FormState>();
     final associationListNotifier = ref.watch(associationListProvider.notifier);
-    final associations = ref.watch(associationListProvider);
     final association = ref.watch(associationProvider);
     final associationNotifier = ref.watch(associationProvider.notifier);
     final associationPicture = ref.watch(associationPictureProvider);
@@ -236,27 +235,32 @@ class AssociationAddEditPage extends HookConsumerWidget {
                               mandateYear: DateTime.now().year,
                             ),
                           );
+                      if (!context.mounted) return;
                       if (value) {
                         displayToastWithContext(
                           TypeMsg.msg,
                           localizeWithContext.phonebookAddedAssociation,
                         );
-                        associations.when(
-                          data: (d) {
-                            associationNotifier.setAssociation(d.last);
-                            QR.to(
-                              PhonebookRouter.root +
-                                  PhonebookRouter.admin +
-                                  PhonebookRouter.addEditAssociation,
+                        // Read again: the new association is added at the end
+                        // of the list.
+                        ref
+                            .read(associationListProvider)
+                            .when(
+                              data: (d) {
+                                associationNotifier.setAssociation(d.last);
+                                QR.to(
+                                  PhonebookRouter.root +
+                                      PhonebookRouter.admin +
+                                      PhonebookRouter.addEditAssociation,
+                                );
+                              },
+                              error: (e, s) => displayToastWithContext(
+                                TypeMsg.error,
+                                localizeWithContext
+                                    .phonebookErrorAssociationLoading,
+                              ),
+                              loading: () {},
                             );
-                          },
-                          error: (e, s) => displayToastWithContext(
-                            TypeMsg.error,
-                            localizeWithContext
-                                .phonebookErrorAssociationLoading,
-                          ),
-                          loading: () {},
-                        );
                       } else {
                         displayToastWithContext(
                           TypeMsg.error,

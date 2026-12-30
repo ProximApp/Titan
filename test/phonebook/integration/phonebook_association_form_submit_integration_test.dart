@@ -145,8 +145,6 @@ void main() {
     ).thenAnswer(
       (_) async => scaffold.repository.ok(association('a-9', 'Robotics')),
     );
-    // The success arm does `d.last` on the captured list value — an empty
-    // GET would RangeError instead of routing on.
     final container = await pumpAddEdit(
       tester,
       initialAssociations: [association('a-0', 'Seed Club')],
@@ -169,7 +167,9 @@ void main() {
       ),
     ).called(1);
     await expectToast(tester, 'Association added');
-    // The success arm routes on to the same admin form — no exception.
+    // The success arm routes on to the same admin form, for the created
+    // association and not the one listed before it.
+    expect(container.read(associationProvider).id, 'a-9');
     expect(find.byType(AssociationAddEditPage), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
