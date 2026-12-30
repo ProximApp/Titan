@@ -308,7 +308,10 @@ class SellerRightCard extends ConsumerWidget {
                 children: List.generate(rightsIcons.length, (index) {
                   return Positioned(
                     left: (icons.length - rightsIcons.length + index) * 25,
-                    child: rightsIcons[index],
+                    child: Semantics(
+                      label: rightsLabel[index],
+                      child: rightsIcons[index],
+                    ),
                   );
                 }),
               ),

@@ -68,12 +68,16 @@ class AdminStoreCard extends ConsumerWidget {
                         PaymentRouter.addEditStore,
                   );
                 },
-                child: const CardButton(
-                  colors: [
+                child: CardButton(
+                  colors: const [
                     Color.fromARGB(255, 6, 75, 75),
                     Color.fromARGB(255, 0, 29, 29),
                   ],
-                  child: HeroIcon(HeroIcons.pencilSquare, color: Colors.white),
+                  child: HeroIcon(
+                    HeroIcons.pencilSquare,
+                    color: Colors.white,
+                    semanticLabel: l10n.paiementEditStore(store.name),
+                  ),
                 ),
               ),
               const SizedBox(width: 10),
@@ -111,7 +115,11 @@ class AdminStoreCard extends ConsumerWidget {
                   colors: const [Color(0xFF9E131F), Color(0xFF590512)],
                   child: child,
                 ),
-                child: const HeroIcon(HeroIcons.trash, color: Colors.white),
+                child: HeroIcon(
+                  HeroIcons.trash,
+                  color: Colors.white,
+                  semanticLabel: l10n.paiementDeleteStore,
+                ),
               ),
             ],
           ),

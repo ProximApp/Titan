@@ -31,13 +31,17 @@ class SellerRightDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Neither tap area is a control of its own: left to a screen reader, they
+    // swallow the title and the button into one element.
     return GestureDetector(
+      excludeFromSemantics: true,
       onTap: () {
         Navigator.of(context).pop();
       },
       child: Container(
         color: Colors.black54,
         child: GestureDetector(
+          excludeFromSemantics: true,
           onTap: () {},
           child: Dialog(
             shape: const RoundedRectangleBorder(
@@ -85,34 +89,40 @@ class SellerRightDialog extends StatelessWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          WaitingButton(
-                            onTap: () async {
-                              await onYes();
-                            },
-                            waitingColor: Colors.black,
-                            builder: (child) => Container(
-                              width:
-                                  MediaQuery.of(context).size.width -
-                                  4 * Consts.padding,
-                              padding: const EdgeInsets.symmetric(vertical: 16),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(10),
-                                color: Colors.grey.shade300,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.grey.withValues(alpha: 0.3),
-                                    blurRadius: 2.0,
-                                    offset: const Offset(1.0, 2.0),
-                                  ),
-                                ],
+                          Semantics(
+                            container: true,
+                            button: true,
+                            child: WaitingButton(
+                              onTap: () async {
+                                await onYes();
+                              },
+                              waitingColor: Colors.black,
+                              builder: (child) => Container(
+                                width:
+                                    MediaQuery.of(context).size.width -
+                                    4 * Consts.padding,
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 16,
+                                ),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(10),
+                                  color: Colors.grey.shade300,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.grey.withValues(alpha: 0.3),
+                                      blurRadius: 2.0,
+                                      offset: const Offset(1.0, 2.0),
+                                    ),
+                                  ],
+                                ),
+                                child: child,
                               ),
-                              child: child,
-                            ),
-                            child: Center(
-                              child: Text(
-                                AppLocalizations.of(context)!.paiementAdd,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
+                              child: Center(
+                                child: Text(
+                                  AppLocalizations.of(context)!.paiementAdd,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                               ),
                             ),

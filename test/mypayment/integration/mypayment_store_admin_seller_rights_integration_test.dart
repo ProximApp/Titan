@@ -233,6 +233,41 @@ void main() {
     },
   );
 
+  testWidgets('a screen reader names the buttons that add a seller', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    stubSellerRights(
+      scaffold,
+      sellers: [existingSeller],
+      searchResults: [candidate('user-2', 'Alice', 'Martin')],
+    );
+    await openStoreAdmin(tester);
+    await openSearch(tester);
+    await tester.enterText(find.byType(TextFormField), 'ali');
+    await settle(tester, frames: 20);
+    expect(find.semantics.byLabel('Cancel'), findsOne);
+    expect(find.semantics.byLabel('Add seller'), findsNWidgets(2));
+    await tapAddFor(tester, 'Alice Martin');
+
+    // The button is an element of its own, and not a part of the dialog's.
+    expect(find.semantics.byLabel('Seller rights'), findsOne);
+    expect(
+      tester.getSemantics(
+        find
+            .ancestor(
+              of: find.text('Add'),
+              matching: find.byWidgetPredicate(
+                (widget) => widget is Semantics && widget.container,
+              ),
+            )
+            .first,
+      ),
+      isSemantics(label: 'Add', isButton: true, hasTapAction: true),
+    );
+    semantics.dispose();
+  });
+
   testWidgets('a refused creation shows the error toast and keeps the dialog', (
     tester,
   ) async {

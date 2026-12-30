@@ -172,8 +172,10 @@ class SearchResult extends HookConsumerWidget {
                             width: 35,
                             height: 35,
                             child: Center(
-                              child: const HeroIcon(
+                              child: HeroIcon(
                                 HeroIcons.plus,
+                                semanticLabel: AppLocalizations.of(context)!
+                                    .paiementAddSeller,
                                 color: Colors.black,
                                 size: 18,
                               ),

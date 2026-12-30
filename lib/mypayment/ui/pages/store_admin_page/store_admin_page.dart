@@ -138,10 +138,12 @@ class StoreAdminPage extends HookConsumerWidget {
                         queryController.clear();
                         usersNotifier.clear();
                       },
-                      child: const HeroIcon(
+                      child: HeroIcon(
                         HeroIcons.xMark,
                         size: 30,
-                        color: Color.fromARGB(255, 0, 29, 29),
+                        color: const Color.fromARGB(255, 0, 29, 29),
+                        semanticLabel: AppLocalizations.of(context)!
+                            .globalCancel,
                       ),
                     ),
                   ],

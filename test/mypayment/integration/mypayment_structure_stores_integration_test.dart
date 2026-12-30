@@ -132,6 +132,14 @@ void main() {
       );
       expect(find.text('Fridge'), findsOneWidget);
 
+      // The icon buttons are named for screen readers.
+      final semantics = tester.ensureSemantics();
+      await tester.pump();
+      for (final label in ['Edit store Fridge', 'Delete store', 'Add store']) {
+        expect(find.bySemanticsLabel(label), findsWidgets, reason: label);
+      }
+      semantics.dispose();
+
       // 1. Refused delete → error toast, card stays.
       await tester.tap(trash);
       await settle(tester, frames: 6);

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:titan/generated/openapi.swagger.dart';
+import 'package:titan/l10n/app_localizations.dart';
 import 'package:titan/tools/ui/heroicons.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:titan/mypayment/providers/store_provider.dart';
@@ -41,11 +42,12 @@ class AddStoreCard extends ConsumerWidget {
             ),
           ],
         ),
-        child: const Center(
+        child: Center(
           child: HeroIcon(
             HeroIcons.plus,
             size: 40,
-            color: Color.fromARGB(255, 0, 29, 29),
+            semanticLabel: AppLocalizations.of(context)!.paiementAddStore,
+            color: const Color.fromARGB(255, 0, 29, 29),
           ),
         ),
       ),
