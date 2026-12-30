@@ -257,17 +257,23 @@ void main() {
 
       // Stage one edit on every editable row plus the header fields.
       await tester.enterText(find.byType(TextFormField).first, 'Gala renamed');
-      await tester.enterText(fieldOf(find.text('Quota')), '150'); // places
+      await tester.enterText(
+        fieldOf(find.text('Quota (Optional)')),
+        '150',
+      ); // places
       await scrollTo(tester, find.text('Normal'));
       await tester.enterText(fieldOf(find.text('Normal')), 'VIP');
       await tester.enterText(fieldOf(find.text('10.0')), '7'); // category price
-      await tester.enterText(fieldOf(find.text('Quota (Optional)')), '25');
+      await tester.enterText(
+        fieldOf(find.text('Quota (Optional)').at(1)),
+        '25',
+      );
       await tester.tap(find.byType(Switch).at(1)); // category deactivated
       await pumpFrames(tester, 4);
       await scrollTo(tester, find.text('Saturday'));
       await tester.enterText(fieldOf(find.text('Saturday')), 'Saturday night');
       await tester.enterText(
-        fieldOf(find.text('Quota (Optional)').at(1)),
+        fieldOf(find.text('Quota (Optional)').at(2)),
         '60',
       );
       await tester.tap(find.byType(Switch).at(2)); // session deactivated

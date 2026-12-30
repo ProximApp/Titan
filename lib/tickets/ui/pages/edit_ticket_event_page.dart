@@ -158,14 +158,14 @@ class _EditTicketEventForm extends HookConsumerWidget {
 
       final DateTime openDatetime;
       DateTime? closeDatetime;
-      final int quota;
+      final int? quota;
       try {
         openDatetime = dateFormatter.parse(startDateController.text);
         if (endDateController.text.trim().isNotEmpty) {
           closeDatetime = dateFormatter.parse(endDateController.text);
         }
         quota = placesController.text.trim().isEmpty
-            ? 0
+            ? null
             : int.parse(placesController.text);
       } catch (e) {
         displayToast(context, TypeMsg.error, "${l10n.othersError}: $e");
@@ -173,13 +173,15 @@ class _EditTicketEventForm extends HookConsumerWidget {
       }
 
       final success = await ticketEventNotifier.editTicketEvent(
-        ticketEvent.copyWith(
-          name: titleController.text.trim(),
-          quota: quota,
-          openDatetime: openDatetime,
-          closeDatetime: closeDatetime,
-          disabled: disabled.value,
-        ),
+        ticketEvent
+            .copyWith(
+              name: titleController.text.trim(),
+              openDatetime: openDatetime,
+              closeDatetime: closeDatetime,
+              disabled: disabled.value,
+            )
+            // Unlike copyWith, this one can empty the quota.
+            .copyWithWrapped(quota: Wrapped.value(quota)),
       );
       if (!context.mounted) return;
       if (!success) {
@@ -350,6 +352,7 @@ class _EditTicketEventForm extends HookConsumerWidget {
                 label: l10n.ticketsPlacesLabel,
                 controller: placesController,
                 keyboardType: TextInputType.number,
+                canBeEmpty: true,
                 onChanged: (_) {},
               ),
               const SizedBox(height: 24),
