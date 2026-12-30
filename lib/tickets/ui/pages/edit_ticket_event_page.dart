@@ -604,8 +604,10 @@ class _CategoryRow extends HookWidget {
             canBeEmpty: true,
             enabled: !locked,
             onChanged: (value) => onChanged(
-              category.copyWith(
-                quota: value.isEmpty ? null : int.tryParse(value),
+              category.copyWithWrapped(
+                quota: Wrapped.value(
+                  value.isEmpty ? null : int.tryParse(value) ?? category.quota,
+                ),
               ),
             ),
           ),
@@ -895,8 +897,10 @@ class _SessionRow extends HookWidget {
             canBeEmpty: true,
             enabled: !locked,
             onChanged: (value) => onChanged(
-              session.copyWith(
-                quota: value.isEmpty ? null : int.tryParse(value),
+              session.copyWithWrapped(
+                quota: Wrapped.value(
+                  value.isEmpty ? null : int.tryParse(value) ?? session.quota,
+                ),
               ),
             ),
           ),
@@ -1203,8 +1207,10 @@ class _QuestionRow extends HookWidget {
                       onChanged: (value) {
                         final euros = int.tryParse(value);
                         onChanged(
-                          question.copyWith(
-                            price: euros == null ? null : euros * 100,
+                          question.copyWithWrapped(
+                            price: Wrapped.value(
+                              euros == null ? null : euros * 100,
+                            ),
                           ),
                         );
                       },

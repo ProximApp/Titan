@@ -1,9 +1,25 @@
 import 'package:titan/generated/openapi.models.swagger.dart';
 
+/// The generated models leave null fields out of the payload, which the backend
+/// reads as "unchanged": the quota is written even when null, so that emptying
+/// the field really lifts it.
+class _CategoryUpdate extends CategoryUpdate {
+  const _CategoryUpdate({
+    super.name,
+    super.price,
+    super.quota,
+    super.requiredMembership,
+    super.disabled,
+  });
+
+  @override
+  Map<String, dynamic> toJson() => {...super.toJson(), 'quota': quota};
+}
+
 extension $CategoryAdmin on CategoryAdmin {
   double get priceInEuros => price / 100;
 
-  CategoryUpdate toCategoryUpdate() => CategoryUpdate(
+  CategoryUpdate toCategoryUpdate() => _CategoryUpdate(
     name: name,
     price: price,
     quota: quota,
