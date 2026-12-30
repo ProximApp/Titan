@@ -79,6 +79,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get feedSGExternalLink => 'Lien externe du SG';
 
   @override
+  String get feedInvalidExternalLink =>
+      'Le lien doit commencer par http:// ou https://';
+
+  @override
   String get feedCreateEvent => 'Créer l\'événement';
 
   @override

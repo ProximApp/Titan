@@ -232,6 +232,12 @@ abstract class AppLocalizations {
   /// **'Lien externe du SG'**
   String get feedSGExternalLink;
 
+  /// No description provided for @feedInvalidExternalLink.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le lien doit commencer par http:// ou https://'**
+  String get feedInvalidExternalLink;
+
   /// No description provided for @feedCreateEvent.
   ///
   /// In fr, this message translates to:

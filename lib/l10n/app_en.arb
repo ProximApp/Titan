@@ -23,6 +23,7 @@
   "feedLocation": "Location",
   "feedSGDate": "SG Date",
   "feedSGExternalLink": "SG External link",
+  "feedInvalidExternalLink": "The link must start with http:// or https://",
   "feedCreateEvent": "Create an event",
   "feedUseExistingTicketing": "Use an existing ticketing",
   "feedUseExistingTicketingRequiresManageEventsPermission": "The \"Manage ticket events\" permission in MyEmpay is required to use this option.",

@@ -30,6 +30,14 @@ import 'package:titan/tools/ui/styleguide/text_entry.dart';
 import 'package:titan/tools/ui/widgets/date_entry.dart';
 import 'package:titan/tools/ui/widgets/image_picker_on_tap.dart';
 
+/// Whether the feed can open [link]: without its protocol, it would not.
+bool _isWebAddress(String link) {
+  final uri = Uri.tryParse(link.trim());
+  return uri != null &&
+      (uri.isScheme('http') || uri.isScheme('https')) &&
+      uri.host.isNotEmpty;
+}
+
 class AddEditEventPage extends HookConsumerWidget {
   const AddEditEventPage({super.key});
 
@@ -300,6 +308,11 @@ class AddEditEventPage extends HookConsumerWidget {
                       label: localizeWithContext.feedSGExternalLink,
                       controller: externalLinkController,
                       canBeEmpty: true,
+                      keyboardType: TextInputType.url,
+                      textCapitalization: TextCapitalization.none,
+                      validator: (value) => _isWebAddress(value)
+                          ? null
+                          : localizeWithContext.feedInvalidExternalLink,
                     ),
                   ],
                   const SizedBox(height: 10),
@@ -523,7 +536,7 @@ class AddEditEventPage extends HookConsumerWidget {
                                 : selectedAssociation.value!.id,
                             ticketUrl: useExistingTicketEvent.value
                                 ? null
-                                : externalLinkController.text,
+                                : externalLinkController.text.trim(),
                             ticketEventId: useExistingTicketEvent.value
                                 ? selectedTicketEventId.value
                                 : null,

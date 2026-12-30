@@ -23,6 +23,7 @@
   "feedLocation": "Lieu",
   "feedSGDate": "Date du SG",
   "feedSGExternalLink": "Lien externe du SG",
+  "feedInvalidExternalLink": "Le lien doit commencer par http:// ou https://",
   "feedCreateEvent": "Créer l'événement",
   "feedUseExistingTicketing": "Utiliser une billetterie existante",
   "feedUseExistingTicketingRequiresManageEventsPermission": "Le droit « Gérer les billeteries » dans MyEmpay est requis pour utiliser cette option.",
