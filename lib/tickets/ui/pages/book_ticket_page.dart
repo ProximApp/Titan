@@ -164,15 +164,25 @@ class _TicketEventContent extends HookConsumerWidget {
     final helloAssoError = totalCents < minHelloAssoPrice
         ? l10n.ticketsHelloAssoMinimum
         : null;
+    final tos = ref.watch(tosProvider);
+    // A failed readiness check is retried in the background, still "loading".
     final isWalletLoading =
-        ref.watch(tosProvider).isLoading ||
-        canPayAsync.isLoading ||
+        tos.isLoading ||
+        (canPayAsync.isLoading && !canPayAsync.hasError) ||
         walletAsync.isLoading;
-    final canPay = canPayAsync.value;
+    // The terms of a user without a wallet are refused rather than empty: they
+    // do have to accept them, unlike one whose terms could not be read.
+    final areTermsUnreadable =
+        tos.hasError &&
+        !tos.error.toString().contains('User is not registered for MyPayment');
+    // On error the value is the previous answer, given for other terms.
+    final canPay = canPayAsync.hasError ? null : canPayAsync.value;
     final balance = walletAsync.value?.balance;
     String? walletError() {
       if (isWalletLoading) return null;
-      if (canPay == null) return l10n.ticketsWalletUnavailable;
+      if (canPay == null || areTermsUnreadable) {
+        return l10n.ticketsWalletUnavailable;
+      }
       final reason = canPay.error;
       if (reason != null) {
         return switch (reason) {

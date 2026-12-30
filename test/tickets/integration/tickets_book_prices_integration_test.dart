@@ -50,6 +50,8 @@ void main() {
     List<QuestionPublic> questions = const [],
     int? balance,
     bool walletFails = false,
+    String? termsError,
+    bool deviceUnreachable = false,
   }) async {
     when(() => scaffold.repository.ticketsEventsEventIdGet(eventId: 'evt-1'))
         .thenAnswer(
@@ -76,12 +78,14 @@ void main() {
           ),
         );
     when(() => scaffold.repository.mypaymentUsersMeTosGet()).thenAnswer(
-      (_) async => chopperResponse(
-        TOSSignatureResponse.empty().copyWith(
-          acceptedTosVersion: 1,
-          latestTosVersion: 1,
-        ),
-      ),
+      (_) async => termsError != null
+          ? chopperError(400, error: termsError)
+          : chopperResponse(
+              TOSSignatureResponse.empty().copyWith(
+                acceptedTosVersion: 1,
+                latestTosVersion: 1,
+              ),
+            ),
     );
     when(() => scaffold.repository.mypaymentUsersMeWalletGet()).thenAnswer(
       (_) async => walletFails
@@ -93,9 +97,11 @@ void main() {
         walletDeviceId: any(named: 'walletDeviceId'),
       ),
     ).thenAnswer(
-      (_) async => chopperResponse(
-        WalletDevice.empty().copyWith(status: WalletDeviceStatus.active),
-      ),
+      (_) async => deviceUnreachable
+          ? throw Exception('offline')
+          : chopperResponse(
+              WalletDevice.empty().copyWith(status: WalletDeviceStatus.active),
+            ),
     );
     when(() => scaffold.repository.ticketsUserMeTicketsGet()).thenAnswer(
       (_) async =>
@@ -315,5 +321,41 @@ void main() {
     expect(find.text('Wallet unavailable'), findsOneWidget);
     expect(find.text('Insufficient Funds'), findsNothing);
     expect(canBook(tester), isTrue, reason: 'HelloAsso can still pay');
+  });
+
+  testWidgets('terms that cannot be read are not reported as refused', (
+    tester,
+  ) async {
+    await pumpBook(tester, balance: 600, termsError: 'Internal error');
+
+    expect(find.text('Wallet unavailable'), findsOneWidget);
+    expect(find.text('Please accept the Terms of Service.'), findsNothing);
+  });
+
+  testWidgets('a member without a wallet is asked to accept the terms', (
+    tester,
+  ) async {
+    await pumpBook(
+      tester,
+      termsError: '{"detail":"User is not registered for MyPayment"}',
+    );
+
+    expect(find.text('Please accept the Terms of Service.'), findsOneWidget);
+  });
+
+  testWidgets('an unreachable device check is reported while it is retried', (
+    tester,
+  ) async {
+    await pumpBook(
+      tester,
+      categoryPrice: 50,
+      balance: 600,
+      deviceUnreachable: true,
+    );
+
+    expect(find.text('Wallet unavailable'), findsOneWidget);
+    expect(canBook(tester), isFalse);
+    // Let the background retries run out.
+    await tester.pump(const Duration(minutes: 2));
   });
 }
