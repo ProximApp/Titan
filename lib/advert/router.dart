@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:titan/admin/providers/my_association_list_provider.dart';
+import 'package:titan/advert/providers/can_manage_adverts_provider.dart';
 import 'package:titan/advert/ui/pages/admin_page/admin_page.dart'
     deferred as admin_page;
 import 'package:titan/advert/ui/pages/form_page/add_edit_advert_page.dart'
@@ -14,6 +15,7 @@ import 'package:titan/navigation/class/module.dart';
 import 'package:titan/tools/middlewares/admin_middleware.dart';
 import 'package:titan/tools/middlewares/authenticated_middleware.dart';
 import 'package:titan/tools/middlewares/deferred_middleware.dart';
+import 'package:titan/user/providers/user_provider.dart';
 import 'package:qlevar_router/qlevar_router.dart';
 
 class AdvertRouter {
@@ -48,9 +50,10 @@ class AdvertRouter {
         middleware: [
           AdminMiddleware(
             ref,
-            isUserAMemberOfAnAssociationProvider,
+            canManageAdvertsProvider,
             isLoading: [
               () => ref.read(asyncMyAssociationListProvider).isLoading,
+              () => ref.read(asyncUserProvider).isLoading,
             ],
           ),
           DeferredLoadingMiddleware(admin_page.loadLibrary),
@@ -60,6 +63,13 @@ class AdvertRouter {
             path: addEditAdvert,
             builder: () => add_edit_advert_page.AdvertAddEditAdvertPage(),
             middleware: [
+              AdminMiddleware(
+                ref,
+                isUserAMemberOfAnAssociationProvider,
+                isLoading: [
+                  () => ref.read(asyncMyAssociationListProvider).isLoading,
+                ],
+              ),
               DeferredLoadingMiddleware(add_edit_advert_page.loadLibrary),
             ],
           ),
