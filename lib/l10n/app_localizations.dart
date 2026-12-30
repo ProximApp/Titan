@@ -8638,6 +8638,12 @@ abstract class AppLocalizations {
   /// **'Date requise'**
   String get toolDateRequired;
 
+  /// No description provided for @toolRequiredField.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce champ est obligatoire'**
+  String get toolRequiredField;
+
   /// No description provided for @toolInvalidNumber.
   ///
   /// In fr, this message translates to:

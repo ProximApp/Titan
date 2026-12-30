@@ -4523,6 +4523,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get toolDateRequired => 'Date required';
 
   @override
+  String get toolRequiredField => 'This field is required';
+
+  @override
   String get toolInvalidNumber => 'Invalid number';
 
   @override

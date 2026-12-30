@@ -1728,6 +1728,7 @@
   "settingsValidate": "Valider",
   "settingsVersion": "Version",
   "toolDateRequired": "Date requise",
+  "toolRequiredField": "Ce champ est obligatoire",
   "toolInvalidNumber": "Chiffre invalide",
   "toolSuccess": "Succès",
   "voteAdd": "Ajouter",

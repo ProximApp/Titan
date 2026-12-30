@@ -4572,6 +4572,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get toolDateRequired => 'Date requise';
 
   @override
+  String get toolRequiredField => 'Ce champ est obligatoire';
+
+  @override
   String get toolInvalidNumber => 'Chiffre invalide';
 
   @override
