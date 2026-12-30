@@ -10,6 +10,7 @@ import 'package:titan/l10n/app_localizations.dart';
 import 'package:titan/navigation/providers/navbar_module_list.dart';
 import 'package:titan/tickets/providers/tickets_on_back_provider.dart';
 import 'package:titan/tickets/router.dart';
+import 'package:titan/tickets/tools/open_booking.dart';
 import 'package:titan/tools/functions.dart';
 import 'package:titan/tools/providers/path_forwarding_provider.dart';
 import 'package:titan/vote/router.dart';
@@ -247,12 +248,8 @@ void getActionButtonAction(
       pathForwardingNotifier.forward(FeedRouter.root);
       QR.to(FeedRouter.root);
     });
-    pathForwardingNotifier.forward(
-      TicketsRouter.root + TicketsRouter.book,
-      queryParameters: {"ticketEventId": news.moduleObjectId},
-    );
     navbarListModuleNotifier.pushModule(TicketsRouter.module);
-    QR.to(TicketsRouter.root + TicketsRouter.book);
+    openTicketBooking(pathForwardingNotifier, news.moduleObjectId);
   }
   return;
 }

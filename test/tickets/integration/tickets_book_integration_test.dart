@@ -124,6 +124,36 @@ void main() {
     await settle(tester, frames: 12);
   }
 
+  testWidgets('the event of the address is opened, not a former one', (
+    tester,
+  ) async {
+    scaffold.setWideSurface(tester);
+    final container = scaffold.makeContainer();
+    addTearDown(container.dispose);
+    container
+        .read(pathForwardingProvider.notifier)
+        .forward(
+          '/tickets/book?ticketEventId=evt-1',
+          queryParameters: {'ticketEventId': 'former'},
+        );
+    when(() => scaffold.repository.ticketsEventsEventIdGet(eventId: 'evt-1'))
+        .thenAnswer((_) async => chopperResponse(bookableEvent()));
+    stubWalletChain();
+
+    await scaffold.pumpApp(
+      tester,
+      container,
+      initialPath: '/tickets/book?ticketEventId=evt-1',
+      pumpAndSettle: false,
+    );
+    await settle(tester, frames: 12);
+
+    expect(find.text(bookableEvent().name), findsOneWidget);
+    verifyNever(
+      () => scaffold.repository.ticketsEventsEventIdGet(eventId: 'former'),
+    );
+  });
+
   testWidgets(
     'deep link to /tickets/book without an event id shows not found',
     (tester) async {

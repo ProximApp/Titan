@@ -20,6 +20,7 @@ import 'package:titan/tickets/providers/checkout_provider.dart';
 import 'package:titan/tickets/providers/ticket_event_provider.dart';
 import 'package:titan/tickets/providers/user_tickets_provider.dart';
 import 'package:titan/tickets/router.dart';
+import 'package:titan/tickets/tools/open_booking.dart';
 import 'package:titan/tickets/tools/prices.dart';
 import 'package:titan/tickets/ui/components/sold_out_badge.dart';
 import 'package:titan/tickets/ui/tickets_module.dart';
@@ -63,7 +64,16 @@ class BookTicketPage extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final pathForwarding = ref.watch(pathForwardingProvider);
-    final ticketEventId = pathForwarding.queryParameters?['ticketEventId'];
+    // The address comes first: the forwarded event may be a former one. It is
+    // kept, as the address already changed when the page is being left.
+    final addressEventId = useRef<String?>(null);
+    final addressParam = QR.params[ticketEventIdParam]?.toString();
+    if (addressParam != null && addressParam.isNotEmpty) {
+      addressEventId.value = addressParam;
+    }
+    final ticketEventId =
+        addressEventId.value ??
+        pathForwarding.queryParameters?[ticketEventIdParam];
     final l10n = AppLocalizations.of(context)!;
     if (ticketEventId == null || ticketEventId.isEmpty) {
       return TicketTemplate(
