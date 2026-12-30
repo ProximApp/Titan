@@ -81,9 +81,15 @@ void main() {
       expect(find.text('Approve'), findsOneWidget);
       expect(find.text('Reject'), findsOneWidget);
 
-      // Approve through the real WaitingButton → POST → the notifier
-      // replaces the item in place (status published), dropping it from the
-      // pending filter; the card then also reloads the user-facing list.
+      // Approve through the real WaitingButton → POST → the page reads the
+      // requests again, dropping the item from the pending filter, then also
+      // reloads the user-facing list.
+      when(() => scaffold.repository.feedAdminNewsGet()).thenAnswer(
+        (_) async => chopperListResponse([
+          news('n-1', pending, enums.NewsStatus.published),
+          news('n-2', approved, enums.NewsStatus.published),
+        ]),
+      );
       await tester.tap(find.text('Approve'));
       await settle(tester, frames: 10);
       verify(

@@ -12,8 +12,13 @@ class EventListNotifier extends ListNotifierAPI<EventCompleteTicketUrl> {
     return const AsyncValue.loading();
   }
 
-  Future<AsyncValue<List<EventCompleteTicketUrl>>> loadEventList() async {
-    return await loadList(eventRepository.calendarEventsGet);
+  Future<AsyncValue<List<EventCompleteTicketUrl>>> loadEventList({
+    bool keepPrevious = false,
+  }) async {
+    return await loadList(
+      eventRepository.calendarEventsGet,
+      keepPrevious: keepPrevious,
+    );
   }
 
   Future<bool> addEvent(EventBaseCreation event) async {

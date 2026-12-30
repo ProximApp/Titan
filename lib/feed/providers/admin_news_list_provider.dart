@@ -12,8 +12,13 @@ class AdminNewsListNotifier extends ListNotifierAPI<News> {
     return const AsyncValue.loading();
   }
 
-  Future<AsyncValue<List<News>>> loadNewsList() async {
-    return await loadList(newsRepository.feedAdminNewsGet);
+  Future<AsyncValue<List<News>>> loadNewsList({
+    bool keepPrevious = false,
+  }) async {
+    return await loadList(
+      newsRepository.feedAdminNewsGet,
+      keepPrevious: keepPrevious,
+    );
   }
 
   Future<bool> approveNews(News news) async {

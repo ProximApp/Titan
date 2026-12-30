@@ -23,9 +23,11 @@ abstract class ListNotifierAPI<T> extends Notifier<AsyncValue<List<T>>> {
     }
   }
 
+  /// With [keepPrevious], a failure leaves the list already loaded in place.
   Future<AsyncValue<List<T>>> loadList(
-    Future<Response<List<T>>> Function() f,
-  ) async {
+    Future<Response<List<T>>> Function() f, {
+    bool keepPrevious = false,
+  }) async {
     return errorWrapper<AsyncValue<List<T>>>(
       () async {
         final response = await f();
@@ -41,7 +43,7 @@ abstract class ListNotifierAPI<T> extends Notifier<AsyncValue<List<T>>> {
         }
       },
       (error) {
-        if (ref.mounted) {
+        if (ref.mounted && !(keepPrevious && state.hasValue)) {
           state = AsyncValue.error(error, StackTrace.current);
         }
         return AsyncValue.error(error, StackTrace.current);

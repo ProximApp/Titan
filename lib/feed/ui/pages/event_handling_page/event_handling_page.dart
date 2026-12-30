@@ -14,6 +14,7 @@ import 'package:titan/generated/openapi.models.swagger.dart';
 import 'package:titan/l10n/app_localizations.dart';
 import 'package:titan/navigation/ui/scroll_to_hide_navbar.dart';
 import 'package:titan/tools/constants.dart';
+import 'package:titan/tools/functions.dart';
 import 'package:titan/tools/ui/builders/async_child.dart';
 import 'package:titan/tools/ui/layouts/refresher.dart';
 import 'package:titan/tools/ui/styleguide/horizontal_multi_select.dart';
@@ -37,25 +38,36 @@ class EventHandlingPage extends HookConsumerWidget {
     ]);
 
     Future<void> answer(FeedRequest request, {required bool approve}) async {
+      // The page may be closed before the answer is saved
       final newsListNotifier = ref.read(newsListProvider.notifier);
       final event = request.event;
+      final bool answered;
       if (event != null) {
-        await ref
-            .read(eventListProvider.notifier)
-            .toggleConfirmed(
-              event.copyWith(
-                decision: approve ? Decision.approved : Decision.declined,
-              ),
-            );
+        final eventListNotifier = ref.read(eventListProvider.notifier);
+        answered = await eventListNotifier.toggleConfirmed(
+          event.copyWith(
+            decision: approve ? Decision.approved : Decision.declined,
+          ),
+        );
+        // Someone else may have answered or edited the event
+        await eventListNotifier.loadEventList(keepPrevious: true);
       } else {
         final adminNewsNotifier = ref.read(adminNewsListProvider.notifier);
-        approve
+        answered = approve
             ? await adminNewsNotifier.approveNews(
                 request.news.copyWith(status: NewsStatus.published),
               )
             : await adminNewsNotifier.rejectNews(
                 request.news.copyWith(status: NewsStatus.rejected),
               );
+        await adminNewsNotifier.loadNewsList(keepPrevious: true);
+      }
+      if (!answered && context.mounted) {
+        displayToast(
+          context,
+          TypeMsg.error,
+          localizeWithContext.adminUpdatingError,
+        );
       }
       await newsListNotifier.loadNewsList();
     }

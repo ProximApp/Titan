@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:chopper/chopper.dart' as chopper;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:mocktail/mocktail.dart';
+import 'package:qlevar_router/qlevar_router.dart';
 import 'package:titan/feed/ui/pages/event_handling_page/admin_event_card.dart';
 import 'package:titan/generated/openapi.enums.swagger.dart' as enums;
 import 'package:titan/generated/openapi.models.swagger.dart';
@@ -117,6 +120,13 @@ void main() {
     expect(find.byType(AdminEventCard), findsOneWidget);
     expect(find.text('Gala'), findsOneWidget);
 
+    // The list is read again once the event is answered
+    stubEvents([
+      event('e-1', 'Gala', enums.Decision.approved),
+      event('e-2', 'Tournoi', enums.Decision.approved),
+      event('e-3', 'Karaoké', enums.Decision.declined),
+    ]);
+
     await tester.tap(find.text('Approve'));
     await settle(tester, frames: 10);
     verify(
@@ -213,6 +223,80 @@ void main() {
     await open(tester, ['manage_events', 'manage_feed']);
     expect(find.text('Vente de pulls'), findsOneWidget);
     expect(find.text('Some requests could not be loaded'), findsOneWidget);
+    await scaffold.unmountApp(tester);
+  });
+
+  chopper.Response<T> refused<T>(int status) =>
+      chopper.Response<T>(http.Response('', status), null, error: 'KO');
+
+  testWidgets('a refused answer is told and the requests are read again', (
+    tester,
+  ) async {
+    stubEvents([event('e-1', 'Gala', enums.Decision.pending)]);
+    await open(tester, ['manage_events']);
+
+    when(
+      () => scaffold.repository.calendarEventsEventIdReplyDecisionPatch(
+        eventId: any(named: 'eventId'),
+        decision: any(named: 'decision'),
+      ),
+    ).thenAnswer((_) async => refused(403));
+    stubEvents([event('e-2', 'Tournoi', enums.Decision.pending)]);
+    await tester.tap(find.text('Approve'));
+    await settle(tester, frames: 10);
+
+    expect(find.text('Error while updating'), findsOneWidget);
+    expect(find.text('Gala'), findsNothing);
+    expect(find.text('Tournoi'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 6));
+    await scaffold.unmountApp(tester);
+  });
+
+  testWidgets('offline, the request stays on the page to be answered later', (
+    tester,
+  ) async {
+    stubNews([news('n-1', 'Pulls', enums.NewsStatus.waitingApproval)]);
+    await open(tester, ['manage_feed']);
+
+    when(
+      () => scaffold.repository.feedAdminNewsNewsIdApprovePost(
+        newsId: any(named: 'newsId'),
+      ),
+    ).thenThrow(Exception('offline'));
+    when(() => scaffold.repository.feedAdminNewsGet())
+        .thenThrow(Exception('offline'));
+    await tester.tap(find.text('Approve'));
+    await settle(tester, frames: 10);
+
+    expect(find.text('Error while updating'), findsOneWidget);
+    expect(find.text('Pulls'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 6));
+    await scaffold.unmountApp(tester);
+  });
+
+  testWidgets('leaving the page while answering does not break', (
+    tester,
+  ) async {
+    stubEvents([event('e-1', 'Gala', enums.Decision.pending)]);
+    await open(tester, ['manage_events']);
+
+    final answer = Completer<chopper.Response<dynamic>>();
+    when(
+      () => scaffold.repository.calendarEventsEventIdReplyDecisionPatch(
+        eventId: any(named: 'eventId'),
+        decision: any(named: 'decision'),
+      ),
+    ).thenAnswer((_) => answer.future);
+    await tester.tap(find.text('Approve'));
+    await settle(tester, frames: 4);
+    QR.to('/feed');
+    await settle(tester, frames: 10);
+    expect(find.text('Gala'), findsNothing);
+
+    answer.complete(refused(500));
+    await settle(tester, frames: 10);
+    expect(tester.takeException(), isNull);
+    expect(find.text('Error while updating'), findsNothing);
     await scaffold.unmountApp(tester);
   });
 }

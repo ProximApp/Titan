@@ -104,6 +104,15 @@ void main() {
     expect(find.text('Salle B2, bâtiment A'), findsOneWidget);
     expect(find.text('Reject'), findsOneWidget);
 
+    when(() => scaffold.repository.feedAdminNewsGet()).thenAnswer(
+      (_) async => chopperListResponse([
+        news(
+          id: 'n-1',
+          title: 'Soirée phosphorescente',
+          status: enums.NewsStatus.rejected,
+        ),
+      ]),
+    );
     await tester.tap(find.text('Reject'));
     await settle(tester, frames: 10);
     verify(
