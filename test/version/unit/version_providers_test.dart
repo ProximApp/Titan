@@ -14,7 +14,7 @@ void main() {
     addTearDown(container.dispose);
   });
 
-  /// Both notifiers fire their storage load unawaited from build(); poll the
+  /// The notifier fires its storage load unawaited from build(); poll the
   /// provider until the async assignment lands (plain test = real timers).
   Future<void> waitFor(bool Function() done) async {
     for (var i = 0; i < 100 && !done(); i++) {
@@ -22,27 +22,27 @@ void main() {
     }
   }
 
-  test(
-    'titanVersion starts at 0 and resolves the package build number',
-    () async {
-      PackageInfo.setMockInitialValues(
-        appName: 'MyEMApp',
-        packageName: 'fr.myemapp.titan',
-        version: '1.2.3',
-        buildNumber: '42',
-        buildSignature: '',
-      );
-
-      // build() answers 0 before the unawaited package lookup completes.
-      expect(container.read(titanVersionProvider), 0);
-
-      await waitFor(() => container.read(titanVersionProvider) == 42);
-
-      expect(container.read(titanVersionProvider), 42);
-      final notifier = container.read(titanVersionProvider.notifier);
-      expect(notifier.packageInfo.buildNumber, '42');
-    },
+  void mockBuildNumber(String buildNumber) => PackageInfo.setMockInitialValues(
+    appName: 'MyEMApp',
+    packageName: 'fr.myemapp.titan',
+    version: '1.2.3',
+    buildNumber: buildNumber,
+    buildSignature: '',
   );
+
+  test('titanVersion loads the package build number', () async {
+    mockBuildNumber('42');
+
+    expect(container.read(titanVersionProvider).isLoading, isTrue);
+    expect(await container.read(titanVersionProvider.future), 42);
+  });
+
+  // What the web answers when version.json cannot be read
+  test('titanVersion is unknown without a build number', () async {
+    mockBuildNumber('');
+
+    expect(await container.read(titanVersionProvider.future), isNull);
+  });
 
   test(
     'minimalHyperionVersion starts blank and loads the pubspec version',

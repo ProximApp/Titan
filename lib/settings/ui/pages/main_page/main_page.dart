@@ -36,7 +36,7 @@ class SettingsMainPage extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final titanVersion = ref.watch(titanVersionProvider);
+    final titanVersion = ref.watch(titanVersionProvider).value ?? "";
     void displayToastWithContext(TypeMsg type, String msg) {
       displayToast(context, type, msg);
     }

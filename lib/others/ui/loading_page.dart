@@ -7,8 +7,7 @@ import 'package:titan/tools/constants.dart';
 import 'package:titan/tools/providers/path_forwarding_provider.dart';
 import 'package:titan/tools/ui/widgets/loader.dart';
 import 'package:titan/user/providers/user_provider.dart';
-import 'package:titan/version/providers/titan_version_provider.dart';
-import 'package:titan/version/providers/version_verifier_provider.dart';
+import 'package:titan/version/providers/is_titan_up_to_date_provider.dart';
 import 'package:qlevar_router/qlevar_router.dart';
 
 class LoadingPage extends ConsumerWidget {
@@ -16,17 +15,14 @@ class LoadingPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final versionVerifier = ref.watch(versionVerifierProvider);
-    final titanVersion = ref.watch(titanVersionProvider);
     final isLoggedIn = ref.watch(isLoggedInProvider);
-    final check = versionVerifier.whenData(
-      (value) => value.minimalTitanVersionCode <= titanVersion,
-    );
+    final check = ref.watch(isTitanUpToDateProvider);
     final pathForwarding = ref.read(pathForwardingProvider);
     check.when(
       data: (value) {
         if (!value) {
           QR.to(AppRouter.update);
+          return;
         }
         if (!isLoggedIn) {
           QR.to(LoginRouter.root);

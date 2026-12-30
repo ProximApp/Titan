@@ -2,8 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:titan/auth/providers/openid_provider.dart';
 import 'package:titan/navigation/ui/navigation_template.dart';
-import 'package:titan/version/providers/titan_version_provider.dart';
-import 'package:titan/version/providers/version_verifier_provider.dart';
+import 'package:titan/version/providers/is_titan_up_to_date_provider.dart';
 
 class AppTemplate extends HookConsumerWidget {
   final Widget child;
@@ -11,12 +10,8 @@ class AppTemplate extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final versionVerifier = ref.watch(versionVerifierProvider);
-    final titanVersion = ref.watch(titanVersionProvider);
     final isLoggedIn = ref.watch(isLoggedInProvider);
-    final check = versionVerifier.whenData(
-      (value) => value.minimalTitanVersionCode <= titanVersion,
-    );
+    final check = ref.watch(isTitanUpToDateProvider);
 
     return check.maybeWhen(
       data: (value) {

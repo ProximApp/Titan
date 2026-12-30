@@ -1,22 +1,26 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
-class TitanVersionNotifier extends Notifier<int> {
-  late PackageInfo packageInfo;
-
+/// The build number of the app, or null when it cannot be read. On the web, it
+/// is downloaded with `version.json`.
+class TitanVersionNotifier extends AsyncNotifier<int?> {
   @override
-  int build() {
-    loadVersionFromStorage();
-    return 0;
-  }
+  FutureOr<int?> build() => _loadVersion();
 
-  Future<int> loadVersionFromStorage() async {
-    packageInfo = await PackageInfo.fromPlatform();
-    state = int.parse(packageInfo.buildNumber);
-    return state;
+  Future<int?> _loadVersion() async {
+    try {
+      final packageInfo = await PackageInfo.fromPlatform().timeout(
+        const Duration(seconds: 5),
+      );
+      return int.tryParse(packageInfo.buildNumber);
+    } catch (_) {
+      return null;
+    }
   }
 }
 
-final titanVersionProvider = NotifierProvider<TitanVersionNotifier, int>(
+final titanVersionProvider = AsyncNotifierProvider<TitanVersionNotifier, int?>(
   TitanVersionNotifier.new,
 );

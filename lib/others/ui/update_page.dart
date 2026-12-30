@@ -10,7 +10,7 @@ class UpdatePage extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final titanVersion = ref.watch(titanVersionProvider);
+    final titanVersion = ref.watch(titanVersionProvider).value ?? "";
     return Scaffold(
       backgroundColor: ColorConstants.background,
       body: Padding(

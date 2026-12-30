@@ -9,8 +9,7 @@ import 'package:titan/router.dart';
 import 'package:titan/super_admin/providers/is_super_admin_provider.dart';
 import 'package:titan/super_admin/providers/module_root_list_provider.dart';
 import 'package:titan/tools/providers/path_forwarding_provider.dart';
-import 'package:titan/version/providers/titan_version_provider.dart';
-import 'package:titan/version/providers/version_verifier_provider.dart';
+import 'package:titan/version/providers/is_titan_up_to_date_provider.dart';
 import 'package:qlevar_router/qlevar_router.dart';
 
 class AuthenticatedMiddleware extends QMiddleware {
@@ -31,12 +30,8 @@ class AuthenticatedMiddleware extends QMiddleware {
   @override
   Future<String?> redirectGuard(String path) async {
     final pathForwardingNotifier = ref.read(pathForwardingProvider.notifier);
-    final versionVerifier = ref.read(versionVerifierProvider);
-    final titanVersion = ref.read(titanVersionProvider);
     final isLoggedIn = ref.read(isLoggedInProvider);
-    final check = versionVerifier.whenData(
-      (value) => value.minimalTitanVersionCode <= titanVersion,
-    );
+    final check = ref.read(isTitanUpToDateProvider);
     if (!pathForwardingNotifier.state.isLoggedIn &&
         path != LoginRouter.root &&
         path != "/") {
