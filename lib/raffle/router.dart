@@ -25,6 +25,9 @@ class RaffleRouter {
   static const String root = '/tombola';
   static const String admin = '/admin';
   static const String detail = '/detail';
+
+  static String detailPath(String raffleId) =>
+      '$root/detail/${Uri.encodeComponent(raffleId)}';
   static const String addEditPrize = '/add_edit_prize';
   static const String addEditPackTicket = '/add_edit_pack_ticket';
   static const String creation = '/creation';
@@ -35,6 +38,20 @@ class RaffleRouter {
     root: RaffleRouter.root,
   );
   RaffleRouter(this.ref);
+  QRoute detailRoute() => QRoute(
+    name: "raffle_detail",
+    path: '$root/detail/:raffleId',
+    builder: () => raffle_page.RaffleInfoDeepLinkPage(),
+    middleware: [
+      AuthenticatedMiddleware(ref),
+      DeferredLoadingMiddleware(raffle_page.loadLibrary),
+    ],
+    pageType: QCustomPage(
+      transitionsBuilder: (_, animation, _, child) =>
+          FadeTransition(opacity: animation, child: child),
+    ),
+  );
+
   QRoute route() => QRoute(
     name: "raffle",
     path: RaffleRouter.root,
