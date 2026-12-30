@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:chopper/chopper.dart' as chopper;
@@ -10,8 +11,10 @@ import 'package:image_picker/image_picker.dart';
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart'
     as platform;
 import 'package:mocktail/mocktail.dart';
+import 'package:qlevar_router/qlevar_router.dart';
 import 'package:titan/generated/openapi.models.swagger.dart';
 import 'package:titan/recommendation/router.dart';
+import 'package:titan/recommendation/ui/pages/add_edit_page.dart';
 import 'package:titan/tools/ui/heroicons.dart';
 
 import '../../shared/app_scaffold.dart';
@@ -231,6 +234,17 @@ void main() {
         capturedDeal!.description,
         'Every tuesday at Partneria, on presentation of the card.',
       );
+      // The picture follows the created deal, not the one listed before it.
+      expect(
+        verify(
+          () => scaffold.repository
+              .recommendationRecommendationsRecommendationIdPicturePost(
+                recommendationId: captureAny(named: 'recommendationId'),
+                image: any(named: 'image'),
+              ),
+        ).captured,
+        ['r-new'],
+      );
       // Back on the main page with the success toast.
       expect(find.text('Deal added'), findsOneWidget);
       // Drain the toast timer.
@@ -238,4 +252,93 @@ void main() {
       await tester.pump();
     },
   );
+
+  testWidgets('leaving the form while it saves still sends the picture', (
+    tester,
+  ) async {
+    final container = scaffold.makeContainer(
+      user: CoreUser.empty().copyWith(
+        groups: [
+          CoreGroupSimple.empty().copyWith(
+            id: adminRecommendationGroupId,
+            name: 'admin_recommandation',
+          ),
+        ],
+      ),
+    );
+    addTearDown(container.dispose);
+    scaffold.setWideSurface(tester);
+    when(() => scaffold.repository.recommendationRecommendationsGet())
+        .thenAnswer(
+          (_) async => chopperListResponse([deal('r-1', 'Cinema deal')]),
+        );
+    when(
+      () => scaffold.repository
+          .recommendationRecommendationsRecommendationIdPictureGet(
+            recommendationId: any(named: 'recommendationId'),
+          ),
+    ).thenAnswer(
+      (_) async => chopper.Response<List<int>>(http.Response('', 404), []),
+    );
+    final post = Completer<chopper.Response<Recommendation>>();
+    when(
+      () => scaffold.repository.recommendationRecommendationsPost(
+        body: any(named: 'body'),
+      ),
+    ).thenAnswer((_) => post.future);
+    when(
+      () => scaffold.repository
+          .recommendationRecommendationsRecommendationIdPicturePost(
+            recommendationId: any(named: 'recommendationId'),
+            image: any(named: 'image'),
+          ),
+    ).thenAnswer(
+      (_) async => chopperResponse(AppTypesStandardResponsesResult.empty()),
+    );
+    platform.ImagePickerPlatform.instance = StubImagePicker(
+      next: XFile.fromData(posterPng, name: 'p.png', mimeType: 'image/png'),
+    );
+
+    await scaffold.pumpApp(
+      tester,
+      container,
+      initialPath:
+          '${RecommendationRouter.root}${RecommendationRouter.addEdit}',
+      pumpAndSettle: false,
+    );
+    await settle(tester, frames: 12);
+    await tester.tap(
+      find.byWidgetPredicate((w) => w is HeroIcon && w.icon == HeroIcons.photo),
+    );
+    await settle(tester, frames: 6);
+    for (final label in ['Title', 'Short summary', 'Description']) {
+      await tester.enterText(
+        find.widgetWithText(TextField, label).first,
+        'Pizza tuesdays',
+      );
+    }
+    await scaffold.unfocus(tester);
+    await tester.ensureVisible(find.text('Add'));
+    await settle(tester, frames: 2);
+    await tester.tap(find.text('Add'));
+    await settle(tester, frames: 2);
+
+    QR.back();
+    await settle(tester, frames: 12);
+    expect(find.byType(AddEditRecommendationPage), findsNothing);
+    final page = QR.currentPath;
+    post.complete(chopperResponse(deal('r-new', 'Pizza tuesdays')));
+    await settle(tester, frames: 12);
+
+    verify(
+      () => scaffold.repository
+          .recommendationRecommendationsRecommendationIdPicturePost(
+            recommendationId: 'r-new',
+            image: any(named: 'image'),
+          ),
+    ).called(1);
+    // The page reached in the meantime is not closed in turn.
+    expect(QR.currentPath, page);
+    expect(tester.takeException(), isNull);
+  });
 }

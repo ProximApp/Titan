@@ -104,7 +104,12 @@ class PhAddEditPhPage extends HookConsumerWidget {
                         )!.phAddingFileError;
                         if (true &&
                             (!listEquals(phSendPdf, Uint8List(0)) || isEdit)) {
-                          final phList = ref.watch(phListProvider);
+                          // Still usable once the page is closed, unlike ref: the file must
+                          // follow what was created even if the user leaves.
+                          final container = ProviderScope.containerOf(
+                            context,
+                            listen: false,
+                          );
                           PaperComplete newPh = PaperComplete(
                             id: isEdit ? ph.id : '',
                             releaseDate: phParseDateEntry(
@@ -118,32 +123,29 @@ class PhAddEditPhPage extends HookConsumerWidget {
                               : await phListNotifier.addPh(newPh.toPaperBase());
 
                           if (value) {
+                            // A new journal is added at the end of the list.
+                            final phId = isEdit
+                                ? ph.id
+                                : container
+                                      .read(phListProvider)
+                                      .value
+                                      ?.lastOrNull
+                                      ?.id;
+                            if (phSendPdf.isNotEmpty &&
+                                (editPdf || !isEdit) &&
+                                phId != null) {
+                              container
+                                  .read(phPdfProvider(phId).notifier)
+                                  .updatePhPdf(Uint8List.fromList(phSendPdf));
+                            }
+                            editPdfNotifier.editPdf(false);
+                            if (!context.mounted) return;
                             SystemChannels.textInput.invokeMethod(
                               'TextInput.hide',
                             );
                             QR.back();
-                            {
-                              if (editPdf) {
-                                phList.maybeWhen(
-                                  data: (list) {
-                                    ref
-                                        .read(
-                                          phPdfProvider(list.last.id).notifier,
-                                        )
-                                        .updatePhPdf(
-                                          Uint8List.fromList(phSendPdf),
-                                        );
-                                  },
-                                  orElse: () {},
-                                );
-                              }
-                              displayPhToastWithContext(
-                                TypeMsg.msg,
-                                addedPhMsg,
-                              );
-                              editPdfNotifier.editPdf(false);
-                            }
-                          } else {
+                            displayPhToastWithContext(TypeMsg.msg, addedPhMsg);
+                          } else if (context.mounted) {
                             displayPhToastWithContext(
                               TypeMsg.error,
                               phAddingFileErrorMsg,

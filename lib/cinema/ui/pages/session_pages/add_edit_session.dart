@@ -36,7 +36,6 @@ class AddEditSessionPage extends HookConsumerWidget {
     final tmdbUrl = useTextEditingController();
     final key = GlobalKey<FormState>();
     final sessionListNotifier = ref.watch(sessionListProvider.notifier);
-    final sessionList = ref.watch(sessionListProvider);
     final name = useTextEditingController(text: session.name);
     final duration = useTextEditingController(
       text: isEdit ? parseDurationBack(session.duration) : '',
@@ -266,55 +265,45 @@ class AddEditSessionPage extends HookConsumerWidget {
                         ),
                         tagline: tagline.text.isEmpty ? null : tagline.text,
                       );
+                      // Still usable once the page is closed, unlike ref: the file must
+                      // follow what was created even if the user leaves.
+                      final container = ProviderScope.containerOf(
+                        context,
+                        listen: false,
+                      );
+                      final logoBytes = logo.value;
                       final value = isEdit
                           ? await sessionListNotifier.updateSession(newSession)
                           : await sessionListNotifier.addSession(
                               newSession.toCineSessionBase(),
                             );
                       if (value) {
-                        QR.back();
-                        if (isEdit) {
-                          sessionList.maybeWhen(
-                            data: (list) async {
-                              final logoBytes = logo.value;
-                              if (logoBytes != null) {
-                                final sessionPosterMapNotifier = ref.read(
-                                  sessionPosterMapProvider.notifier,
-                                );
-                                sessionPosterMapNotifier.autoLoad(
-                                  session.id,
-                                  (sessionId) => sessionPosterNotifier
-                                      .updateLogo(sessionId, logoBytes),
-                                );
-                              }
-                            },
-                            orElse: () {},
-                          );
-                          displayToastWithContext(
-                            TypeMsg.msg,
-                            editedSessionMsg,
-                          );
-                        } else {
-                          sessionList.maybeWhen(
-                            data: (list) async {
-                              final newSession = list.last;
-                              final logoBytes = logo.value;
-                              if (logoBytes != null) {
-                                final sessionPosterMapNotifier = ref.read(
-                                  sessionPosterMapProvider.notifier,
-                                );
-                                sessionPosterMapNotifier.autoLoad(
-                                  newSession.id,
-                                  (sessionId) => sessionPosterNotifier
-                                      .updateLogo(sessionId, logoBytes),
-                                );
-                              }
-                            },
-                            orElse: () {},
-                          );
-                          displayToastWithContext(TypeMsg.msg, addedSessionMsg);
+                        // A new session is added at the end of the list.
+                        final sessionId = isEdit
+                            ? session.id
+                            : container
+                                  .read(sessionListProvider)
+                                  .value
+                                  ?.lastOrNull
+                                  ?.id;
+                        if (logoBytes != null && sessionId != null) {
+                          container
+                              .read(sessionPosterMapProvider.notifier)
+                              .autoLoad(
+                                sessionId,
+                                (sessionId) => sessionPosterNotifier.updateLogo(
+                                  sessionId,
+                                  logoBytes,
+                                ),
+                              );
                         }
-                      } else {
+                        if (!context.mounted) return;
+                        QR.back();
+                        displayToastWithContext(
+                          TypeMsg.msg,
+                          isEdit ? editedSessionMsg : addedSessionMsg,
+                        );
+                      } else if (context.mounted) {
                         if (isEdit) {
                           displayToastWithContext(
                             TypeMsg.error,

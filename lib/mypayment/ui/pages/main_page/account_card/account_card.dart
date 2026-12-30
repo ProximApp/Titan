@@ -233,7 +233,8 @@ class AccountCard extends HookConsumerWidget {
         ),
         errorBuilder: (error, stackTrace) => Text(
           localizeWithContext.paiementGetBalanceError,
-          style: const TextStyle(color: Colors.white, fontSize: 50),
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: Colors.white, fontSize: 20),
         ),
       ),
     );

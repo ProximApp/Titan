@@ -5137,13 +5137,13 @@ abstract class AppLocalizations {
   /// No description provided for @paiementGetBalanceError.
   ///
   /// In fr, this message translates to:
-  /// **'Erreur lors de la récupération du solde : '**
+  /// **'Impossible de récupérer le solde'**
   String get paiementGetBalanceError;
 
   /// No description provided for @paiementGetTransactionsError.
   ///
   /// In fr, this message translates to:
-  /// **'Erreur lors de la récupération des transactions : '**
+  /// **'Impossible de récupérer les transactions'**
   String get paiementGetTransactionsError;
 
   /// No description provided for @paiementHandOver.
@@ -5283,6 +5283,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Nouvelles Conditions Générales d\'Utilisation'**
   String get paiementNewCGU;
+
+  /// No description provided for @paiementTosNeeded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Acceptez les Conditions Générales d\'Utilisation pour payer et recharger votre compte.'**
+  String get paiementTosNeeded;
+
+  /// No description provided for @paiementTosNotAccepted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les conditions n\'ont pas pu être acceptées. Veuillez réessayer.'**
+  String get paiementTosNotAccepted;
+
+  /// No description provided for @paiementReadTos.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lire les CGU'**
+  String get paiementReadTos;
 
   /// No description provided for @paiementNext.
   ///

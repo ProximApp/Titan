@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:chopper/chopper.dart' as chopper;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -5,8 +7,10 @@ import 'package:http/http.dart' as http;
 // image_picker's own export uses a `show` list without the platform types.
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:qlevar_router/qlevar_router.dart';
 import 'package:titan/advert/providers/selected_association_provider.dart';
 import 'package:titan/advert/router.dart';
+import 'package:titan/advert/ui/pages/form_page/add_edit_advert_page.dart';
 import 'package:titan/generated/openapi.swagger.dart';
 
 import '../../shared/app_scaffold.dart';
@@ -66,14 +70,11 @@ void main() {
       // list notifier's add() short-circuits (handleState) and no POST
       // would ever be issued.
       when(() => scaffold.repository.advertAdvertsGet()).thenAnswer(
-        // A non-empty data state: the page's `list.last` after a successful
-        // save reads the SNAPSHOT taken when the button was tapped, and
-        // `.last` on an empty list throws.
-        (_) async => chopperListResponse([posterlessAdvert()]),
+        (_) async => chopperListResponse([posterlessAdvert('a-old')]),
       );
       when(
         () => scaffold.repository.advertAdvertsPost(body: any(named: 'body')),
-      ).thenAnswer((_) async => chopperResponse(posterlessAdvert()));
+      ).thenAnswer((_) async => chopperResponse(posterlessAdvert('a-new')));
 
       // Deep-link straight into CREATE mode: advertProvider is untouched,
       // so advert.id == AdvertComplete.empty().id → isEdit is false.
@@ -194,6 +195,16 @@ void main() {
       verify(
         () => scaffold.repository.advertAdvertsPost(body: any(named: 'body')),
       ).called(1);
+      // The poster follows the created advert, not the one listed before it.
+      expect(
+        verify(
+          () => scaffold.repository.advertAdvertsAdvertIdPicturePost(
+            advertId: captureAny(named: 'advertId'),
+            image: any(named: 'image'),
+          ),
+        ).captured,
+        ['a-new'],
+      );
       expect(find.text('Advert published'), findsOneWidget);
       await scaffold.drainToast(tester);
       // QR.back() → the admin page beneath the form.
@@ -201,10 +212,99 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  /// Opens the form over the admin page and fills it for the first advert.
+  Future<void> fillFirstAdvert(WidgetTester tester) async {
+    final container = scaffold.makeContainer(myAssociations: associations);
+    addTearDown(container.dispose);
+    scaffold.setWideSurface(tester);
+    final png = (await tester.runAsync(solidPng))!;
+    final originalPicker = ImagePickerPlatform.instance;
+    addTearDown(() => ImagePickerPlatform.instance = originalPicker);
+    ImagePickerPlatform.instance = StubImagePicker(next: XFile.fromData(png));
+    when(
+      () => scaffold.repository.associationsAssociationIdLogoGet(
+        associationId: any(named: 'associationId'),
+      ),
+    ).thenAnswer(
+      (_) async => chopper.Response<List<int>>(http.Response('', 404), []),
+    );
+    when(() => scaffold.repository.advertAdvertsGet())
+        .thenAnswer((_) async => chopperListResponse(<AdvertComplete>[]));
+    when(
+      () => scaffold.repository.advertAdvertsAdvertIdPicturePost(
+        advertId: any(named: 'advertId'),
+        image: any(named: 'image'),
+      ),
+    ).thenAnswer((_) async => chopperResponseVoid());
+
+    await scaffold.pumpApp(
+      tester,
+      container,
+      initialPath:
+          '${AdvertRouter.root}${AdvertRouter.admin}${AdvertRouter.addEditAdvert}',
+      pumpAndSettle: false,
+    );
+    await settle(tester, frames: 25);
+    await tester.tap(find.text('BDE'));
+    await settle(tester);
+    await tester.ensureVisible(find.text('(851/315)'));
+    await tester.tap(find.text('(851/315)'));
+    await settle(tester, frames: 6);
+    await tester.enterText(find.byType(TextFormField).at(0), 'First');
+    await tester.enterText(find.byType(TextFormField).at(1), 'Content');
+    await scaffold.unfocus(tester);
+    await tester.ensureVisible(find.text('Add'));
+    await settle(tester, frames: 2);
+  }
+
+  void verifyPosterSentTo(String advertId) => verify(
+    () => scaffold.repository.advertAdvertsAdvertIdPicturePost(
+      advertId: advertId,
+      image: any(named: 'image'),
+    ),
+  ).called(1);
+
+  testWidgets('the very first advert gets its poster', (tester) async {
+    when(() => scaffold.repository.advertAdvertsPost(body: any(named: 'body')))
+        .thenAnswer((_) async => chopperResponse(posterlessAdvert('a-1')));
+    await fillFirstAdvert(tester);
+
+    await tester.tap(find.text('Add'));
+    await settle(tester, frames: 12);
+
+    verifyPosterSentTo('a-1');
+    expect(find.text('Advert published'), findsOneWidget);
+    await scaffold.drainToast(tester);
+  });
+
+  testWidgets('leaving the form while it saves still sends the poster', (
+    tester,
+  ) async {
+    final post = Completer<chopper.Response<AdvertComplete>>();
+    when(() => scaffold.repository.advertAdvertsPost(body: any(named: 'body')))
+        .thenAnswer((_) => post.future);
+    await fillFirstAdvert(tester);
+    await tester.tap(find.text('Add'));
+    await settle(tester, frames: 2);
+
+    QR.back();
+    await settle(tester, frames: 12);
+    expect(find.byType(AdvertAddEditAdvertPage), findsNothing);
+    final page = QR.currentPath;
+
+    post.complete(chopperResponse(posterlessAdvert('a-1')));
+    await settle(tester, frames: 12);
+
+    verifyPosterSentTo('a-1');
+    // The page reached in the meantime is not closed in turn.
+    expect(QR.currentPath, page);
+    expect(tester.takeException(), isNull);
+  });
 }
 
-AdvertComplete posterlessAdvert() => AdvertComplete.empty().copyWith(
-  id: '',
+AdvertComplete posterlessAdvert(String id) => AdvertComplete.empty().copyWith(
+  id: id,
   title: 'Whatever',
   content: 'Content',
   advertiserId: 'a1',

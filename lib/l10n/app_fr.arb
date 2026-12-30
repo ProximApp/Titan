@@ -973,8 +973,8 @@
       }
     }
   },
-  "paiementGetBalanceError": "Erreur lors de la récupération du solde : ",
-  "paiementGetTransactionsError": "Erreur lors de la récupération des transactions : ",
+  "paiementGetBalanceError": "Impossible de récupérer le solde",
+  "paiementGetTransactionsError": "Impossible de récupérer les transactions",
   "paiementHandOver": "Passation",
   "paiementHistory": "Historique",
   "paiementHurryUp": "Dépêchez-vous !",
@@ -1006,6 +1006,9 @@
   "paiementModifyingStoreError": "Erreur lors de la modification du magasin",
   "paiementModifySuccessfully": "Modifié avec succès",
   "paiementNewCGU": "Nouvelles Conditions Générales d'Utilisation",
+  "paiementTosNeeded": "Acceptez les Conditions Générales d'Utilisation pour payer et recharger votre compte.",
+  "paiementTosNotAccepted": "Les conditions n'ont pas pu être acceptées. Veuillez réessayer.",
+  "paiementReadTos": "Lire les CGU",
   "paiementNext": "Suivant",
   "paiementNextAccountable": "Prochain responsable",
   "paiementNoAssociation": "Aucune association",

@@ -396,7 +396,7 @@ void main() {
         AccountCard(toggle: () {}, resetHandledKeys: () {}),
       );
 
-      expect(find.text('Error while retrieving balance: '), findsOneWidget);
+      expect(find.text('The balance could not be loaded'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 

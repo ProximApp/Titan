@@ -177,20 +177,28 @@ class AdvertCard extends HookConsumerWidget {
     final title = advert.title.trim();
     final content = advert.content.trim();
 
-    final fullText = title.isNotEmpty ? '$title $content' : content;
-
     const maxLength = 100;
 
-    final isLong = fullText.length > maxLength;
-
-    String displayContent;
-    if (isLong && !isExpanded.value) {
-      displayContent = '${content.substring(0, maxLength)}...';
-    } else {
-      displayContent = content;
+    // The title is always shown in full, only the content is cut.
+    var end = content.characters.take(maxLength).string.length;
+    // Half a link would open another page: it is left out, or kept whole when
+    // there is nothing before it.
+    for (final link in RegExp(r'(?<!\S)https?://\S+').allMatches(content)) {
+      if (link.start < end && end < link.end) {
+        end = link.start == 0 ? link.end : link.start;
+      }
     }
+    final isLong = end < content.length;
 
-    final words = displayContent.split(' ');
+    final isCut = isLong && !isExpanded.value;
+    final displayContent = isCut
+        ? content.substring(0, end).trimRight()
+        : content;
+
+    // The words and what separates them, line breaks included.
+    final words = RegExp(r'\S+|\s+')
+        .allMatches(displayContent)
+        .map((match) => match.group(0)!);
     final List<InlineSpan> spans = [];
 
     if (title.isNotEmpty) {
@@ -203,8 +211,7 @@ class AdvertCard extends HookConsumerWidget {
       spans.add(const TextSpan(text: '  '));
     }
 
-    for (int i = 0; i < words.length; i++) {
-      final word = words[i];
+    for (final word in words) {
       final isLink = word.startsWith('https://') || word.startsWith('http://');
 
       if (isLink) {
@@ -227,11 +234,10 @@ class AdvertCard extends HookConsumerWidget {
       } else {
         spans.add(TextSpan(text: word));
       }
-
-      if (i < words.length - 1) {
-        spans.add(const TextSpan(text: ' '));
-      }
     }
+
+    // On its own, not to become a part of the link it may follow.
+    if (isCut) spans.add(const TextSpan(text: '...'));
 
     if (isLong) {
       spans.add(const TextSpan(text: '  '));

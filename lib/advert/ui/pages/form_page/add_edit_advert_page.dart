@@ -260,7 +260,13 @@ class AdvertAddEditAdvertPage extends HookConsumerWidget {
                         if (key.currentState!.validate() &&
                             selectedAssociation.isNotEmpty &&
                             (poster.value != null || isEdit)) {
-                          final advertList = ref.watch(advertListProvider);
+                          // Still usable once the page is closed, unlike ref: the file must
+                          // follow what was created even if the user leaves.
+                          final container = ProviderScope.containerOf(
+                            context,
+                            listen: false,
+                          );
+                          final posterBytes = poster.value;
                           AdvertComplete newAdvert = AdvertComplete(
                             id: isEdit ? advert.id : '',
                             advertiserId: selectedAssociation[0].id,
@@ -282,40 +288,27 @@ class AdvertAddEditAdvertPage extends HookConsumerWidget {
                                   newAdvert.toAdvertBase(),
                                 );
                           if (value) {
-                            QR.back();
-                            if (isEdit) {
-                              displayAdvertToastWithContext(
-                                TypeMsg.msg,
-                                editedAdvertMsg,
-                              );
-                              advertList.maybeWhen(
-                                data: (list) {
-                                  if (poster.value != null) {
-                                    posterNotifier.updateAdvertPoster(
-                                      advert.id,
-                                      poster.value!,
-                                    );
-                                  }
-                                },
-                                orElse: () {},
-                              );
-                            } else {
-                              displayAdvertToastWithContext(
-                                TypeMsg.msg,
-                                addedAdvertMsg,
-                              );
-                              advertList.maybeWhen(
-                                data: (list) {
-                                  final newAdvert = list.last;
-                                  posterNotifier.updateAdvertPoster(
-                                    newAdvert.id,
-                                    poster.value!,
-                                  );
-                                },
-                                orElse: () {},
+                            // A new advert is added at the end of the list.
+                            final advertId = isEdit
+                                ? advert.id
+                                : container
+                                      .read(advertListProvider)
+                                      .value
+                                      ?.lastOrNull
+                                      ?.id;
+                            if (posterBytes != null && advertId != null) {
+                              posterNotifier.updateAdvertPoster(
+                                advertId,
+                                posterBytes,
                               );
                             }
-                          } else {
+                            if (!context.mounted) return;
+                            QR.back();
+                            displayAdvertToastWithContext(
+                              TypeMsg.msg,
+                              isEdit ? editedAdvertMsg : addedAdvertMsg,
+                            );
+                          } else if (context.mounted) {
                             displayAdvertToastWithContext(
                               TypeMsg.error,
                               editingErrorMsg,

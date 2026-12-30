@@ -16,6 +16,19 @@ class TOSNotifier extends SingleNotifierAPI<TOSSignatureResponse> {
     return await load(tosRepository.mypaymentUsersMeTosGet);
   }
 
+  /// Reads the terms again, keeping the loaded ones if they cannot be read.
+  Future<void> refreshTOS() async {
+    try {
+      final response = await tosRepository.mypaymentUsersMeTosGet();
+      final terms = response.body;
+      if (response.isSuccessful && terms != null && ref.mounted) {
+        state = AsyncValue.data(terms);
+      }
+    } catch (_) {
+      // Offline: the terms already on screen can still be accepted later.
+    }
+  }
+
   Future<bool> signTOS(TOSSignatureResponse tos) async {
     return await update(
       () => tosRepository.mypaymentUsersMeTosPost(

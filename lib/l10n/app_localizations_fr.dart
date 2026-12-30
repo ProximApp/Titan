@@ -2647,12 +2647,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get paiementGetBalanceError =>
-      'Erreur lors de la récupération du solde : ';
+  String get paiementGetBalanceError => 'Impossible de récupérer le solde';
 
   @override
   String get paiementGetTransactionsError =>
-      'Erreur lors de la récupération des transactions : ';
+      'Impossible de récupérer les transactions';
 
   @override
   String get paiementHandOver => 'Passation';
@@ -2726,6 +2725,17 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get paiementNewCGU => 'Nouvelles Conditions Générales d\'Utilisation';
+
+  @override
+  String get paiementTosNeeded =>
+      'Acceptez les Conditions Générales d\'Utilisation pour payer et recharger votre compte.';
+
+  @override
+  String get paiementTosNotAccepted =>
+      'Les conditions n\'ont pas pu être acceptées. Veuillez réessayer.';
+
+  @override
+  String get paiementReadTos => 'Lire les CGU';
 
   @override
   String get paiementNext => 'Suivant';

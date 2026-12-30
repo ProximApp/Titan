@@ -965,8 +965,8 @@
       }
     }
   },
-  "paiementGetBalanceError": "Error while retrieving balance: ",
-  "paiementGetTransactionsError": "Error while retrieving transactions: ",
+  "paiementGetBalanceError": "The balance could not be loaded",
+  "paiementGetTransactionsError": "The transactions could not be loaded",
   "paiementHandOver": "Handover",
   "paiementHistory": "History",
   "paiementHurryUp": "Hurry up!",
@@ -998,6 +998,9 @@
   "paiementModifyingStoreError": "Error while updating the store",
   "paiementModifySuccessfully": "Successfully modified",
   "paiementNewCGU": "New Terms of Service",
+  "paiementTosNeeded": "Accept the Terms of Service to pay and top up your account.",
+  "paiementTosNotAccepted": "The terms could not be accepted. Please try again.",
+  "paiementReadTos": "Read the terms",
   "paiementNext": "Next",
   "paiementNextAccountable": "Next responsible",
   "paiementNoAssociation": "No association",

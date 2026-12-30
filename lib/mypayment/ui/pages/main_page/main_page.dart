@@ -5,7 +5,6 @@ import 'package:titan/generated/openapi.enums.swagger.dart';
 import 'package:titan/generated/openapi.models.swagger.dart';
 import 'package:titan/l10n/app_localizations.dart';
 import 'package:titan/navigation/ui/scroll_to_hide_navbar.dart';
-import 'package:titan/mypayment/providers/has_accepted_tos_provider.dart';
 import 'package:titan/mypayment/providers/my_wallet_provider.dart';
 import 'package:titan/mypayment/providers/payment_requests_provider.dart';
 import 'package:titan/mypayment/providers/tos_provider.dart';
@@ -44,7 +43,6 @@ class PaymentMainPage extends HookConsumerWidget {
     final shouldDisplayTosDialogNotifier = ref.read(
       shouldDisplayTosDialogProvider.notifier,
     );
-    final hasAcceptedToSNotifier = ref.read(hasAcceptedTosProvider.notifier);
     final tos = ref.watch(tosProvider);
     final tosNotifier = ref.read(tosProvider.notifier);
     final registerNotifier = ref.read(registerProvider.notifier);
@@ -143,7 +141,12 @@ class PaymentMainPage extends HookConsumerWidget {
       Future.microtask(() async {
         final value = await registerNotifier.register();
         if (value) {
-          tosNotifier.getTOS();
+          // The wallet only exists from now on: its first reads failed too.
+          await Future.wait([
+            tosNotifier.getTOS(),
+            myWalletNotifier.getMyWallet(),
+            myHistoryNotifier.getHistory(),
+          ]);
         }
       });
       return null;
@@ -162,24 +165,30 @@ class PaymentMainPage extends HookConsumerWidget {
                     data: (tos) => tos.tosContent,
                   ),
                   title: AppLocalizations.of(context)!.paiementNewCGU,
-                  onYes: () {
-                    tos.maybeWhen(
-                      orElse: () {},
-                      data: (tos) async {
-                        final value = await tosNotifier.signTOS(
-                          tos.copyWith(
-                            acceptedTosVersion: tos.latestTosVersion,
-                          ),
-                        );
-                        if (value) {
-                          await mySellersNotifier.getMyStores();
-                          await myHistoryNotifier.getHistory();
-                          await myWalletNotifier.getMyWallet();
-                          shouldDisplayTosDialogNotifier.update(false);
-                          hasAcceptedToSNotifier.update(true);
-                        }
-                      },
+                  onYes: () async {
+                    final terms = tos.value;
+                    if (terms == null) return;
+                    // Signing also closes the dialog, which follows the terms.
+                    final value = await tosNotifier.signTOS(
+                      terms.copyWith(
+                        acceptedTosVersion: terms.latestTosVersion,
+                      ),
                     );
+                    if (value) {
+                      await mySellersNotifier.getMyStores();
+                      await myHistoryNotifier.getHistory();
+                      await myWalletNotifier.getMyWallet();
+                      return;
+                    }
+                    if (context.mounted) {
+                      displayToast(
+                        context,
+                        TypeMsg.error,
+                        AppLocalizations.of(context)!.paiementTosNotAccepted,
+                      );
+                    }
+                    // An outdated version would be refused again and again.
+                    await tosNotifier.refreshTOS();
                   },
                   onNo: () {
                     shouldDisplayTosDialogNotifier.update(false);

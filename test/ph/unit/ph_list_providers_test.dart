@@ -10,6 +10,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:pdfx/pdfx.dart';
 import 'package:titan/generated/openapi.models.swagger.dart';
+import 'package:titan/ph/providers/ph_cover_provider.dart';
 import 'package:titan/ph/providers/ph_list_provider.dart';
 import 'package:titan/ph/providers/ph_pdf_provider.dart';
 import 'package:titan/ph/tools/functions.dart';
@@ -279,6 +280,45 @@ void main() {
       verify(() => repository.phPaperIdPdfPost(paperId: 'p1', pdf: [9, 9, 9]))
           .called(1);
     });
+
+    test(
+      'updatePhPdf refreshes the pdf and the cover kept in memory',
+      () async {
+        var version = 1;
+        when(() => repository.phPaperIdPdfGet(paperId: 'p1')).thenAnswer(
+          (_) async => chopper.Response<List<int>>(
+            http.Response.bytes([version], 200),
+            [version],
+          ),
+        );
+        when(() => repository.phPaperIdCoverGet(paperId: 'p1')).thenAnswer(
+          (_) async => chopper.Response<List<int>>(
+            http.Response.bytes([version], 200),
+            [version],
+          ),
+        );
+        when(
+          () => repository.phPaperIdPdfPost(
+            paperId: any(named: 'paperId'),
+            pdf: any(named: 'pdf'),
+          ),
+        ).thenAnswer((_) async {
+          version = 2;
+          return chopper.Response<void>(http.Response('body', 200), null);
+        });
+        final container = makeContainer();
+        addTearDown(container.dispose);
+        expect(await container.read(phPdfProvider('p1').future), [1]);
+        expect(await container.read(phCoverProvider('p1').future), [1]);
+
+        await container
+            .read(phPdfProvider('p1').notifier)
+            .updatePhPdf(Uint8List.fromList([2]));
+
+        expect(await container.read(phPdfProvider('p1').future), [2]);
+        expect(await container.read(phCoverProvider('p1').future), [2]);
+      },
+    );
   });
 
   group('phParseDateEntry', () {

@@ -1,10 +1,17 @@
+import 'dart:async';
+import 'dart:typed_data';
+
+import 'package:chopper/chopper.dart' as chopper;
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:qlevar_router/qlevar_router.dart';
 import 'package:titan/generated/openapi.swagger.dart';
 import 'package:titan/ph/providers/ph_list_provider.dart';
+import 'package:titan/ph/providers/ph_send_pdf_provider.dart';
 import 'package:titan/ph/router.dart';
+import 'package:titan/ph/ui/pages/form_page/add_edit_ph_page.dart';
 
 import '../../shared/app_scaffold.dart';
 import '../../shared/file_picker_stub.dart';
@@ -24,6 +31,7 @@ void main() {
   setUp(() {
     scaffold = IntegrationScaffold();
     scaffold.shellSetUp();
+    registerFallbackValue(<int>[]);
   });
 
   testWidgets('the add-journal journey validates, picks a pdf and posts', (
@@ -52,6 +60,13 @@ void main() {
         PaperComplete.empty().copyWith(id: 'new-1', name: 'Journal April'),
       ),
     );
+
+    when(
+      () => scaffold.repository.phPaperIdPdfPost(
+        paperId: any(named: 'paperId'),
+        pdf: any(named: 'pdf'),
+      ),
+    ).thenAnswer((_) async => chopperResponseVoid());
 
     // Pre-load the list so add()'s handleState sees data (the parent admin
     // page also reloads it on its own build).
@@ -126,11 +141,82 @@ void main() {
             as PaperBase;
     expect(captured.name, 'Journal April 2026');
     expect(captured.releaseDate, DateTime(2000));
+    // The picked pdf follows the created journal.
+    verify(
+      () => scaffold.repository.phPaperIdPdfPost(
+        paperId: 'new-1',
+        pdf: any(named: 'pdf', that: hasLength(64)),
+      ),
+    ).called(1);
     // Back on the parent admin page with the success toast.
     expect(find.text('Add a new journal'), findsOneWidget);
     expect(find.text('Added'), findsOneWidget);
     // Drain the success toast (autoClose 2500ms + 400ms animation).
     await tester.pump(const Duration(seconds: 3));
     await tester.pump();
+  });
+
+  testWidgets('leaving the form while it saves still sends the pdf', (
+    tester,
+  ) async {
+    final container = scaffold.makeContainer(
+      user: CoreUser.empty().copyWith(
+        groups: [
+          CoreGroupSimple.empty().copyWith(
+            id: adminPhGroupId,
+            name: 'admin_ph',
+          ),
+        ],
+      ),
+    );
+    addTearDown(container.dispose);
+    scaffold.setWideSurface(tester);
+    when(() => scaffold.repository.phGet()).thenAnswer(
+      (_) async => chopperListResponse(<PaperComplete>[
+        paperFixture('p1', 'Journal 2026', 2026),
+      ]),
+    );
+    final post = Completer<chopper.Response<PaperComplete>>();
+    when(() => scaffold.repository.phPost(body: any(named: 'body')))
+        .thenAnswer((_) => post.future);
+    when(
+      () => scaffold.repository.phPaperIdPdfPost(
+        paperId: any(named: 'paperId'),
+        pdf: any(named: 'pdf'),
+      ),
+    ).thenAnswer((_) async => chopperResponseVoid());
+    await container.read(phListProvider.notifier).loadPhList();
+    container.read(phSendPdfProvider.notifier).set(Uint8List(64));
+
+    await scaffold.pumpApp(
+      tester,
+      container,
+      initialPath: '${PhRouter.root}${PhRouter.admin}${PhRouter.add_ph}',
+      pumpAndSettle: false,
+    );
+    await settle(tester);
+    await tester.enterText(find.byType(TextFormField).first, 'Journal April');
+    await scaffold.unfocus(tester);
+    await tester.tap(find.text('Add'));
+    await settle(tester, frames: 2);
+
+    QR.back();
+    await settle(tester, frames: 12);
+    expect(find.byType(PhAddEditPhPage), findsNothing);
+    final page = QR.currentPath;
+    post.complete(
+      chopperResponse(paperFixture('new-1', 'Journal April', 2026)),
+    );
+    await settle(tester, frames: 12);
+
+    verify(
+      () => scaffold.repository.phPaperIdPdfPost(
+        paperId: 'new-1',
+        pdf: any(named: 'pdf', that: hasLength(64)),
+      ),
+    ).called(1);
+    // The page reached in the meantime is not closed in turn.
+    expect(QR.currentPath, page);
+    expect(tester.takeException(), isNull);
   });
 }

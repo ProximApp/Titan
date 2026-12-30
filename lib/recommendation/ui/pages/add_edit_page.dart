@@ -30,7 +30,6 @@ class AddEditRecommendationPage extends HookConsumerWidget {
     final ImagePicker picker = ImagePicker();
     final recommendation = ref.watch(recommendationProvider);
     final recommendationNotifier = ref.watch(recommendationProvider.notifier);
-    final recommendationList = ref.watch(recommendationListProvider);
     final recommendationListNotifier = ref.watch(
       recommendationListProvider.notifier,
     );
@@ -166,6 +165,13 @@ class AddEditRecommendationPage extends HookConsumerWidget {
                                 .recommendationEditingError
                           : AppLocalizations.of(context)!
                                 .recommendationAddingError;
+                      // Still usable once the page is closed, unlike ref: the file must
+                      // follow what was created even if the user leaves.
+                      final container = ProviderScope.containerOf(
+                        context,
+                        listen: false,
+                      );
+                      final bytes = logoBytes.value;
                       final value = isEdit
                           ? await recommendationListNotifier
                                 .updateRecommendation(newRecommendation)
@@ -173,41 +179,32 @@ class AddEditRecommendationPage extends HookConsumerWidget {
                               newRecommendation.toRecommendationBase(),
                             );
                       if (value) {
-                        displayAdvertToastWithContext(
-                          TypeMsg.msg,
-                          editedRecommendationMsg,
-                        );
                         if (isEdit) {
                           recommendationNotifier.setRecommendation(
                             newRecommendation,
                           );
-                          recommendationList.maybeWhen(
-                            data: (list) {
-                              if (logoBytes.value != null) {
-                                recommendationLogoNotifier
-                                    .updateRecommendationLogo(
-                                      recommendation.id,
-                                      logoBytes.value!,
-                                    );
-                              }
-                            },
-                            orElse: () {},
-                          );
-                        } else {
-                          recommendationList.maybeWhen(
-                            data: (list) {
-                              final newRecommendation = list.last;
-                              recommendationLogoNotifier
-                                  .updateRecommendationLogo(
-                                    newRecommendation.id,
-                                    logoBytes.value!,
-                                  );
-                            },
-                            orElse: () {},
+                        }
+                        // A new recommendation is added at the end of the list.
+                        final recommendationId = isEdit
+                            ? recommendation.id
+                            : container
+                                  .read(recommendationListProvider)
+                                  .value
+                                  ?.lastOrNull
+                                  ?.id;
+                        if (bytes != null && recommendationId != null) {
+                          recommendationLogoNotifier.updateRecommendationLogo(
+                            recommendationId,
+                            bytes,
                           );
                         }
+                        if (!context.mounted) return;
+                        displayAdvertToastWithContext(
+                          TypeMsg.msg,
+                          editedRecommendationMsg,
+                        );
                         QR.back();
-                      } else {
+                      } else if (context.mounted) {
                         displayAdvertToastWithContext(
                           TypeMsg.error,
                           editingErrorMsg,
