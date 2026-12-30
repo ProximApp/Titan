@@ -3,7 +3,8 @@ import 'package:titan/tools/functions.dart';
 import 'package:titan/tools/ui/heroicons.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:titan/auth/providers/is_connected_provider.dart';
-import 'package:titan/home/router.dart';
+import 'package:titan/auth/providers/openid_provider.dart';
+import 'package:titan/router.dart';
 import 'package:titan/tools/constants.dart';
 import 'package:qlevar_router/qlevar_router.dart';
 import 'package:titan/l10n/app_localizations.dart';
@@ -43,11 +44,21 @@ class NoInternetPage extends HookConsumerWidget {
               GestureDetector(
                 onTap: () async {
                   await isConnectedNotifier.isInternet();
-                  if (ref.read(isConnectedProvider)) {
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      QR.to(HomeRouter.root);
-                    });
+                  if (!context.mounted || !ref.read(isConnectedProvider)) {
+                    return;
                   }
+                  // The session could not be renewed during the outage either
+                  if (!ref.read(isLoggedInProvider)) {
+                    final isSettled = await ref
+                        .read(authTokenProvider.notifier)
+                        .restoreSession();
+                    if (!isSettled) return;
+                  }
+                  // The navigation bar appears with the session, which builds
+                  // the navigator again on this page: leave it afterwards
+                  await WidgetsBinding.instance.endOfFrame;
+                  // Waits for the user, then opens the page first asked for
+                  QR.to(AppRouter.loading);
                 },
                 child: Container(
                   padding: const EdgeInsets.only(top: 12, bottom: 15),

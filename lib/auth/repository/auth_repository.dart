@@ -172,6 +172,13 @@ class AuthRepository {
 
   Future<models.TokenResponse> getTokenFromStorage() => refreshToken();
 
+  /// Whether a session is still stored. A refused token is deleted, one that
+  /// could not be refreshed for another reason is kept.
+  Future<bool> hasStoredToken() async {
+    final refreshToken = await _secureStorage.read(key: tokenName);
+    return refreshToken != null && refreshToken.isNotEmpty;
+  }
+
   Future<models.TokenResponse> refreshToken() {
     final refreshInProgress = _refreshInProgress;
     if (refreshInProgress != null) {
