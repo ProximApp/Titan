@@ -1803,6 +1803,7 @@
   "ticketsNoTicketsSubtitle": "Réservez votre place pour un événement !",
   "ticketsViewResults": "Voir les résultats",
   "ticketsMinPriceError": "Le prix doit être 0€ ou supérieur à 1€",
+  "ticketsInvalidFields": "Certains champs sont invalides",
   "ticketsSessionSoldOut": "Cette session est complète",
   "ticketsOfferTicket": "Transférer ce billet",
   "ticketsOfferDescription": "La personne recevra un email pour accepter le transfert. Toute invitation en cours sera remplacée.",

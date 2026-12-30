@@ -432,9 +432,9 @@ void main() {
       findsOneWidget,
     );
 
-    // Submitting the name with no date returns before the parse: no POST, and
-    // no error toast — the round-trip never has an unparseable string to fail
-    // on, which is why the toast below the modal cannot be reached.
+    // Submitting the name with no date is refused in the sheet, before the
+    // parse: no POST, and no error toast — the round-trip never has an
+    // unparseable string to fail on.
     await tester.enterText(
       find.descendant(of: modal, matching: find.byType(TextFormField)).first,
       'Sunday',
@@ -442,6 +442,7 @@ void main() {
     await tester.tap(find.text('Add session').last);
     await pumpFrames(tester, 12);
 
+    expect(find.text('Date required'), findsOneWidget);
     verifyNever(
       () => scaffold.repository.ticketsAdminEventsEventIdSessionsPost(
         eventId: any(named: 'eventId'),

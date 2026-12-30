@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:titan/generated/openapi.swagger.dart';
+import 'package:titan/tools/ui/styleguide/bottom_modal_template.dart';
 
 import '../../shared/app_scaffold.dart';
 import '../tickets_fixtures.dart';
@@ -85,6 +86,10 @@ void main() {
   Finder field(String label) => find.widgetWithText(TextFormField, label);
 
   Future<void> save(WidgetTester tester) async {
+    // A focused field animates itself into view, and the page ignores pointers
+    // for as long as it scrolls: let that finish before reaching the button.
+    tester.binding.focusManager.primaryFocus?.unfocus();
+    await pumpFrames(tester, 8);
     await scrollTo(tester, find.text('Save changes'));
     await tester.tap(find.text('Save changes'));
     await pumpFrames(tester, 12);
@@ -155,6 +160,149 @@ void main() {
       body,
       isNot(contains('price')),
       reason: 'the backend answers 400 to any price once a ticket is sold',
+    );
+    await scaffold.drainToast(tester);
+  });
+
+  /// Opens the [button] sheet if needed, types [values] in its fields and
+  /// submits it.
+  Future<void> submitSheet(
+    WidgetTester tester,
+    String button,
+    List<String> values,
+  ) async {
+    final sheet = find.byType(BottomModalTemplate);
+    if (sheet.evaluate().isEmpty) {
+      await scrollTo(tester, find.text(button));
+      await tester.tap(find.text(button));
+      await pumpFrames(tester, 14);
+    }
+    final fields = find.descendant(
+      of: sheet,
+      matching: find.byType(TextFormField),
+    );
+    for (final (index, value) in values.indexed) {
+      await tester.enterText(fields.at(index), value);
+    }
+    await tester.tap(find.text(button).last);
+    await pumpFrames(tester, 16);
+  }
+
+  for (final typed in ['5,50', '5.50', '5,5']) {
+    testWidgets('a new category typed at $typed costs 550 cents', (
+      tester,
+    ) async {
+      when(
+        // ignore: void_checks
+        () => scaffold.repository.ticketsAdminEventsEventIdCategoriesPost(
+          eventId: any(named: 'eventId'),
+          body: any(named: 'body'),
+        ),
+      ).thenAnswer((_) async => chopperResponse(CategoryComplete.empty()));
+      await pumpEdit(
+        scaffold,
+        tester,
+        sellerContainer(scaffold),
+        eventFixture(),
+      );
+      await submitSheet(tester, 'Add category', ['VIP', typed]);
+
+      final created =
+          verify(
+                () =>
+                    scaffold.repository.ticketsAdminEventsEventIdCategoriesPost(
+                      eventId: 'evt-1',
+                      body: captureAny(named: 'body'),
+                    ),
+              ).captured.single
+              as CategoryCreate;
+      expect(created.price, 550);
+      await scaffold.drainToast(tester);
+    });
+  }
+
+  testWidgets('an invalid category stays in its sheet, unsent', (tester) async {
+    await pumpEdit(scaffold, tester, sellerContainer(scaffold), eventFixture());
+    for (final price in ['abc', '0,50', '5,555']) {
+      await submitSheet(tester, 'Add category', ['VIP', price]);
+      expect(
+        find.text('Price must be 0€ or greater than 1€'),
+        findsOneWidget,
+        reason: price,
+      );
+    }
+    await submitSheet(tester, 'Add category', [' ', '5', 'many']);
+    expect(find.text('Please enter a value'), findsOneWidget);
+    expect(find.text('Invalid number'), findsOneWidget);
+    verifyNever(
+      () => scaffold.repository.ticketsAdminEventsEventIdCategoriesPost(
+        eventId: any(named: 'eventId'),
+        body: any(named: 'body'),
+      ),
+    );
+  });
+
+  testWidgets('a new question keeps the cents of its price', (tester) async {
+    when(
+      // ignore: void_checks
+      () => scaffold.repository.ticketsAdminEventsEventIdQuestionsPost(
+        eventId: any(named: 'eventId'),
+        body: any(named: 'body'),
+      ),
+    ).thenAnswer((_) async => chopperResponse(Question.empty()));
+    await pumpEdit(scaffold, tester, sellerContainer(scaffold), eventFixture());
+    await submitSheet(tester, 'Add a question', ['Meal?', 'abc']);
+    expect(find.text('Invalid number'), findsOneWidget);
+    await submitSheet(tester, 'Add a question', ['Meal?', '2,30']);
+
+    final created =
+        verify(
+              () => scaffold.repository.ticketsAdminEventsEventIdQuestionsPost(
+                eventId: 'evt-1',
+                body: captureAny(named: 'body'),
+              ),
+            ).captured.single
+            as QuestionCreate;
+    expect(created.price, 230);
+    await scaffold.drainToast(tester);
+  });
+
+  testWidgets('the rows save decimal prices', (tester) async {
+    await pumpEdit(scaffold, tester, sellerContainer(scaffold), eventFixture());
+    await scrollTo(tester, field('10.0'));
+    await tester.enterText(field('10.0'), '12,50');
+    await scrollTo(tester, field('0.5'));
+    await tester.enterText(field('0.5'), '2,30');
+    await save(tester);
+
+    expect(sentCategory()['price'], 1250);
+    final question = wire(
+      verify(
+        () => scaffold.repository
+            .ticketsAdminEventsEventIdQuestionsQuestionIdPatch(
+              eventId: 'evt-1',
+              questionId: 'q-1',
+              body: captureAny(named: 'body'),
+            ),
+      ).captured.single,
+    );
+    expect(question['price'], 230);
+    await scaffold.drainToast(tester);
+  });
+
+  testWidgets('an invalid row blocks the whole save', (tester) async {
+    await pumpEdit(scaffold, tester, sellerContainer(scaffold), eventFixture());
+    await scrollTo(tester, field('10.0'));
+    await tester.enterText(field('10.0'), '0,50');
+    await save(tester);
+
+    expect(find.text('Some fields are invalid'), findsOneWidget);
+    expect(find.text('Price must be 0€ or greater than 1€'), findsOneWidget);
+    verifyNever(
+      () => scaffold.repository.ticketsAdminEventsEventIdPatch(
+        eventId: any(named: 'eventId'),
+        body: any(named: 'body'),
+      ),
     );
     await scaffold.drainToast(tester);
   });

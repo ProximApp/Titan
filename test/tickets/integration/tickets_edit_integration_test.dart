@@ -498,12 +498,10 @@ void main() {
           body: any(named: 'body'),
         ),
       );
-      await scaffold.drainToast(tester);
 
-      // A valid price plus a typed quota round-trips through the POST.
-      await tester.tap(find.text('Add category'));
-      await pumpFrames(tester, 14);
-      await tester.enterText(modalFields.first, 'Gold');
+      // The sheet stays open on what was typed. A valid price plus a typed
+      // quota round-trips through the POST.
+      expect(find.text('Gold'), findsOneWidget);
       await tester.enterText(modalFields.at(1), '25');
       await tester.enterText(modalFields.at(2), '10');
       await tester.tap(find.text('Add category').last);
