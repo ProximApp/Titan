@@ -7,6 +7,7 @@ import 'package:titan/tools/ui/heroicons.dart';
 import 'package:titan/tools/ui/builders/waiting_button.dart';
 
 import '../../shared/app_scaffold.dart';
+import '../../shared/repository_test_support.dart' show chopperError;
 import '../mypayment_fixtures.dart';
 
 /// The add/edit store round trips, which the structure-stores shell only
@@ -181,6 +182,23 @@ void main() {
     expect(find.text('Error while adding the store'), findsOneWidget);
     expect(QR.currentPath, '/mypayment/structureStores/addEditStore');
     expect(find.text('Store name'), findsOneWidget);
+    await scaffold.drainToast(tester);
+
+    // A reason the user can act on is named.
+    when(
+      () => scaffold.repository.mypaymentStructuresStructureIdStoresPost(
+        structureId: any(named: 'structureId'),
+        body: any(named: 'body'),
+      ),
+    ).thenAnswer(
+      (_) async => chopperError(
+        400,
+        error: '{"detail":"Store with this name already exists in this structure"}',
+      ),
+    );
+    await tester.tap(find.widgetWithText(WaitingButton, 'Add'));
+    await settle(tester, frames: 30);
+    expect(find.text('A store with this name already exists'), findsOneWidget);
     await scaffold.drainToast(tester);
   });
 

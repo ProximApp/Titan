@@ -2568,6 +2568,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paiementDeleteStoreError => 'Unable to delete the store';
 
   @override
+  String get paiementStoreNameTaken => 'A store with this name already exists';
+
+  @override
+  String get paiementStoreAssociationTaken =>
+      'This association already has a store';
+
+  @override
+  String get paiementStoreHasHistory =>
+      'This store has a history and can no longer be deleted';
+
+  @override
   String get paiementDeleteSuccessfully => 'Successfully deleted';
 
   @override

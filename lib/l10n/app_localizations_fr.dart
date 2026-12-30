@@ -2592,6 +2592,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get paiementDeleteStoreError => 'Impossible de supprimer le magasin';
 
   @override
+  String get paiementStoreNameTaken => 'Un magasin porte déjà ce nom';
+
+  @override
+  String get paiementStoreAssociationTaken =>
+      'Cette association a déjà un magasin';
+
+  @override
+  String get paiementStoreHasHistory =>
+      'Ce magasin a un historique et ne peut plus être supprimé';
+
+  @override
   String get paiementDeleteSuccessfully => 'Supprimé avec succès';
 
   @override

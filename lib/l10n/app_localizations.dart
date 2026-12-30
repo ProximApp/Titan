@@ -5050,6 +5050,24 @@ abstract class AppLocalizations {
   /// **'Impossible de supprimer le magasin'**
   String get paiementDeleteStoreError;
 
+  /// No description provided for @paiementStoreNameTaken.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un magasin porte déjà ce nom'**
+  String get paiementStoreNameTaken;
+
+  /// No description provided for @paiementStoreAssociationTaken.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette association a déjà un magasin'**
+  String get paiementStoreAssociationTaken;
+
+  /// No description provided for @paiementStoreHasHistory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce magasin a un historique et ne peut plus être supprimé'**
+  String get paiementStoreHasHistory;
+
   /// No description provided for @paiementDeleteSuccessfully.
   ///
   /// In fr, this message translates to:
