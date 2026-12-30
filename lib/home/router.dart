@@ -13,6 +13,8 @@ class HomeRouter {
   final Ref ref;
   static const String root = '/home';
   static const String detail = '/detail';
+  static String detailPath(String eventId) =>
+      '$root$detail/${Uri.encodeComponent(eventId)}';
   static final Module module = Module(
     getName: (context) => AppLocalizations.of(context)!.moduleCalendar,
     getDescription: (context) =>
@@ -20,6 +22,20 @@ class HomeRouter {
     root: HomeRouter.root,
   );
   HomeRouter(this.ref);
+
+  QRoute detailRoute() => QRoute(
+    name: "home_detail",
+    path: '$root$detail/:eventId',
+    builder: () => detail_page.DetailDeepLinkPage(),
+    middleware: [
+      AuthenticatedMiddleware(ref),
+      DeferredLoadingMiddleware(detail_page.loadLibrary),
+    ],
+    pageType: QCustomPage(
+      transitionsBuilder: (_, animation, _, child) =>
+          FadeTransition(opacity: animation, child: child),
+    ),
+  );
 
   QRoute route() => QRoute(
     name: "home",
