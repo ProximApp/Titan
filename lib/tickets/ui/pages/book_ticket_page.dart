@@ -170,61 +170,12 @@ class _TicketEventContent extends HookConsumerWidget {
     bool areAllRequiredQuestionsAnswered() =>
         ticketEvent.questions.where((q) => q.required).every(isAnswered);
 
-    // Helper to get the effective category ID (handles auto-selection)
-    String getEffectiveCategoryId() {
-      if (selectedCategory.value != null) {
-        return selectedCategory.value!.id;
-      }
-      if (validCategories.length == 1) {
-        return validCategories.first.id;
-      }
-      return '';
-    }
-
-    // Helper to get the effective session ID (handles auto-selection)
-    String getEffectiveSessionId() {
-      if (selectedSession.value != null) {
-        return selectedSession.value!.id;
-      }
-      if (validSessions.length == 1) {
-        return validSessions.first.id;
-      }
-      return '';
-    }
-
-    // Update checkout when category or session changes
-    final checkout = useState<Checkout>(
-      Checkout(
-        categoryId: getEffectiveCategoryId(),
-        sessionId: getEffectiveSessionId(),
-        answers: [],
-        mypaymentRequestMethod: getPaymentMethod(selectedPaymentProvider.value),
-        mypaymentTransferRedirectUrl: getRedirectUrl(),
-      ),
-    );
-
-    // Sync checkout with selection changes
-    useEffect(
-      () {
-        checkout.value = Checkout(
-          categoryId: getEffectiveCategoryId(),
-          sessionId: getEffectiveSessionId(),
-          answers: buildAnswersList(),
-          mypaymentRequestMethod: getPaymentMethod(
-            selectedPaymentProvider.value,
-          ),
-          mypaymentTransferRedirectUrl: getRedirectUrl(),
-        );
-        return null;
-      },
-      [
-        selectedCategory.value,
-        selectedSession.value,
-        selectedPaymentProvider.value,
-        answersMap.value,
-        validCategories,
-        validSessions,
-      ],
+    Checkout buildCheckout() => Checkout(
+      categoryId: selectedCategory.value?.id ?? '',
+      sessionId: selectedSession.value?.id ?? '',
+      answers: buildAnswersList(),
+      mypaymentRequestMethod: getPaymentMethod(selectedPaymentProvider.value),
+      mypaymentTransferRedirectUrl: getRedirectUrl(),
     );
 
     // Helper functions for payment
@@ -341,23 +292,6 @@ class _TicketEventContent extends HookConsumerWidget {
       }
       if (validSessions.length == 1 && selectedSession.value == null) {
         selectedSession.value = validSessions.first;
-      }
-      // Also update checkout immediately when auto-selection happens
-      if ((validCategories.length == 1 || validSessions.length == 1) &&
-          (selectedCategory.value == null || selectedSession.value == null)) {
-        checkout.value = Checkout(
-          categoryId:
-              selectedCategory.value?.id ??
-              (validCategories.length == 1 ? validCategories.first.id : ''),
-          sessionId:
-              selectedSession.value?.id ??
-              (validSessions.length == 1 ? validSessions.first.id : ''),
-          answers: buildAnswersList(),
-          mypaymentRequestMethod: getPaymentMethod(
-            selectedPaymentProvider.value,
-          ),
-          mypaymentTransferRedirectUrl: getRedirectUrl(),
-        );
       }
       return null;
     }, [validCategories, validSessions]);
@@ -884,7 +818,7 @@ class _TicketEventContent extends HookConsumerWidget {
                       : () async {
                           final notifier = ref.read(checkoutProvider.notifier);
                           await notifier.createCheckout(
-                            checkout.value,
+                            buildCheckout(),
                             ticketEvent.id,
                           );
                         },
