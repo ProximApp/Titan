@@ -25,7 +25,10 @@ class FeedRequest {
 
   const FeedRequest({required this.news, this.event});
 
-  factory FeedRequest.fromEvent(EventCompleteTicketUrl event) => FeedRequest(
+  factory FeedRequest.fromEvent(
+    EventCompleteTicketUrl event, {
+    bool isRejectedInFeed = false,
+  }) => FeedRequest(
     event: event,
     news: News(
       id: event.id,
@@ -38,7 +41,8 @@ class FeedRequest {
       module: "event",
       moduleObjectId: event.id,
       status: switch (event.decision) {
-        Decision.approved => NewsStatus.published,
+        Decision.approved =>
+          isRejectedInFeed ? NewsStatus.rejected : NewsStatus.published,
         Decision.declined => NewsStatus.rejected,
         _ => NewsStatus.waitingApproval,
       },
@@ -54,7 +58,8 @@ typedef FeedRequests = ({
 
 /// Hyperion only creates the news of an event once the event is approved: the
 /// events waiting for an answer have to be read from the calendar. The news of
-/// these events are then left out, not to show them twice.
+/// these events are then left out, not to show them twice. They only tell if an
+/// approved event was then rejected in the feed.
 ///
 /// Each list is only requested when the user is allowed to read it.
 final feedRequestsProvider = Provider<FeedRequests>((ref) {
@@ -72,8 +77,29 @@ final feedRequestsProvider = Provider<FeedRequests>((ref) {
       ? ref.watch(adminNewsListProvider)
       : const AsyncValue.data(<News>[]);
 
+  final eventNews = (news.value ?? []).where(isEventNews).toList();
+  bool isRejectedInFeed(EventCompleteTicketUrl event) {
+    final ticketEventId = event.ticketEventId;
+    // Nothing tells which event a news is about when they share a ticketing
+    if (ticketEventId != null &&
+        events.value!.where((e) => e.ticketEventId == ticketEventId).length >
+            1) {
+      return false;
+    }
+    final newsOfEvent = eventNews.where(
+      (n) => n.moduleObjectId == (ticketEventId ?? event.id),
+    );
+    return newsOfEvent.isNotEmpty &&
+        newsOfEvent.every((n) => n.status == NewsStatus.rejected);
+  }
+
   final requests = [
-    ...?events.value?.map(FeedRequest.fromEvent),
+    ...?events.value?.map(
+      (event) => FeedRequest.fromEvent(
+        event,
+        isRejectedInFeed: isRejectedInFeed(event),
+      ),
+    ),
     ...?news.value
         ?.where((n) => !canManageEvents || !isEventNews(n))
         .map((n) => FeedRequest(news: n)),

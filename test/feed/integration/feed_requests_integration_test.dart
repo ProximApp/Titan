@@ -212,6 +212,51 @@ void main() {
     await scaffold.unmountApp(tester);
   });
 
+  testWidgets('an approved event rejected in the feed can be approved again', (
+    tester,
+  ) async {
+    stubEvents([event('e-1', 'Gala', enums.Decision.approved)]);
+    stubNews([
+      news(
+        'n-1',
+        'Gala',
+        enums.NewsStatus.rejected,
+        module: 'event',
+      ).copyWith(moduleObjectId: 'e-1'),
+    ]);
+
+    await open(tester, ['manage_events', 'manage_feed']);
+    await tester.tap(find.text('Approved'));
+    await settle(tester, frames: 6);
+    expect(find.text('Gala'), findsNothing);
+    await tester.tap(find.text('Rejected'));
+    await settle(tester, frames: 6);
+    expect(find.text('Gala'), findsOneWidget);
+
+    // Hyperion publishes a new news
+    stubNews([
+      news(
+        'n-2',
+        'Gala',
+        enums.NewsStatus.published,
+        module: 'event',
+      ).copyWith(moduleObjectId: 'e-1'),
+    ]);
+    await tester.tap(find.text('Approve'));
+    await settle(tester, frames: 10);
+    verify(
+      () => scaffold.repository.calendarEventsEventIdReplyDecisionPatch(
+        eventId: 'e-1',
+        decision: enums.Decision.approved,
+      ),
+    ).called(1);
+    expect(find.text('Gala'), findsNothing);
+    await tester.tap(find.text('Approved'));
+    await settle(tester, frames: 6);
+    expect(find.text('Gala'), findsOneWidget);
+    await scaffold.unmountApp(tester);
+  });
+
   testWidgets('a list that fails to load does not hide the other one', (
     tester,
   ) async {

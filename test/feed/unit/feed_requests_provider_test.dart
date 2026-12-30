@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:titan/event/providers/event_list_provider.dart';
 import 'package:titan/feed/providers/admin_news_list_provider.dart';
 import 'package:titan/feed/providers/feed_requests_provider.dart';
+import 'package:titan/generated/openapi.enums.swagger.dart';
 import 'package:titan/generated/openapi.models.swagger.dart';
 import 'package:titan/super_admin/providers/permissions_list_provider.dart';
 import 'package:titan/user/providers/user_provider.dart';
@@ -56,6 +57,43 @@ void main() {
       container.read(feedRequestsProvider).requests.map((r) => r.news.id),
       ['ongoing', 'tomorrow', 'next month', 'yesterday', 'long ago'],
     );
+  });
+
+  News rejected(String module, String moduleObjectId) => News.empty().copyWith(
+    id: 'n-$moduleObjectId',
+    module: module,
+    moduleObjectId: moduleObjectId,
+    status: NewsStatus.rejected,
+  );
+
+  Map<String, NewsStatus> statuses(ProviderContainer container) => {
+    for (final request in container.read(feedRequestsProvider).requests)
+      request.news.id: request.news.status,
+  };
+
+  test('an event with a ticketing takes the status of its news', () {
+    final container = containerWith(
+      events: AsyncValue.data([
+        event('e-1', Duration.zero).copyWith(ticketEventId: 't-1'),
+        event('e-2', Duration.zero),
+      ]),
+      news: AsyncValue.data([rejected('tickets', 't-1')]),
+    );
+    expect(statuses(container), {
+      'e-1': NewsStatus.rejected,
+      'e-2': NewsStatus.published,
+    });
+  });
+
+  test('two events with the same ticketing keep their own status', () {
+    final container = containerWith(
+      events: AsyncValue.data([
+        event('e-1', Duration.zero).copyWith(ticketEventId: 't-1'),
+        event('e-2', Duration.zero).copyWith(ticketEventId: 't-1'),
+      ]),
+      news: AsyncValue.data([rejected('tickets', 't-1')]),
+    );
+    expect(statuses(container).values, everyElement(NewsStatus.published));
   });
 
   test('stays loading while the permissions are loaded again', () {

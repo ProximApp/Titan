@@ -62,13 +62,20 @@ class EventHandlingPage extends HookConsumerWidget {
       final bool answered;
       if (event != null) {
         final eventListNotifier = ref.read(eventListProvider.notifier);
+        final adminNewsNotifier = ref.read(isFeedAdminProvider)
+            ? ref.read(adminNewsListProvider.notifier)
+            : null;
         answered = await eventListNotifier.toggleConfirmed(
           event.copyWith(
             decision: approve ? Decision.approved : Decision.declined,
           ),
         );
         // Someone else may have answered or edited the event
-        await eventListNotifier.loadEventList(keepPrevious: true);
+        await Future.wait([
+          eventListNotifier.loadEventList(keepPrevious: true),
+          if (adminNewsNotifier != null)
+            adminNewsNotifier.loadNewsList(keepPrevious: true),
+        ]);
       } else {
         final adminNewsNotifier = ref.read(adminNewsListProvider.notifier);
         answered = approve
