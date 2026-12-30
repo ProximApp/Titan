@@ -23,7 +23,9 @@ class AdminMiddleware extends QMiddleware {
     for (final source in isLoading) {
       await waitForFirstValue(source);
     }
-    if (ref.watch(isAdminProvider)) return null;
+    // Watching would dispose the router once the rights change, and with it
+    // every guard that holds this ref
+    if (ref.read(isAdminProvider)) return null;
     ref.read(pathForwardingProvider.notifier).forward(FeedRouter.root);
     return FeedRouter.root;
   }

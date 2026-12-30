@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:titan/feed/router.dart';
+import 'package:titan/tools/logs/logger.dart';
 import 'package:titan/tools/middlewares/admin_middleware.dart';
 import 'package:titan/tools/providers/path_forwarding_provider.dart';
 
@@ -52,7 +54,10 @@ void main() {
     late ProviderContainer container;
 
     setUp(() {
-      container = ProviderContainer();
+      // The real one opens a file through a platform channel
+      container = ProviderContainer(
+        overrides: [loggerProvider.overrideWithValue(_MockLogger())],
+      );
       addTearDown(container.dispose);
     });
 
@@ -77,7 +82,35 @@ void main() {
       expect(await middleware.redirectGuard('/anything'), FeedRouter.root);
       expect(container.read(pathForwardingProvider).path, FeedRouter.root);
     });
+
+    test(
+      'the guard still answers after the rights of the user changed',
+      () async {
+        final isAdmin = NotifierProvider<_IsAdmin, bool>(_IsAdmin.new);
+        final middleware = AdminMiddleware(
+          container.read(_refProvider),
+          Provider((ref) => ref.watch(isAdmin)),
+        );
+        expect(await middleware.redirectGuard('/anything'), FeedRouter.root);
+
+        container.read(isAdmin.notifier).grant();
+        // Lets the router provider be built again if the guard subscribed it
+        await container.pump();
+        container.read(_refProvider);
+
+        expect(await middleware.redirectGuard('/anything'), isNull);
+      },
+    );
   });
+}
+
+class _MockLogger extends Mock implements Logger {}
+
+class _IsAdmin extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void grant() => state = true;
 }
 
 /// `AdminMiddleware` takes a riverpod `Ref`, which only a provider can hand
