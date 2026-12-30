@@ -10,6 +10,7 @@ import 'package:titan/ph/ui/pages/form_page/add_edit_ph_page.dart'
 import 'package:titan/ph/ui/pages/past_ph_selection_page/past_ph_selection_page.dart'
     deferred as past_ph_selection_page;
 import 'package:titan/tools/middlewares/admin_middleware.dart';
+import 'package:titan/tools/middlewares/authenticated_middleware.dart';
 import 'package:titan/tools/middlewares/deferred_middleware.dart';
 import 'package:qlevar_router/qlevar_router.dart';
 import 'package:titan/ph/ui/pages/main_page/main_page.dart'
@@ -37,7 +38,10 @@ class PhRouter {
     name: "ph",
     path: PhRouter.root,
     builder: () => main_page.PhMainPage(),
-    middleware: [DeferredLoadingMiddleware(main_page.loadLibrary)],
+    middleware: [
+      AuthenticatedMiddleware(ref),
+      DeferredLoadingMiddleware(main_page.loadLibrary),
+    ],
     pageType: QCustomPage(
       transitionsBuilder: (_, animation, _, child) =>
           FadeTransition(opacity: animation, child: child),
