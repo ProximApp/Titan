@@ -113,6 +113,7 @@ class ManageTicketEventPage extends HookConsumerWidget {
                       );
                     }
                     return ListView.builder(
+                      padding: const EdgeInsets.only(bottom: 100),
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       itemCount: ticketEventList.length,

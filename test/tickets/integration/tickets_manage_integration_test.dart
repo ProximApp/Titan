@@ -112,6 +112,27 @@ void main() {
     expect(find.byTooltip('New ticketing'), findsOneWidget);
   });
 
+  testWidgets('the last ticketing scrolls above the navigation bar', (
+    tester,
+  ) async {
+    final container = sellerContainer(scaffold, stores: twoStores);
+    addTearDown(container.dispose);
+    await pumpManage(
+      tester,
+      container,
+      storeOneEvents: [for (var i = 0; i < 30; i++) event('e-$i', 'Gala $i')],
+    );
+
+    await tester.drag(find.byType(Refresher).first, const Offset(0, -5000));
+    await settle(tester, frames: 60);
+
+    // Where the bar stands when it is shown.
+    expect(
+      tester.getBottomLeft(find.text('Gala 29')).dy,
+      lessThanOrEqualTo(tester.view.physicalSize.height - 82),
+    );
+  });
+
   testWidgets('selecting the other store reloads its events and shows the '
       'empty state', (tester) async {
     final container = sellerContainer(scaffold, stores: twoStores);

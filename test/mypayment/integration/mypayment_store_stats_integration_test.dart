@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:titan/generated/openapi.swagger.dart';
+import 'package:titan/mypayment/ui/components/transaction_card.dart';
 import 'package:titan/mypayment/ui/pages/store_stats_page/interval_selector.dart';
 
 import '../../shared/app_scaffold.dart';
@@ -79,5 +80,35 @@ void main() {
         endDate: any(named: 'endDate'),
       ),
     ).called(1);
+  });
+
+  testWidgets('the last transaction scrolls above the navigation bar', (
+    tester,
+  ) async {
+    scaffold.setWideSurface(tester);
+    stubStoreStats(
+      scaffold,
+      historyList: [
+        for (var i = 0; i < 20; i++)
+          history('h-$i', HistoryDirection.credited, 100 + i),
+      ],
+    );
+    await scaffold.pumpApp(
+      tester,
+      scaffold.makeContainer(user: CoreUser.empty().copyWith(id: 'user-1')),
+      initialPath: '/mypayment/storeStats',
+      pumpAndSettle: false,
+    );
+    await settle(tester, frames: 30);
+
+    await tester.drag(find.byType(Refresher).first, const Offset(0, -5000));
+    await settle(tester, frames: 60);
+
+    // Where the bar stands when it is shown: a tap on the last transaction
+    // offers to refund it, so the bar must not take it.
+    expect(
+      tester.getBottomLeft(find.byType(TransactionCard).last).dy,
+      lessThanOrEqualTo(tester.view.physicalSize.height - 82),
+    );
   });
 }
