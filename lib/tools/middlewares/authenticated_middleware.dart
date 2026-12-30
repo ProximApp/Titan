@@ -18,6 +18,15 @@ class AuthenticatedMiddleware extends QMiddleware {
 
   AuthenticatedMiddleware(this.ref);
 
+  static String _routePath(String path) {
+    final queryIndex = path.indexOf('?');
+    final fragmentIndex = path.indexOf('#');
+    var end = path.length;
+    if (queryIndex != -1 && queryIndex < end) end = queryIndex;
+    if (fragmentIndex != -1 && fragmentIndex < end) end = fragmentIndex;
+    return path.substring(0, end);
+  }
+
   /// It cannot loop: `/no_module` carries only `DeferredLoadingMiddleware`,
   /// so landing there never re-enters this guard.
   bool _hasNoModuleRoots() {
@@ -30,6 +39,7 @@ class AuthenticatedMiddleware extends QMiddleware {
 
   @override
   Future<String?> redirectGuard(String path) async {
+    final routePath = _routePath(path);
     final pathForwardingNotifier = ref.read(pathForwardingProvider.notifier);
     final versionVerifier = ref.read(versionVerifierProvider);
     final titanVersion = ref.read(titanVersionProvider);
@@ -38,16 +48,16 @@ class AuthenticatedMiddleware extends QMiddleware {
       (value) => value.minimalTitanVersionCode <= titanVersion,
     );
     if (!pathForwardingNotifier.state.isLoggedIn &&
-        path != LoginRouter.root &&
-        path != "/") {
-      pathForwardingNotifier.forward(path);
+        routePath != LoginRouter.root &&
+        routePath != "/") {
+      pathForwardingNotifier.forward(routePath);
     }
     return check.when(
       data: (value) {
         if (!value) {
           return AppRouter.update;
         }
-        if (path == LoginRouter.root &&
+        if (routePath == LoginRouter.root &&
             !pathForwardingNotifier.state.isLoggedIn &&
             !isLoggedIn) {
           return null;
@@ -65,7 +75,7 @@ class AuthenticatedMiddleware extends QMiddleware {
           pathForwardingNotifier.forward(FeedRouter.root);
           return FeedRouter.root;
         }
-        if (pathForwardingNotifier.state.path != path) {
+        if (pathForwardingNotifier.state.path != routePath) {
           return pathForwardingNotifier.state.path;
         }
         if (!pathForwardingNotifier.state.preAuth) {

@@ -61,7 +61,11 @@ import 'repository_stubs.dart' as repository_stubs;
 import 'mock_openapi.dart';
 
 export 'repository_test_support.dart'
-    show chopperResponse, chopperListResponse, chopperResponseVoid;
+    show
+        chopperResponse,
+        chopperListResponse,
+        chopperResponseVoid,
+        chopperError;
 export 'url_launcher_stub.dart';
 
 /// The camera never runs under the test binding: every mobile_scanner

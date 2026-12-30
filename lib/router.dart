@@ -6,6 +6,7 @@ import 'package:titan/amap/router.dart';
 import 'package:titan/booking/router.dart';
 import 'package:titan/centralisation/router.dart';
 import 'package:titan/cinema/router.dart';
+import 'package:titan/event/router.dart';
 import 'package:titan/feed/router.dart';
 import 'package:titan/flappybird/router.dart';
 import 'package:titan/home/router.dart';
@@ -30,6 +31,7 @@ import 'package:titan/seed-library/router.dart';
 import 'package:titan/settings/router.dart';
 import 'package:titan/raffle/router.dart';
 import 'package:titan/super_admin/router.dart';
+import 'package:titan/tools/deep_link_route.dart';
 import 'package:titan/tools/middlewares/authenticated_middleware.dart';
 import 'package:titan/tools/middlewares/deferred_middleware.dart';
 import 'package:titan/tools/ui/styleguide/router.dart';
@@ -99,30 +101,46 @@ class AppRouter {
         builder: () => rollback_page.RollbackPage(),
         middleware: [DeferredLoadingMiddleware(rollback_page.loadLibrary)],
       ),
-      AdminRouter(ref).route(),
+      withDeepLinkFallback(AdminRouter(ref).route()),
       AdvertRouter(ref).route(),
-      AmapRouter(ref).route(),
-      BookingRouter(ref).route(),
-      CentralisationRouter(ref).route(),
-      CentralassociationRouter(ref).route(),
-      TicketsRouter(ref).route(),
-      CinemaRouter(ref).route(),
-      FlappyBirdRouter(ref).route(),
-      FeedRouter(ref).route(),
-      HomeRouter(ref).route(),
-      LoanRouter(ref).route(),
-      LoginRouter(ref).route(),
-      PaymentRouter(ref).route(),
-      PhonebookRouter(ref).route(),
-      PhRouter(ref).route(),
-      PurchasesRouter(ref).route(),
-      RaffleRouter(ref).route(),
-      RecommendationRouter(ref).route(),
-      SettingsRouter(ref).route(),
-      StyleGuideRouter(ref).route(),
-      VoteRouter(ref).route(),
-      SeedLibraryRouter(ref).route(),
-      SuperAdminRouter(ref).route(),
+      AdvertRouter(ref).detailRoute(),
+      CinemaRouter(ref).detailRoute(),
+      EventRouter(ref).detailRoute(),
+      HomeRouter(ref).detailRoute(),
+      BookingRouter(ref).detailRoute(),
+      LoanRouter(ref).detailRoute(),
+      RaffleRouter(ref).detailRoute(),
+      VoteRouter(ref).detailRoute(),
+      PhonebookRouter(ref).associationDetailRoute(),
+      PhonebookRouter(ref).memberDetailRoute(),
+      SeedLibraryRouter(ref).plantDetailRoute(),
+      SeedLibraryRouter(ref).stockPlantDetailRoute(),
+      PhRouter(ref).viewPhRoute(),
+      AmapRouter(ref).orderDetailRoute(),
+      PurchasesRouter(ref).purchaseDetailRoute(),
+      withDeepLinkFallback(AmapRouter(ref).route()),
+      withDeepLinkFallback(BookingRouter(ref).route()),
+      withDeepLinkFallback(CentralisationRouter(ref).route()),
+      withDeepLinkFallback(CentralassociationRouter(ref).route()),
+      withDeepLinkFallback(TicketsRouter(ref).route()),
+      withDeepLinkFallback(CinemaRouter(ref).route()),
+      withDeepLinkFallback(FlappyBirdRouter(ref).route()),
+      withDeepLinkFallback(EventRouter(ref).route()),
+      withDeepLinkFallback(FeedRouter(ref).route()),
+      withDeepLinkFallback(HomeRouter(ref).route()),
+      withDeepLinkFallback(LoanRouter(ref).route()),
+      withDeepLinkFallback(LoginRouter(ref).route()),
+      withDeepLinkFallback(PaymentRouter(ref).route()),
+      withDeepLinkFallback(PhonebookRouter(ref).route()),
+      withDeepLinkFallback(PhRouter(ref).route()),
+      withDeepLinkFallback(PurchasesRouter(ref).route()),
+      withDeepLinkFallback(RaffleRouter(ref).route()),
+      withDeepLinkFallback(RecommendationRouter(ref).route()),
+      withDeepLinkFallback(SettingsRouter(ref).route()),
+      withDeepLinkFallback(StyleGuideRouter(ref).route()),
+      withDeepLinkFallback(VoteRouter(ref).route()),
+      withDeepLinkFallback(SeedLibraryRouter(ref).route()),
+      withDeepLinkFallback(SuperAdminRouter(ref).route()),
     ];
   }
 }
