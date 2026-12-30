@@ -17,6 +17,7 @@ import 'package:titan/tools/ui/widgets/date_entry.dart';
 import 'package:titan/tools/ui/widgets/text_entry.dart';
 import 'package:titan/tickets/providers/can_manage_ticket_events_provider.dart';
 import 'package:titan/tickets/providers/store_tickets_list_provider.dart';
+import 'package:titan/tickets/providers/open_ticket_event_list_provider.dart';
 import 'package:titan/tickets/providers/ticket_event_list_provider.dart';
 
 class CreateTicketEventPage extends HookConsumerWidget {
@@ -252,6 +253,9 @@ class CreateTicketEventPage extends HookConsumerWidget {
                             ref
                                 .read(storeTicketEventListProvider.notifier)
                                 .refresh();
+                            ref
+                                .read(openTicketEventListProvider.notifier)
+                                .loadOpenTicketEvents();
                             QR.back();
                           }
                         } catch (e) {

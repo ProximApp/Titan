@@ -12,7 +12,7 @@ import 'package:titan/tickets/adapters/category.dart';
 import 'package:titan/tickets/adapters/ticket_event.dart';
 import 'package:titan/tickets/providers/selected_ticket_event_provider.dart';
 import 'package:titan/tickets/providers/store_tickets_list_provider.dart';
-import 'package:titan/tickets/providers/ticket_event_list_provider.dart';
+import 'package:titan/tickets/providers/open_ticket_event_list_provider.dart';
 import 'package:titan/tickets/providers/ticket_event_provider.dart';
 import 'package:titan/tickets/tools/names.dart';
 import 'package:titan/tickets/tools/prices.dart';
@@ -153,12 +153,14 @@ class _EditTicketEventForm extends HookConsumerWidget {
     }
 
     // Read beforehand: a deletion unmounts this form.
-    final ticketEventListNotifier = ref.read(ticketEventListProvider.notifier);
+    final openTicketEventsNotifier = ref.read(
+      openTicketEventListProvider.notifier,
+    );
     final storeTicketEventListNotifier = ref.read(
       storeTicketEventListProvider.notifier,
     );
     Future<void> reloadLists() => Future.wait([
-      ticketEventListNotifier.loadShotgunList(),
+      openTicketEventsNotifier.loadOpenTicketEvents(),
       storeTicketEventListNotifier.refresh(),
     ]);
 

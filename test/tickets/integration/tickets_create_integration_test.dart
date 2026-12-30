@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:titan/generated/openapi.models.swagger.dart' as models;
 import 'package:titan/generated/openapi.swagger.dart';
+import 'package:titan/tickets/providers/open_ticket_event_list_provider.dart';
 
 import '../../shared/app_scaffold.dart';
 import '../../shared/repository_test_support.dart' show chopperError;
@@ -105,6 +106,8 @@ void main() {
       () =>
           scaffold.repository.ticketsAdminEventsPost(body: any(named: 'body')),
     ).thenAnswer((_) async => chopperResponse(EventAdmin.empty()));
+    when(() => scaffold.repository.ticketsEventsGet())
+        .thenAnswer((_) async => chopperListResponse<EventSimple>([]));
 
     await pumpCreate(tester, container);
 
@@ -119,6 +122,7 @@ void main() {
     await tester.enterText(fields.at(6), 'Saturday');
     await tester.enterText(fields.at(7), '10/03/2026 20:00');
     await tester.enterText(fields.at(8), '100');
+    clearInteractions(scaffold.repository);
 
     await tapSave(tester);
 
@@ -139,6 +143,9 @@ void main() {
     expect(captured.sessions.single.name, 'Saturday');
     expect(captured.sessions.single.quota, 100);
     expect(captured.sessions.single.startDatetime, DateTime(2026, 10, 3, 20));
+    // The open ticketings, displayed under this page, are reloaded.
+    verify(() => scaffold.repository.ticketsEventsGet()).called(1);
+    expect(container.read(openTicketEventListProvider).hasValue, isTrue);
     expect(find.text('Ticketing created successfully!'), findsOneWidget);
     // Drain the success toast (autoClose 2500ms + 400ms animation).
     await tester.pump(const Duration(seconds: 3));

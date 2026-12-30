@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:titan/generated/openapi.models.swagger.dart' as models;
 import 'package:titan/generated/openapi.swagger.dart';
+import 'package:titan/tickets/providers/open_ticket_event_list_provider.dart';
 import 'package:titan/tickets/providers/selected_ticket_event_provider.dart';
 import 'package:titan/tickets/providers/store_tickets_list_provider.dart';
 import 'package:titan/tools/ui/styleguide/bottom_modal_template.dart';
@@ -168,6 +169,8 @@ void main() {
 
     await pumpEdit(tester, container);
 
+    clearInteractions(scaffold.repository);
+
     await tester.enterText(find.byType(TextFormField).first, 'Gala renamed');
     await tester.scrollUntilVisible(
       find.text('Save changes'),
@@ -190,6 +193,9 @@ void main() {
         storeId: 'store-2',
       ),
     ).called(1);
+    // So are the open ones, displayed under this page.
+    verify(() => scaffold.repository.ticketsEventsGet()).called(1);
+    expect(container.read(openTicketEventListProvider).hasValue, isTrue);
     expect(find.text('Success'), findsOneWidget);
     // Drain the success toast (autoCloseDuration 2500ms + 400ms animation);
     // a pending timer would fail the test at teardown.
