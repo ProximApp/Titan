@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:titan/feed/providers/is_feed_admin_provider.dart';
+import 'package:titan/feed/providers/feed_requests_provider.dart';
 import 'package:titan/feed/providers/is_user_a_member_of_an_association.dart';
 import 'package:titan/l10n/app_localizations.dart';
 import 'package:titan/navigation/class/module.dart';
@@ -62,7 +62,7 @@ class FeedRouter {
         middleware: [
           AdminMiddleware(
             ref,
-            isFeedAdminProvider,
+            canHandleFeedRequestsProvider,
             isLoading: [
               () => ref.read(asyncUserProvider).isLoading,
               () => ref.read(permissionsProvider).isLoading,

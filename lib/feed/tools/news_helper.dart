@@ -256,3 +256,21 @@ void getActionButtonAction(
   }
   return;
 }
+
+/// Events are published in the feed with the module that opens when tapping on
+/// them, which is the ticketing for the events linked to one.
+bool isEventNews(News news) =>
+    news.module == "event" || news.module == "tickets";
+
+/// The next items come first, then the past ones, starting from the latest.
+List<T> sortUpcomingFirst<T>(List<T> items, News Function(T) newsOf) {
+  final now = DateTime.now();
+  bool isPast(News news) => (news.end ?? news.start).isBefore(now);
+  return [...items]..sort((a, b) {
+    final (newsA, newsB) = (newsOf(a), newsOf(b));
+    if (isPast(newsA) != isPast(newsB)) return isPast(newsA) ? 1 : -1;
+    return isPast(newsA)
+        ? newsB.start.compareTo(newsA.start)
+        : newsA.start.compareTo(newsB.start);
+  });
+}

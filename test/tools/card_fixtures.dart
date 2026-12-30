@@ -360,7 +360,11 @@ final cardFixtures = <SweepCard>[
     'lib/feed/ui/pages/event_handling_page/admin_event_card.dart',
     'AdminEventCard',
     AdminEventCard,
-    (c, _) => AdminEventCard(news: News.empty().copyWith(title: longTitle)),
+    (c, _) => AdminEventCard(
+      news: News.empty().copyWith(title: longTitle),
+      onApprove: () async {},
+      onReject: () async {},
+    ),
   ),
   SweepCard(
     'lib/feed/ui/pages/main_page/time_line_item.dart',

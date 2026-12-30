@@ -4,7 +4,7 @@ import 'package:qlevar_router/qlevar_router.dart';
 import 'package:titan/admin/providers/my_association_list_provider.dart';
 import 'package:titan/feed/providers/association_event_list_provider.dart';
 import 'package:titan/feed/providers/event_provider.dart';
-import 'package:titan/feed/providers/is_feed_admin_provider.dart';
+import 'package:titan/feed/providers/feed_requests_provider.dart';
 import 'package:titan/feed/providers/is_user_a_member_of_an_association.dart';
 import 'package:titan/feed/providers/news_list_provider.dart';
 import 'package:titan/feed/router.dart';
@@ -34,7 +34,7 @@ class FeedMainPage extends HookConsumerWidget {
     final isUserAMemberOfAnAssociation = ref.watch(
       isUserAMemberOfAnAssociationProvider,
     );
-    final isFeedAdmin = ref.watch(isFeedAdminProvider);
+    final canHandleRequests = ref.watch(canHandleFeedRequestsProvider);
     final scrollController = useFeedPagination(ref);
     final associationEventsListNotifier = ref.watch(
       associationEventsListProvider.notifier,
@@ -101,16 +101,17 @@ class FeedMainPage extends HookConsumerWidget {
                       },
                       splashRadius: 20,
                     ),
-                    if (isUserAMemberOfAnAssociation || isFeedAdmin)
+                    if (isUserAMemberOfAnAssociation || canHandleRequests)
                       CustomIconButton(
                         icon: HeroIcon(
-                          !isFeedAdmin && isUserAMemberOfAnAssociation
+                          !canHandleRequests && isUserAMemberOfAnAssociation
                               ? HeroIcons.pencil
                               : HeroIcons.userGroup,
                           color: ColorConstants.background,
                         ),
                         onPressed: () {
-                          if (isFeedAdmin && !isUserAMemberOfAnAssociation) {
+                          if (canHandleRequests &&
+                              !isUserAMemberOfAnAssociation) {
                             QR.to(FeedRouter.root + FeedRouter.eventHandling);
                           } else {
                             showCustomBottomModal(
@@ -150,7 +151,7 @@ class FeedMainPage extends HookConsumerWidget {
                                       },
                                     ),
                                     const SizedBox(height: 20),
-                                    if (isFeedAdmin)
+                                    if (canHandleRequests)
                                       Button(
                                         text: localizeWithContext
                                             .feedManageRequests,
