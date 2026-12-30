@@ -61,7 +61,9 @@ class AdminAdvertCard extends HookConsumerWidget {
                     ],
                   ),
                 ),
-                if (myAssociationIdList.contains(advert.advertiserId))
+                // Hyperion only lets the members of the association edit and
+                // delete an advert, even for an administrator
+                if (myAssociationIdList.contains(advert.advertiserId)) ...[
                   CustomIconButton.secondary(
                     onPressed: onEdit,
                     icon: const HeroIcon(
@@ -69,14 +71,15 @@ class AdminAdvertCard extends HookConsumerWidget {
                       color: ColorConstants.tertiary,
                     ),
                   ),
-                const SizedBox(width: 20),
-                CustomIconButton.danger(
-                  onPressed: onDelete,
-                  icon: const HeroIcon(
-                    HeroIcons.trash,
-                    color: ColorConstants.background,
+                  const SizedBox(width: 20),
+                  CustomIconButton.danger(
+                    onPressed: onDelete,
+                    icon: const HeroIcon(
+                      HeroIcons.trash,
+                      color: ColorConstants.background,
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
           ],

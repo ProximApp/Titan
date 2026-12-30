@@ -104,4 +104,76 @@ void main() {
     expect(find.text('Members only sale'), findsNothing);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('a refused deletion is told and keeps the advert', (
+    tester,
+  ) async {
+    final container = scaffold.makeContainer(myAssociations: [myAssociation]);
+    addTearDown(container.dispose);
+    scaffold.setWideSurface(tester);
+
+    when(() => scaffold.repository.advertAdvertsGet())
+        .thenAnswer((_) async => chopperListResponse([advert]));
+    when(() => scaffold.repository.associationsGet())
+        .thenAnswer((_) async => chopperListResponse([myAssociation]));
+    // The association bar and the card auto-load logos; a 404 falls back to
+    // the placeholder asset.
+    when(
+      () => scaffold.repository.associationsAssociationIdLogoGet(
+        associationId: any(named: 'associationId'),
+      ),
+    ).thenAnswer(
+      (_) async => chopper.Response<List<int>>(
+        http.Response('{"detail": "File does not exist"}', 404),
+        [],
+        error: 'File does not exist',
+      ),
+    );
+    when(
+      () => scaffold.repository.advertAdvertsAdvertIdPictureGet(
+        advertId: any(named: 'advertId'),
+      ),
+    ).thenAnswer(
+      (_) async => chopper.Response<List<int>>(
+        http.Response('{"detail": "File does not exist"}', 404),
+        [],
+        error: 'File does not exist',
+      ),
+    );
+    when(
+      () => scaffold.repository.advertAdvertsAdvertIdDelete(
+        advertId: any(named: 'advertId'),
+      ),
+    ).thenAnswer(
+      (_) async => chopper.Response(http.Response('', 403), null, error: 'KO'),
+    );
+
+    await scaffold.pumpApp(
+      tester,
+      container,
+      initialPath: '${AdvertRouter.root}${AdvertRouter.admin}',
+      pumpAndSettle: false,
+    );
+    for (var i = 0; i < 15; i++) {
+      await tester.pump(const Duration(milliseconds: 80));
+    }
+    await settle(tester, frames: 10);
+    expect(find.text('Members only sale'), findsOneWidget);
+
+    await tester.ensureVisible(trash());
+    await settle(tester, frames: 2);
+    await tester.tap(trash());
+    await settle(tester, frames: 6);
+    expect(find.text('Deleting'), findsOneWidget);
+    await tester.tap(find.text('Confirm'));
+    await settle(tester, frames: 12);
+
+    verify(
+      () => scaffold.repository.advertAdvertsAdvertIdDelete(advertId: 'a-1'),
+    ).called(1);
+    expect(find.text('Members only sale'), findsOneWidget);
+    expect(find.text('Error while deleting'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 6));
+    expect(tester.takeException(), isNull);
+  });
 }
