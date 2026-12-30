@@ -50,4 +50,39 @@ void main() {
       containsPair('price', 230),
     );
   });
+
+  test('a price that did not change is left out', () {
+    final category = CategoryAdmin.empty().copyWith(price: 1000);
+    expect(
+      wire(category.copyWith(disabled: true).toCategoryUpdate(category)),
+      allOf(isNot(contains('price')), containsPair('disabled', true)),
+    );
+    expect(
+      wire(category.copyWith(price: 0).toCategoryUpdate(category)),
+      containsPair('price', 0),
+    );
+
+    final question = QuestionAdmin.empty().copyWith(
+      price: 50,
+      answerType: AnswerType.text,
+    );
+    expect(
+      wire(question.copyWith(required: true).toQuestionUpdate(question)),
+      allOf(
+        isNot(contains('price')),
+        isNot(contains('answer_type')),
+        containsPair('required', true),
+      ),
+    );
+    final free = question.copyWithWrapped(price: const Wrapped.value(null));
+    expect(
+      wire(free.toQuestionUpdate(question)),
+      containsPair('price', isNull),
+    );
+    expect(
+      wire(free.toQuestionUpdate(free)),
+      isNot(contains('price')),
+      reason: 'a question that was already free has no price to clear',
+    );
+  });
 }

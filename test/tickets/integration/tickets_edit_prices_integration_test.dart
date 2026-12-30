@@ -136,4 +136,26 @@ void main() {
     expect(body['quota'], isNull);
     await scaffold.drainToast(tester);
   });
+
+  testWidgets('a sold category can be disabled', (tester) async {
+    await pumpEdit(
+      scaffold,
+      tester,
+      sellerContainer(scaffold),
+      eventFixture(categorySold: 1),
+    );
+    await scrollTo(tester, find.text('Category activated'));
+    await tester.tap(find.byType(Switch).at(1));
+    await pumpFrames(tester, 4);
+    await save(tester);
+
+    final body = sentCategory();
+    expect(body['disabled'], isTrue);
+    expect(
+      body,
+      isNot(contains('price')),
+      reason: 'the backend answers 400 to any price once a ticket is sold',
+    );
+    await scaffold.drainToast(tester);
+  });
 }

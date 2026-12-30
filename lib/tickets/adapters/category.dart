@@ -19,9 +19,12 @@ class _CategoryUpdate extends CategoryUpdate {
 extension $CategoryAdmin on CategoryAdmin {
   double get priceInEuros => price / 100;
 
-  CategoryUpdate toCategoryUpdate() => _CategoryUpdate(
+  /// The price is only sent when it differs from [original]: the backend refuses
+  /// any update naming it once the category has been bought into, even one that
+  /// leaves it as it was.
+  CategoryUpdate toCategoryUpdate([CategoryAdmin? original]) => _CategoryUpdate(
     name: name,
-    price: price,
+    price: price == original?.price ? null : price,
     quota: quota,
     requiredMembership: requiredMembership,
     disabled: disabled,
