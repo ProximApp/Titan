@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:mocktail/mocktail.dart';
 import 'package:qlevar_router/qlevar_router.dart';
+import 'package:titan/advert/providers/advert_provider.dart';
 import 'package:titan/advert/router.dart';
 import 'package:titan/feed/ui/pages/main_page/event_action.dart';
 import 'package:titan/feed/ui/pages/main_page/event_card.dart';
@@ -234,8 +235,26 @@ void main() {
       ),
     ).thenAnswer(
       (_) async => chopper.Response(http.Response('body', 200), [
-        timelineNews(module: 'advert', title: 'Promo du BDE'),
+        timelineNews(
+          module: 'advert',
+          title: 'Promo du BDE',
+          objectId: 'obj-1',
+        ),
       ]),
+    );
+    when(
+      () => scaffold.repository.advertAdvertsAdvertIdGet(
+        advertId: any(named: 'advertId'),
+      ),
+    ).thenAnswer(
+      (invocation) async => chopper.Response(
+        http.Response('body', 200),
+        AdvertComplete.empty().copyWith(
+          id: invocation.namedArguments[#advertId] as String? ?? '',
+          title: 'Promo du BDE',
+          advertiserId: 'asso-1',
+        ),
+      ),
     );
 
     final container = scaffold.makeContainer();
@@ -263,9 +282,82 @@ void main() {
     await tester.tapAt(Offset(row.right - 50, row.center.dy));
     await settle(tester, frames: 8);
 
-    expect(navigation.navigated, contains(AdvertRouter.root));
+    // The news item carries the advert id in moduleObjectId: the fetch opens
+    // that advert's detail page instead of the bare advert list.
+    verify(
+      () => scaffold.repository.advertAdvertsAdvertIdGet(advertId: 'obj-1'),
+    ).called(1);
+    expect(container.read(advertProvider).id, 'obj-1');
+    expect(container.read(advertProvider).title, 'Promo du BDE');
+    expect(
+      container.read(pathForwardingProvider).path,
+      AdvertRouter.root + AdvertRouter.detail,
+    );
+    expect(
+      navigation.navigated,
+      contains(AdvertRouter.root + AdvertRouter.detail),
+    );
     expect(tester.takeException(), isNull);
 
+    await scaffold.unmountApp(tester);
+  });
+
+  testWidgets('the advert action reports a failed advert fetch', (
+    tester,
+  ) async {
+    when(
+      () => scaffold.repository.feedNewsGet(
+        limit: any(named: 'limit'),
+        offset: any(named: 'offset'),
+        order: any(named: 'order'),
+        startAfter: any(named: 'startAfter'),
+        startBefore: any(named: 'startBefore'),
+      ),
+    ).thenAnswer(
+      (_) async => chopper.Response(http.Response('body', 200), [
+        timelineNews(module: 'advert', title: 'Promo du BDE'),
+      ]),
+    );
+    when(
+      () => scaffold.repository.advertAdvertsAdvertIdGet(
+        advertId: any(named: 'advertId'),
+      ),
+    ).thenThrow(Exception('advert not found'));
+
+    final container = scaffold.makeContainer();
+    addTearDown(container.dispose);
+
+    await scaffold.pumpApp(
+      tester,
+      container,
+      initialPath: '/feed',
+      pumpAndSettle: false,
+    );
+    await settle(tester, frames: 10);
+
+    final navigation = RecordingRouteMock();
+    QR.settings.mockRoute = navigation;
+    addTearDown(() => QR.settings.mockRoute = null);
+
+    await tester.ensureVisible(find.byType(EventAction));
+    await settle(tester, frames: 4);
+    final row = tester.getRect(find.byType(EventAction));
+    await tester.tapAt(Offset(row.right - 50, row.center.dy));
+    await settle(tester, frames: 8);
+
+    // No advert is selected and the module is not opened on a failed fetch.
+    expect(container.read(advertProvider).id, isEmpty);
+    expect(navigation.navigated, isNot(contains(AdvertRouter.root)));
+    expect(
+      navigation.navigated,
+      isNot(contains(AdvertRouter.root + AdvertRouter.detail)),
+    );
+    expect(find.text("Can't open link"), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // Drain the error toast timer.
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump();
     await scaffold.unmountApp(tester);
   });
 

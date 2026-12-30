@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:qlevar_router/qlevar_router.dart';
+import 'package:titan/advert/providers/advert_provider.dart';
 import 'package:titan/advert/router.dart';
 import 'package:intl/intl.dart';
 import 'package:titan/feed/providers/event_ticket_url_provider.dart';
@@ -12,6 +13,7 @@ import 'package:titan/tickets/providers/tickets_on_back_provider.dart';
 import 'package:titan/tickets/router.dart';
 import 'package:titan/tools/functions.dart';
 import 'package:titan/tools/providers/path_forwarding_provider.dart';
+import 'package:titan/tools/repository/repository.dart';
 import 'package:titan/vote/router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -240,8 +242,33 @@ void getActionButtonAction(
       loading: () {},
     );
   } else if (module == "advert") {
-    // TODO : set id
-    QR.to(AdvertRouter.root);
+    final advertNotifier = ref.read(advertProvider.notifier);
+    final advertRepository = ref.read(repositoryProvider);
+    try {
+      final response = await advertRepository.advertAdvertsAdvertIdGet(
+        advertId: news.moduleObjectId,
+      );
+      final advert = response.body;
+      if (!response.isSuccessful || advert == null) {
+        if (!context.mounted) return;
+        displayToast(
+          context,
+          TypeMsg.error,
+          localizeWithContext.feedCantOpenLink,
+        );
+        return;
+      }
+      advertNotifier.setAdvert(advert);
+      pathForwardingNotifier.forward(AdvertRouter.root + AdvertRouter.detail);
+      QR.to(AdvertRouter.root + AdvertRouter.detail);
+    } catch (_) {
+      if (!context.mounted) return;
+      displayToast(
+        context,
+        TypeMsg.error,
+        localizeWithContext.feedCantOpenLink,
+      );
+    }
   } else if (module == "tickets") {
     ref.read(ticketsOnBackProvider.notifier).setOnBack(() {
       pathForwardingNotifier.forward(FeedRouter.root);

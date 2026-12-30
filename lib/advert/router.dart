@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:titan/advert/ui/pages/admin_page/admin_page.dart'
     deferred as admin_page;
+import 'package:titan/advert/ui/pages/detail_page/detail_page.dart'
+    deferred as detail_page;
 import 'package:titan/advert/ui/pages/form_page/add_edit_advert_page.dart'
     deferred as add_edit_advert_page;
 import 'package:titan/advert/ui/pages/main_page/main_page.dart'
@@ -20,6 +22,7 @@ class AdvertRouter {
   static const String root = '/advert';
   static const String admin = '/admin';
   static const String addEditAdvert = '/add_edit_advert';
+  static const String detail = '/detail';
   static final Module module = Module(
     getName: (context) => AppLocalizations.of(context)!.moduleAdvert,
     getDescription: (context) =>
@@ -41,6 +44,11 @@ class AdvertRouter {
           FadeTransition(opacity: animation, child: child),
     ),
     children: [
+      QRoute(
+        path: detail,
+        builder: () => detail_page.AdvertDetailPage(),
+        middleware: [DeferredLoadingMiddleware(detail_page.loadLibrary)],
+      ),
       QRoute(
         path: admin,
         builder: () => admin_page.AdvertAdminPage(),
