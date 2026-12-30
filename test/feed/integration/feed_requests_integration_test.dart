@@ -297,6 +297,30 @@ void main() {
     await scaffold.unmountApp(tester);
   });
 
+  testWidgets('a refused answer is told without waiting for the requests', (
+    tester,
+  ) async {
+    stubEvents([event('e-1', 'Gala', enums.Decision.pending)]);
+    await open(tester, ['manage_events']);
+
+    when(
+      () => scaffold.repository.calendarEventsEventIdReplyDecisionPatch(
+        eventId: any(named: 'eventId'),
+        decision: any(named: 'decision'),
+      ),
+    ).thenAnswer((_) async => refused(403));
+    final events = Completer<chopper.Response<List<EventCompleteTicketUrl>>>();
+    when(() => scaffold.repository.calendarEventsGet())
+        .thenAnswer((_) => events.future);
+    await tester.tap(find.text('Approve'));
+    await settle(tester, frames: 10);
+    expect(find.text('Error while updating'), findsOneWidget);
+
+    events.complete(chopperListResponse([]));
+    await tester.pump(const Duration(seconds: 6));
+    await scaffold.unmountApp(tester);
+  });
+
   testWidgets('offline, the request stays on the page to be answered later', (
     tester,
   ) async {

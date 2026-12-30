@@ -55,21 +55,30 @@ class EventHandlingPage extends HookConsumerWidget {
       return null;
     }, const []);
 
+    void showErrorUnless(bool answered) {
+      if (answered || !context.mounted) return;
+      displayToast(
+        context,
+        TypeMsg.error,
+        localizeWithContext.adminUpdatingError,
+      );
+    }
+
     Future<void> answer(FeedRequest request, {required bool approve}) async {
       // The page may be closed before the answer is saved
       final newsListNotifier = ref.read(newsListProvider.notifier);
       final event = request.event;
-      final bool answered;
       if (event != null) {
         final eventListNotifier = ref.read(eventListProvider.notifier);
         final adminNewsNotifier = ref.read(isFeedAdminProvider)
             ? ref.read(adminNewsListProvider.notifier)
             : null;
-        answered = await eventListNotifier.toggleConfirmed(
+        final answered = await eventListNotifier.toggleConfirmed(
           event.copyWith(
             decision: approve ? Decision.approved : Decision.declined,
           ),
         );
+        showErrorUnless(answered);
         // Someone else may have answered or edited the event
         await Future.wait([
           eventListNotifier.loadEventList(keepPrevious: true),
@@ -78,21 +87,15 @@ class EventHandlingPage extends HookConsumerWidget {
         ]);
       } else {
         final adminNewsNotifier = ref.read(adminNewsListProvider.notifier);
-        answered = approve
+        final answered = approve
             ? await adminNewsNotifier.approveNews(
                 request.news.copyWith(status: NewsStatus.published),
               )
             : await adminNewsNotifier.rejectNews(
                 request.news.copyWith(status: NewsStatus.rejected),
               );
+        showErrorUnless(answered);
         await adminNewsNotifier.loadNewsList(keepPrevious: true);
-      }
-      if (!answered && context.mounted) {
-        displayToast(
-          context,
-          TypeMsg.error,
-          localizeWithContext.adminUpdatingError,
-        );
       }
       await newsListNotifier.loadNewsList();
     }
