@@ -48,7 +48,8 @@ void main() {
 
   History history({
     required String id,
-    enums.HistoryType type = enums.HistoryType.refund,
+    enums.HistoryType type = enums.HistoryType.directTransaction,
+    enums.HistoryDirection direction = enums.HistoryDirection.debited,
     enums.TransactionStatus status = enums.TransactionStatus.confirmed,
     String wallet = 'BDE',
     int total = 1000,
@@ -56,6 +57,7 @@ void main() {
   }) => History.empty().copyWith(
     id: id,
     type: type,
+    direction: direction,
     status: status,
     otherWalletName: wallet,
     total: total,
@@ -121,16 +123,18 @@ void main() {
         history(
           id: 'h1',
           type: enums.HistoryType.directTransfer,
+          direction: enums.HistoryDirection.credited,
           wallet: 'ignored',
           total: 500,
         ),
         history(
           id: 'h2',
           type: enums.HistoryType.requestTransfer,
+          direction: enums.HistoryDirection.credited,
           wallet: 'Alice',
           total: 300,
         ),
-        // Spent side: a refund line at BDE.
+        // Spent side: a purchase at BDE.
         history(id: 'h3', wallet: 'BDE', total: 1250),
         // Filtered out: another status, another month.
         history(

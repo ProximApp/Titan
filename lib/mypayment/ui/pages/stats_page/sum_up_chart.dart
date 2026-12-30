@@ -29,12 +29,12 @@ class SumUpChart extends HookConsumerWidget {
       locale: locale.toString(),
       symbol: "ʍ",
     );
-    final Map<String, List<History>> transactionPerStore = {};
-    final Map<String, List<History>> creditedTransactionPerStore = {};
 
     return AsyncChild(
       value: history,
       builder: (context, history) {
+        final Map<String, List<History>> transactionPerStore = {};
+        final Map<String, List<History>> creditedTransactionPerStore = {};
         final confirmedTransaction = history.where(
           (element) =>
               (element.status == TransactionStatus.confirmed ||
@@ -43,8 +43,7 @@ class SumUpChart extends HookConsumerWidget {
               element.creation.month == currentMonth.month,
         );
         for (final transaction in confirmedTransaction) {
-          if (transaction.type == HistoryType.directTransfer ||
-              transaction.type == HistoryType.requestTransfer) {
+          if (transaction.direction == HistoryDirection.credited) {
             final transactionName =
                 transaction.type != HistoryType.directTransfer
                 ? transaction.otherWalletName
