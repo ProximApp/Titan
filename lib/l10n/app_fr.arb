@@ -977,6 +977,7 @@
   "paiementGetBalanceError": "Impossible de récupérer le solde",
   "paiementGetTransactionsError": "Impossible de récupérer les transactions",
   "paiementHandOver": "Passation",
+  "paiementHelloAssoUnavailable": "HelloAsso est indisponible pour le moment. Réessayez plus tard.",
   "paiementHistory": "Historique",
   "paiementHurryUp": "Dépêchez-vous !",
   "paiementInsufficientBalance": "Solde insuffisant",

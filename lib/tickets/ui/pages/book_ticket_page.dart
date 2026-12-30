@@ -331,6 +331,9 @@ class _TicketEventContent extends HookConsumerWidget {
               case 'ticketsSessionSoldOut':
                 errorMessage = l10n.ticketsSessionSoldOut;
                 break;
+              case 'paiementHelloAssoUnavailable':
+                errorMessage = l10n.paiementHelloAssoUnavailable;
+                break;
               default:
                 errorMessage = checkoutState.error!;
             }

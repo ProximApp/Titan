@@ -969,6 +969,7 @@
   "paiementGetBalanceError": "The balance could not be loaded",
   "paiementGetTransactionsError": "The transactions could not be loaded",
   "paiementHandOver": "Handover",
+  "paiementHelloAssoUnavailable": "HelloAsso is unavailable at the moment. Try again later.",
   "paiementHistory": "History",
   "paiementHurryUp": "Hurry up!",
   "paiementInsufficientBalance": "Insufficient balance",

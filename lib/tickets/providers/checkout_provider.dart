@@ -67,6 +67,8 @@ class CheckoutNotifier extends Notifier<CheckoutCreationState> {
       String errorKey;
       if (errorString.contains('Session is sold out')) {
         errorKey = 'ticketsSessionSoldOut';
+      } else if (errorString.contains('HelloAsso is unavailable')) {
+        errorKey = 'paiementHelloAssoUnavailable';
       } else {
         errorKey = errorString;
       }

@@ -348,6 +348,28 @@ void main() {
     );
   });
 
+  testWidgets('an unavailable HelloAsso is explained', (tester) async {
+    await pumpBook(tester);
+    when(
+      () => scaffold.repository.ticketsEventsEventIdCheckoutPost(
+        eventId: any(named: 'eventId'),
+        body: any(named: 'body'),
+      ),
+    ).thenAnswer(
+      (_) async =>
+          chopperError(503, error: '{"detail":"HelloAsso is unavailable"}'),
+    );
+    await tester.ensureVisible(bookButton);
+    await tester.tap(bookButton);
+    await settle(tester, frames: 12);
+
+    expect(
+      find.text('HelloAsso is unavailable at the moment. Try again later.'),
+      findsOneWidget,
+    );
+    await scaffold.drainToast(tester);
+  });
+
   testWidgets('a wallet that cannot be read is not reported as empty', (
     tester,
   ) async {

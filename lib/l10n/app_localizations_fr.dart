@@ -2661,6 +2661,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get paiementHandOver => 'Passation';
 
   @override
+  String get paiementHelloAssoUnavailable =>
+      'HelloAsso est indisponible pour le moment. Réessayez plus tard.';
+
+  @override
   String get paiementHistory => 'Historique';
 
   @override

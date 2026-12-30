@@ -5158,6 +5158,12 @@ abstract class AppLocalizations {
   /// **'Passation'**
   String get paiementHandOver;
 
+  /// No description provided for @paiementHelloAssoUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'HelloAsso est indisponible pour le moment. Réessayez plus tard.'**
+  String get paiementHelloAssoUnavailable;
+
   /// No description provided for @paiementHistory.
   ///
   /// In fr, this message translates to:
