@@ -143,7 +143,12 @@ class PaymentMainPage extends HookConsumerWidget {
       Future.microtask(() async {
         final value = await registerNotifier.register();
         if (value) {
-          tosNotifier.getTOS();
+          // The wallet only exists from now on: its first reads failed too.
+          await Future.wait([
+            tosNotifier.getTOS(),
+            myWalletNotifier.getMyWallet(),
+            myHistoryNotifier.getHistory(),
+          ]);
         }
       });
       return null;

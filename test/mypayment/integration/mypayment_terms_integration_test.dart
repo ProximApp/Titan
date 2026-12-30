@@ -1,0 +1,70 @@
+import 'package:chopper/chopper.dart' as chopper;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:mocktail/mocktail.dart';
+import 'package:titan/generated/openapi.swagger.dart';
+
+import '../../shared/app_scaffold.dart';
+import '../../shared/repository_test_support.dart' show chopperError;
+import '../mypayment_fixtures.dart';
+
+/// The first visit to MyPayment, and what happens when its terms are declined
+/// or cannot be accepted.
+void main() {
+  late IntegrationScaffold scaffold;
+
+  setUp(() {
+    scaffold = IntegrationScaffold();
+    scaffold.shellSetUp();
+  });
+
+  void stubTerms() => when(() => scaffold.repository.mypaymentUsersMeTosGet())
+      .thenAnswer(
+        (_) async => chopperResponse(
+          tos().copyWith(acceptedTosVersion: 0, latestTosVersion: 2),
+        ),
+      );
+
+  Future<void> openMyPayment(WidgetTester tester) async {
+    final container = scaffold.makeContainer();
+    addTearDown(container.dispose);
+    await scaffold.pumpApp(tester, container, initialPath: '/mypayment');
+    await settle(tester, frames: 16);
+  }
+
+  testWidgets('a first visit shows the wallet once registered', (tester) async {
+    stubMainPage(scaffold);
+    var registered = false;
+    when(() => scaffold.repository.mypaymentUsersMeTosGet()).thenAnswer(
+      (_) async => registered
+          ? chopperResponse(
+              tos().copyWith(acceptedTosVersion: 0, latestTosVersion: 2),
+            )
+          : chopperError(404),
+    );
+    when(() => scaffold.repository.mypaymentUsersMeWalletGet()).thenAnswer(
+      (_) async =>
+          registered ? chopperResponse(wallet(2510)) : chopperError(404),
+    );
+    when(() => scaffold.repository.mypaymentUsersMeWalletHistoryGet())
+        .thenAnswer(
+          (_) async =>
+              registered ? chopperListResponse(<History>[]) : chopperError(404),
+        );
+    when(() => scaffold.repository.mypaymentUsersMeRegisterPost())
+        .thenAnswer((_) async {
+          registered = true;
+          return chopper.Response<void>(http.Response('', 204), null);
+        });
+
+    await openMyPayment(tester);
+    expect(find.text('New Terms of Service'), findsOneWidget);
+    await tester.tap(find.text('Decline'));
+    await settle(tester);
+
+    expect(find.textContaining('25,10'), findsOneWidget);
+    expect(find.textContaining('Error while'), findsNothing);
+    verify(() => scaffold.repository.mypaymentUsersMeRegisterPost()).called(1);
+    expect(tester.takeException(), isNull);
+  });
+}
