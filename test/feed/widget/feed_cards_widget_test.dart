@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' as ui;
 
 import 'package:chopper/chopper.dart' as chopper;
 import 'package:material_ui/material_ui.dart';
@@ -6,8 +7,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:mocktail/mocktail.dart';
 import 'package:titan/feed/ui/pages/association_events_page/association_event_card.dart';
+import 'package:titan/feed/ui/pages/main_page/dotted_vertical_line.dart';
 import 'package:titan/feed/ui/pages/main_page/event_action.dart';
 import 'package:titan/feed/ui/pages/main_page/event_card.dart';
+import 'package:titan/feed/ui/pages/main_page/time_line_item.dart';
 import 'package:titan/feed/ui/widgets/adaptive_text_card.dart';
 import 'package:titan/feed/ui/widgets/event_card_text_content.dart';
 import 'package:titan/generated/openapi.enums.swagger.dart' as enums;
@@ -112,6 +115,42 @@ void main() {
       }
     },
   );
+
+  testWidgets('the timeline item takes the height of its content', (
+    tester,
+  ) async {
+    // Its height used to be computed from its width, short by a pixel on some
+    // wide screens.
+    stubNewsImage();
+    for (final width in [360.0, 1024.0, 1280.0, 1281.0, 1920.0]) {
+      for (final actionStart in [null, DateTime(2020)]) {
+        final container = scaffold.makeContainer();
+        addTearDown(container.dispose);
+        await scaffold.pumpWidgetApp(
+          tester,
+          Scaffold(
+            body: SingleChildScrollView(
+              child: TimelineItem(
+                item: news(end: DateTime(2100))
+                    .copyWith(actionStart: actionStart),
+              ),
+            ),
+          ),
+          container,
+          surface: ui.Size(width, 1200),
+          appFonts: true,
+        );
+        await settle(tester, frames: 4);
+
+        expect(tester.takeException(), isNull, reason: '$width $actionStart');
+        expect(
+          tester.getSize(find.byType(DottedVerticalLine)).height,
+          tester.getSize(find.byType(TimelineItem)).height,
+        );
+        await scaffold.unmountApp(tester);
+      }
+    }
+  });
 
   testWidgets('the banner text content fits its width-minus-140 box', (
     tester,
