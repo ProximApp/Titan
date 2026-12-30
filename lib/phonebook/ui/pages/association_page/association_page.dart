@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:titan/tools/ui/heroicons.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:titan/generated/openapi.models.swagger.dart';
 import 'package:titan/phonebook/providers/association_groupement_provider.dart';
 import 'package:titan/phonebook/providers/association_member_sorted_list_provider.dart';
 import 'package:titan/phonebook/providers/association_picture_provider.dart';
 import 'package:titan/phonebook/providers/association_provider.dart';
+import 'package:titan/phonebook/providers/phonebook_deep_link_providers.dart';
 import 'package:titan/phonebook/providers/association_member_list_provider.dart';
 import 'package:titan/phonebook/providers/is_phonebook_admin_provider.dart';
 import 'package:titan/phonebook/ui/components/member_card.dart';
@@ -15,6 +17,60 @@ import 'package:titan/tools/ui/layouts/refresher.dart';
 import 'package:titan/l10n/app_localizations.dart';
 import 'package:titan/tools/ui/styleguide/bottom_modal_template.dart';
 import 'package:titan/tools/ui/styleguide/icon_button.dart';
+import 'package:qlevar_router/qlevar_router.dart';
+
+class AssociationDeepLinkPage extends ConsumerStatefulWidget {
+  const AssociationDeepLinkPage({super.key});
+
+  @override
+  ConsumerState<AssociationDeepLinkPage> createState() =>
+      _AssociationDeepLinkPageState();
+}
+
+class _AssociationDeepLinkPageState
+    extends ConsumerState<AssociationDeepLinkPage> {
+  @override
+  Widget build(BuildContext context) {
+    final associationId = QR.params['associationId']?.toString() ?? '';
+    final associationAsync = ref.watch(associationByIdProvider(associationId));
+    final association = ref.watch(associationProvider);
+
+    void storeAssociation(AssociationComplete loaded) {
+      if (ref.read(associationProvider).id == loaded.id) return;
+      ref
+          .read(associationGroupementProvider.notifier)
+          .resetAssociationGroupement();
+      ref.read(associationProvider.notifier).setAssociation(loaded);
+    }
+
+    ref.listen<AsyncValue<AssociationComplete>>(
+      associationByIdProvider(associationId),
+      (_, next) => next.whenData(storeAssociation),
+    );
+    final loaded = associationAsync.asData?.value;
+    if (associationId.isNotEmpty &&
+        loaded != null &&
+        association.id != loaded.id) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) storeAssociation(loaded);
+      });
+    }
+
+    if (associationId.isNotEmpty && association.id == associationId) {
+      return const AssociationPage();
+    }
+    final localizeWithContext = AppLocalizations.of(context)!;
+    return PhonebookTemplate(
+      child: Center(
+        child: associationAsync.maybeWhen(
+          error: (_, _) =>
+              Text(localizeWithContext.phonebookErrorAssociationLoading),
+          orElse: () => const CircularProgressIndicator(),
+        ),
+      ),
+    );
+  }
+}
 
 class AssociationPage extends HookConsumerWidget {
   const AssociationPage({super.key});
