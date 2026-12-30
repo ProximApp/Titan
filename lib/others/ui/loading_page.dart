@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:titan/auth/providers/openid_provider.dart';
 import 'package:titan/login/router.dart';
 import 'package:titan/router.dart';
+import 'package:titan/super_admin/providers/module_root_list_provider.dart';
 import 'package:titan/tools/constants.dart';
 import 'package:titan/tools/providers/path_forwarding_provider.dart';
 import 'package:titan/tools/ui/widgets/loader.dart';
@@ -30,6 +31,11 @@ class LoadingPage extends ConsumerWidget {
         final user = ref.watch(asyncUserProvider);
         user.when(
           data: (data) {
+            // Without a page asked for, users allowed no module have their own
+            if (pathForwarding.path == AppRouter.root &&
+                ref.watch(moduleRootListProvider).isLoading) {
+              return;
+            }
             QR.to(pathForwarding.path);
           },
           error: (error, s) {
