@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:qlevar_router/qlevar_router.dart';
@@ -7,6 +8,7 @@ import 'package:titan/generated/openapi.swagger.dart';
 import 'package:titan/tickets/ui/components/sold_out_badge.dart';
 import 'package:titan/tickets/ui/pages/book_ticket_page.dart';
 import 'package:titan/tools/functions.dart';
+import 'package:titan/tickets/providers/tickets_on_back_provider.dart';
 import 'package:titan/tools/providers/path_forwarding_provider.dart';
 
 import '../../shared/app_scaffold.dart';
@@ -152,6 +154,24 @@ void main() {
     verifyNever(
       () => scaffold.repository.ticketsEventsEventIdGet(eventId: 'former'),
     );
+  });
+
+  testWidgets('leaving the booking forgets the way back it was opened with', (
+    tester,
+  ) async {
+    await pumpBook(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.text('Book a ticket')),
+    );
+    container.read(ticketsOnBackProvider.notifier).setOnBack(() {});
+    await settle(tester, frames: 4);
+    expect(container.read(ticketsOnBackProvider), isNotNull);
+
+    QR.to('/tickets');
+    await settle(tester, frames: 12);
+
+    expect(find.text('Book a ticket'), findsNothing);
+    expect(container.read(ticketsOnBackProvider), isNull);
   });
 
   testWidgets(

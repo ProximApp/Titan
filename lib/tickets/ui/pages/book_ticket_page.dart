@@ -18,6 +18,7 @@ import 'package:titan/generated/openapi.swagger.dart';
 import 'package:titan/tickets/adapters/category.dart';
 import 'package:titan/tickets/providers/checkout_provider.dart';
 import 'package:titan/tickets/providers/ticket_event_provider.dart';
+import 'package:titan/tickets/providers/tickets_on_back_provider.dart';
 import 'package:titan/tickets/providers/user_tickets_provider.dart';
 import 'package:titan/tickets/router.dart';
 import 'package:titan/tickets/tools/open_booking.dart';
@@ -64,6 +65,16 @@ class BookTicketPage extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final pathForwarding = ref.watch(pathForwardingProvider);
+    final onBack = ref.watch(ticketsOnBackProvider);
+    final onBackNotifier = ref.read(ticketsOnBackProvider.notifier);
+    // The way back only holds for this booking: left through the navbar, the
+    // next pages of the module would otherwise lead back to the feed. The tree
+    // is being built when the page is disposed, hence the microtask.
+    useEffect(() {
+      if (onBack == null) return null;
+      return () => Future.microtask(() => onBackNotifier.forget(onBack));
+    }, [onBack]);
+
     // The address comes first: the forwarded event may be a former one. It is
     // kept, as the address already changed when the page is being left.
     final addressEventId = useRef<String?>(null);
