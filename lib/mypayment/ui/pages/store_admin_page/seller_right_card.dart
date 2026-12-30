@@ -135,78 +135,80 @@ class SellerRightCard extends ConsumerWidget {
                       const SizedBox(height: 10),
                       for (var i = 0; i < icons.length; i++)
                         if (i < 5 || isStructureAdmin)
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 5),
-                            child: Row(
-                              children: [
-                                icons[i],
-                                const SizedBox(width: 15),
-                                Expanded(
-                                  child: Text(
-                                    labels[i],
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      color: Color.fromARGB(255, 0, 29, 29),
-                                      fontSize: 14,
+                          MergeSemantics(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 5),
+                              child: Row(
+                                children: [
+                                  icons[i],
+                                  const SizedBox(width: 15),
+                                  Expanded(
+                                    child: Text(
+                                      labels[i],
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        color: Color.fromARGB(255, 0, 29, 29),
+                                        fontSize: 14,
+                                      ),
                                     ),
                                   ),
-                                ),
-                                if (me.canManageSellers &&
-                                    !isStructureAdmin &&
-                                    i < sellerRights.length)
-                                  Checkbox(
-                                    value: sellerRights[i],
-                                    activeColor: const Color(0xff204550),
-                                    visualDensity: const VisualDensity(
-                                      horizontal: -4,
-                                      vertical: -4,
-                                    ),
-                                    onChanged: (value) async {
-                                      final rightsUpdatedMsg =
-                                          AppLocalizations.of(context)!
-                                              .paiementRightsUpdated;
-                                      final rightsUpdateErrorMsg =
-                                          AppLocalizations.of(context)!
-                                              .paiementRightsUpdateError;
-                                      final value = await sellerStoreNotifier
-                                          .updateStoreSeller(
-                                            storeSeller.copyWith(
-                                              canBank: i == 0
-                                                  ? !sellerRights[0]
-                                                  : sellerRights[0],
-                                              canSeeHistory: i == 1
-                                                  ? !sellerRights[1]
-                                                  : sellerRights[1],
-                                              canCancel: i == 2
-                                                  ? !sellerRights[2]
-                                                  : sellerRights[2],
-                                              canManageSellers: i == 3
-                                                  ? !sellerRights[3]
-                                                  : sellerRights[3],
-                                              canManageEvents: i == 4
-                                                  ? !sellerRights[4]
-                                                  : sellerRights[4],
-                                            ),
+                                  if (me.canManageSellers &&
+                                      !isStructureAdmin &&
+                                      i < sellerRights.length)
+                                    Checkbox(
+                                      value: sellerRights[i],
+                                      activeColor: const Color(0xff204550),
+                                      visualDensity: const VisualDensity(
+                                        horizontal: -4,
+                                        vertical: -4,
+                                      ),
+                                      onChanged: (value) async {
+                                        final rightsUpdatedMsg =
+                                            AppLocalizations.of(context)!
+                                                .paiementRightsUpdated;
+                                        final rightsUpdateErrorMsg =
+                                            AppLocalizations.of(context)!
+                                                .paiementRightsUpdateError;
+                                        final value = await sellerStoreNotifier
+                                            .updateStoreSeller(
+                                              storeSeller.copyWith(
+                                                canBank: i == 0
+                                                    ? !sellerRights[0]
+                                                    : sellerRights[0],
+                                                canSeeHistory: i == 1
+                                                    ? !sellerRights[1]
+                                                    : sellerRights[1],
+                                                canCancel: i == 2
+                                                    ? !sellerRights[2]
+                                                    : sellerRights[2],
+                                                canManageSellers: i == 3
+                                                    ? !sellerRights[3]
+                                                    : sellerRights[3],
+                                                canManageEvents: i == 4
+                                                    ? !sellerRights[4]
+                                                    : sellerRights[4],
+                                              ),
+                                            );
+                                        if (value) {
+                                          displayToastWithContext(
+                                            TypeMsg.msg,
+                                            rightsUpdatedMsg,
                                           );
-                                      if (value) {
-                                        displayToastWithContext(
-                                          TypeMsg.msg,
-                                          rightsUpdatedMsg,
-                                        );
-                                        sellerRights[i] = !sellerRights[i];
-                                        if (context.mounted) {
-                                          Navigator.pop(context);
+                                          sellerRights[i] = !sellerRights[i];
+                                          if (context.mounted) {
+                                            Navigator.pop(context);
+                                          }
+                                        } else {
+                                          displayToastWithContext(
+                                            TypeMsg.error,
+                                            rightsUpdateErrorMsg,
+                                          );
                                         }
-                                      } else {
-                                        displayToastWithContext(
-                                          TypeMsg.error,
-                                          rightsUpdateErrorMsg,
-                                        );
-                                      }
-                                    },
-                                  ),
-                              ],
+                                      },
+                                    ),
+                                ],
+                              ),
                             ),
                           ),
                       if (me.canManageSellers && !isStructureAdmin)

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:mocktail/mocktail.dart';
 import 'package:titan/generated/openapi.swagger.dart';
+import 'package:titan/mypayment/ui/pages/store_admin_page/seller_right_card.dart';
 import 'package:titan/tools/ui/builders/waiting_button.dart';
 import 'package:titan/tools/ui/heroicons.dart';
 
@@ -265,6 +266,34 @@ void main() {
       ),
       isSemantics(label: 'Add', isButton: true, hasTapAction: true),
     );
+    semantics.dispose();
+  });
+
+  testWidgets('a screen reader names the boxes of the rights of a seller', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    stubSellerRights(
+      scaffold,
+      sellers: [
+        existingSeller.copyWith(canManageSellers: true),
+        sellerFor('user-2', 'Alice', 'Martin'),
+      ],
+      searchResults: const [],
+    );
+    await openStoreAdmin(tester);
+    await tester.tap(find.byType(SellerRightCard).last);
+    await settle(tester, frames: 20);
+
+    final boxes = find.byType(Checkbox);
+    expect(boxes, findsNWidgets(5));
+    expect(
+      tester.getSemantics(boxes.first),
+      isSemantics(label: 'Collect', hasCheckedState: true, isChecked: true),
+    );
+    for (var i = 1; i < 5; i++) {
+      expect(tester.getSemantics(boxes.at(i)).label, isNotEmpty);
+    }
     semantics.dispose();
   });
 
