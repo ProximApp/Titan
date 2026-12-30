@@ -19,31 +19,27 @@ class SummaryCard extends ConsumerWidget {
     int numberTransactions = 0;
 
     for (final transaction in history) {
-      if (transaction.status == TransactionStatus.canceled) {
-        continue; // Only consider successful transactions
+      // Only money that actually moved counts.
+      if (transaction.status == TransactionStatus.canceled ||
+          transaction.status == TransactionStatus.pending ||
+          transaction.type == HistoryType.swaggerGeneratedUnknown) {
+        continue;
       }
-      switch (transaction.type) {
-        case HistoryType.directTransaction:
+      // The type does not say which way the money went: a direct transaction is
+      // a sale here, while it is an expense in the payer's own history.
+      switch (transaction.direction) {
+        case HistoryDirection.credited:
+          total += transaction.total;
+          break;
+        case HistoryDirection.debited:
           total -= transaction.total;
-          numberTransactions++;
           break;
-        case HistoryType.refund:
-          total -= transaction.total;
-          break;
-
-        case HistoryType.requestTransaction:
-          total += transaction.total;
-          numberTransactions++;
-          break;
-        case HistoryType.requestTransfer:
-          total += transaction.total;
-          break;
-
-        case HistoryType.directTransfer:
-          total += transaction.total;
-          break;
-        case HistoryType.swaggerGeneratedUnknown:
-          break;
+        case HistoryDirection.swaggerGeneratedUnknown:
+          continue;
+      }
+      if (transaction.type == HistoryType.directTransaction ||
+          transaction.type == HistoryType.requestTransaction) {
+        numberTransactions++;
       }
     }
 

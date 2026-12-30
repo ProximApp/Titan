@@ -529,16 +529,22 @@ void main() {
     });
   });
 
-  testWidgets('the summary card nets transfers, purchases and refunds', (
+  testWidgets('the summary card nets transfers, sales and refunds', (
     tester,
   ) async {
-    History tx(String id, enums.HistoryType type, int total) =>
-        History.empty().copyWith(
-          id: id,
-          type: type,
-          status: enums.TransactionStatus.confirmed,
-          total: total,
-        );
+    History tx(
+      String id,
+      enums.HistoryType type,
+      int total, {
+      enums.HistoryDirection direction = enums.HistoryDirection.credited,
+      enums.TransactionStatus status = enums.TransactionStatus.confirmed,
+    }) => History.empty().copyWith(
+      id: id,
+      type: type,
+      direction: direction,
+      status: status,
+      total: total,
+    );
 
     final container = scaffold.makeContainer(
       user: CoreUser.empty().copyWith(id: 'user-1'),
@@ -555,7 +561,25 @@ void main() {
           tx('h-4', enums.HistoryType.swaggerGeneratedUnknown, 999),
           // A refund is money leaving the store, so it is subtracted without
           // counting as a transaction of its own.
-          tx('h-5', enums.HistoryType.refund, 30),
+          tx(
+            'h-5',
+            enums.HistoryType.refund,
+            30,
+            direction: enums.HistoryDirection.debited,
+          ),
+          // Neither of these moved any money.
+          tx(
+            'h-6',
+            enums.HistoryType.requestTransaction,
+            4000,
+            status: enums.TransactionStatus.pending,
+          ),
+          tx(
+            'h-7',
+            enums.HistoryType.directTransaction,
+            5000,
+            status: enums.TransactionStatus.canceled,
+          ),
         ],
       ),
       container,
@@ -563,11 +587,11 @@ void main() {
     );
 
     // Totals are cents and the mean divides by the counted transactions:
-    // +100 +200 -50 -30 = 220 over one purchase, so 2.20. The app locale
+    // +100 +200 +50 -30 = 320 over one sale, so 3.20. The app locale
     // formats with a comma, so match the number, not the separator.
     expect(
-      anyVisibleTextContains(tester, '2,20') ||
-          anyVisibleTextContains(tester, '2.20'),
+      anyVisibleTextContains(tester, '3,20') ||
+          anyVisibleTextContains(tester, '3.20'),
       isTrue,
       reason: 'visible: ${visibleTexts(tester)}',
     );
