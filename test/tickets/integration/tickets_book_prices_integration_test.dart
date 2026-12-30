@@ -1,0 +1,175 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:titan/generated/openapi.swagger.dart';
+import 'package:titan/tools/providers/path_forwarding_provider.dart';
+
+import '../../shared/app_scaffold.dart';
+
+/// What `/tickets/book` sends and announces when questions are involved: the
+/// backend charges every question it receives an answer for, so the answers
+/// sent and the total displayed have to agree.
+void main() {
+  late IntegrationScaffold scaffold;
+
+  setUp(() {
+    scaffold = IntegrationScaffold();
+    scaffold.shellSetUp();
+    when(
+      () => scaffold.repository.ticketsEventsEventIdCheckoutPost(
+        eventId: any(named: 'eventId'),
+        body: any(named: 'body'),
+      ),
+    ).thenAnswer(
+      (_) async => chopperResponse(CheckoutResponse.empty().copyWith(price: 0)),
+    );
+  });
+
+  QuestionPublic question(
+    String id,
+    AnswerType type, {
+    int? price,
+    bool required = false,
+  }) => QuestionPublic.empty().copyWith(
+    id: id,
+    question: id,
+    answerType: type,
+    price: price,
+    required: required,
+  );
+
+  /// Pumps the page for an event with a single category, which is therefore
+  /// already selected. [balance] is the wallet's, in cents, or null for a
+  /// member whose wallet cannot pay.
+  Future<void> pumpBook(
+    WidgetTester tester, {
+    int categoryPrice = 550,
+    List<QuestionPublic> questions = const [],
+    int? balance,
+  }) async {
+    when(() => scaffold.repository.ticketsEventsEventIdGet(eventId: 'evt-1'))
+        .thenAnswer(
+          (_) async => chopperResponse(
+            EventPublic.empty().copyWith(
+              id: 'evt-1',
+              name: 'Gala 2026',
+              categories: [
+                CategoryPublic.empty().copyWith(
+                  id: 'cat-1',
+                  name: 'Normal',
+                  price: categoryPrice,
+                ),
+              ],
+              sessions: [
+                SessionPublic.empty().copyWith(
+                  id: 'ses-1',
+                  name: 'Saturday',
+                  startDatetime: DateTime(2026, 1, 11, 20),
+                ),
+              ],
+              questions: questions,
+            ),
+          ),
+        );
+    when(() => scaffold.repository.mypaymentUsersMeTosGet()).thenAnswer(
+      (_) async => chopperResponse(
+        TOSSignatureResponse.empty().copyWith(
+          acceptedTosVersion: 1,
+          latestTosVersion: 1,
+        ),
+      ),
+    );
+    when(() => scaffold.repository.mypaymentUsersMeWalletGet()).thenAnswer(
+      (_) async =>
+          chopperResponse(Wallet.empty().copyWith(balance: balance ?? 0)),
+    );
+    when(
+      () => scaffold.repository.mypaymentUsersMeWalletDevicesWalletDeviceIdGet(
+        walletDeviceId: any(named: 'walletDeviceId'),
+      ),
+    ).thenAnswer(
+      (_) async => chopperResponse(
+        WalletDevice.empty().copyWith(status: WalletDeviceStatus.active),
+      ),
+    );
+    when(() => scaffold.repository.ticketsUserMeTicketsGet()).thenAnswer(
+      (_) async =>
+          chopperListResponse<AppCoreTicketsSchemasTicketsTicketComplete>([]),
+    );
+
+    scaffold.setWideSurface(tester);
+    final container = scaffold.makeContainer(
+      deviceKeyId: balance == null ? null : 'key-1',
+    );
+    addTearDown(container.dispose);
+    container
+        .read(pathForwardingProvider.notifier)
+        .forward('/tickets/book', queryParameters: {'ticketEventId': 'evt-1'});
+    await scaffold.pumpApp(
+      tester,
+      container,
+      initialPath: '/tickets/book',
+      pumpAndSettle: false,
+    );
+    await settle(tester, frames: 12);
+  }
+
+  final bookButton = find.widgetWithText(ElevatedButton, 'Book');
+
+  bool canBook(WidgetTester tester) =>
+      tester.widget<ElevatedButton>(bookButton).onPressed != null;
+
+  Future<Map<String, dynamic>> book(WidgetTester tester) async {
+    tester.binding.focusManager.primaryFocus?.unfocus();
+    await settle(tester, frames: 8);
+    await tester.ensureVisible(bookButton);
+    await tester.tap(bookButton);
+    await settle(tester, frames: 12);
+    final body = verify(
+      () => scaffold.repository.ticketsEventsEventIdCheckoutPost(
+        eventId: 'evt-1',
+        body: captureAny(named: 'body'),
+      ),
+    ).captured.single;
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump();
+    return jsonDecode(jsonEncode(body)) as Map<String, dynamic>;
+  }
+
+  Future<void> type(WidgetTester tester, String text) async {
+    await tester.enterText(find.byType(TextFormField), text);
+    await settle(tester, frames: 4);
+  }
+
+  testWidgets('a cleared text answer is not sent', (tester) async {
+    await pumpBook(tester, questions: [question('Name', AnswerType.text)]);
+    await type(tester, 'Alice');
+    await type(tester, '');
+
+    expect((await book(tester))['answers'], isEmpty);
+  });
+
+  testWidgets('a cleared number answer is not sent', (tester) async {
+    await pumpBook(tester, questions: [question('Age', AnswerType.number)]);
+    await type(tester, '20');
+    await type(tester, '');
+
+    expect((await book(tester))['answers'], isEmpty);
+  });
+
+  testWidgets('an unreadable number blocks the booking', (tester) async {
+    await pumpBook(tester, questions: [question('Age', AnswerType.number)]);
+    expect(canBook(tester), isTrue, reason: 'the question is optional');
+
+    await type(tester, 'twenty');
+    expect(canBook(tester), isFalse);
+
+    await type(tester, '20');
+    expect(canBook(tester), isTrue);
+    expect((await book(tester))['answers'], [
+      {'question_id': 'Age', 'answer': 20},
+    ]);
+  });
+}

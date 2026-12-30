@@ -144,10 +144,21 @@ class _TicketEventContent extends HookConsumerWidget {
           : "${getTitanURLScheme()}://tickets";
     }
 
+    // A field that was filled then cleared is no answer: sending it would have
+    // the backend charge for the question.
+    bool isAnswered(QuestionPublic question) {
+      final answer = answersMap.value[question.id];
+      return answer != null && !(answer is String && answer.trim().isEmpty);
+    }
+
+    final answeredQuestions = ticketEvent.questions.where(isAnswered).toList();
+    final hasUnreadableAnswer = answersMap.value.values.contains(
+      _unreadableAnswer,
+    );
+
     // Helper to build answers list from answersMap
     List<AnswerCreate> buildAnswersList() {
-      return ticketEvent.questions
-          .where((q) => answersMap.value.containsKey(q.id))
+      return answeredQuestions
           .map(
             (q) =>
                 AnswerCreate(questionId: q.id, answer: answersMap.value[q.id]),
@@ -156,16 +167,8 @@ class _TicketEventContent extends HookConsumerWidget {
     }
 
     // Check if all required questions are answered
-    bool areAllRequiredQuestionsAnswered() {
-      final requiredQuestions = ticketEvent.questions.where((q) => q.required);
-      for (final question in requiredQuestions) {
-        final answer = answersMap.value[question.id];
-        if (answer == null || (answer is String && answer.trim().isEmpty)) {
-          return false;
-        }
-      }
-      return true;
-    }
+    bool areAllRequiredQuestionsAnswered() =>
+        ticketEvent.questions.where((q) => q.required).every(isAnswered);
 
     // Helper to get the effective category ID (handles auto-selection)
     String getEffectiveCategoryId() {
@@ -875,7 +878,8 @@ class _TicketEventContent extends HookConsumerWidget {
                           (validSessions.isNotEmpty &&
                               selectedSession.value == null) ||
                           (selectedSession.value?.soldOut ?? false) ||
-                          !areAllRequiredQuestionsAnswered()
+                          !areAllRequiredQuestionsAnswered() ||
+                          hasUnreadableAnswer
                       ? null
                       : () async {
                           final notifier = ref.read(checkoutProvider.notifier);
@@ -925,6 +929,10 @@ class _TicketEventContent extends HookConsumerWidget {
     );
   }
 }
+
+/// Stands for a number field holding something else, which is neither an answer
+/// nor the absence of one: the booking waits for it to be corrected.
+const Object _unreadableAnswer = Object();
 
 // Widget for displaying a question and its answer input field
 class _QuestionAnswerField extends StatelessWidget {
@@ -1086,7 +1094,9 @@ class _QuestionAnswerField extends StatelessWidget {
             return null;
           },
           decoration: _answerDecoration(l10n.ticketsAnswerTypeNumber),
-          onChanged: (val) => onChanged(val.isEmpty ? null : num.tryParse(val)),
+          onChanged: (val) => onChanged(
+            val.isEmpty ? null : num.tryParse(val) ?? _unreadableAnswer,
+          ),
         );
 
       case AnswerType.text:
