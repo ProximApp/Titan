@@ -7,6 +7,7 @@ import 'package:titan/generated/openapi.swagger.dart';
 import 'package:titan/tools/ui/heroicons.dart';
 
 import '../../shared/app_scaffold.dart';
+import '../../shared/repository_test_support.dart' show chopperError;
 import '../mypayment_fixtures.dart';
 
 /// The invoices-admin page's action block, which the page-shell test never
@@ -219,27 +220,31 @@ void main() {
     await scaffold.drainToast(tester);
   });
 
-  testWidgets('a refused invoice creation toasts the no-invoice error', (
-    tester,
-  ) async {
+  testWidgets('an empty invoice is told from a failure', (tester) async {
     stubInvoices(scaffold);
-    when(
-      () => scaffold.repository.mypaymentInvoicesStructuresStructureIdPost(
-        structureId: any(named: 'structureId'),
-      ),
-    ).thenAnswer((_) async => scaffold.repository.fail(400));
-
     await pumpInvoices(tester);
 
-    await scaffold.openModal(tester, find.text('Create new invoice'));
-    await scaffold.tapInModal(tester, find.text('BDE'));
-    await scaffold.tapInModal(tester, find.text('Create'));
-    await settle(tester, frames: 30);
+    for (final (detail, message) in [
+      ('No invoice to create', 'No invoice to create'),
+      ('No bank account holder is defined', 'Error while creating the invoice'),
+    ]) {
+      when(
+        () => scaffold.repository.mypaymentInvoicesStructuresStructureIdPost(
+          structureId: any(named: 'structureId'),
+        ),
+      ).thenAnswer(
+        (_) async => chopperError(400, error: '{"detail":"$detail"}'),
+      );
 
-    // add() reads the non-2xx as a failure: the error arm toasts (the
-    // modal popped before the await, by design).
-    expect(find.text('No invoice to create'), findsOneWidget);
-    expect(scaffold.isModalOpen(tester), isFalse);
-    await scaffold.drainToast(tester);
+      await scaffold.openModal(tester, find.text('Create new invoice'));
+      await scaffold.tapInModal(tester, find.text('BDE').last);
+      await scaffold.tapInModal(tester, find.text('Create'));
+      await settle(tester, frames: 30);
+
+      // The modal popped before the await, by design.
+      expect(find.text(message), findsOneWidget);
+      expect(scaffold.isModalOpen(tester), isFalse);
+      await scaffold.drainToast(tester);
+    }
   });
 }

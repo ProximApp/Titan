@@ -2672,6 +2672,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Invoice created successfully';
 
   @override
+  String get paiementInvoiceCreationError => 'Error while creating the invoice';
+
+  @override
   String get paiementInvoices => 'Invoices';
 
   @override

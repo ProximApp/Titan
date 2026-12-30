@@ -988,6 +988,7 @@
   "paiementInsufficientBalance": "Solde insuffisant",
   "paiementInsufficientFunds": "Fonds insuffisants",
   "paiementInvoiceCreatedSuccessfully": "Facture créée avec succès",
+  "paiementInvoiceCreationError": "Erreur lors de la création de la facture",
   "paiementInvoices": "Factures",
   "paiementInvoicesPerPage": "{quantity} factures/page",
   "@paiementInvoicesPerPage": {

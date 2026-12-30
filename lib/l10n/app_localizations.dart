@@ -5224,6 +5224,12 @@ abstract class AppLocalizations {
   /// **'Facture créée avec succès'**
   String get paiementInvoiceCreatedSuccessfully;
 
+  /// No description provided for @paiementInvoiceCreationError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Erreur lors de la création de la facture'**
+  String get paiementInvoiceCreationError;
+
   /// No description provided for @paiementInvoices.
   ///
   /// In fr, this message translates to:

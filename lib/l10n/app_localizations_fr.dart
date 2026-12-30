@@ -2699,6 +2699,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get paiementInvoiceCreatedSuccessfully => 'Facture créée avec succès';
 
   @override
+  String get paiementInvoiceCreationError =>
+      'Erreur lors de la création de la facture';
+
+  @override
   String get paiementInvoices => 'Factures';
 
   @override

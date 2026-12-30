@@ -980,6 +980,7 @@
   "paiementInsufficientBalance": "Insufficient balance",
   "paiementInsufficientFunds": "Insufficient Funds",
   "paiementInvoiceCreatedSuccessfully": "Invoice created successfully",
+  "paiementInvoiceCreationError": "Error while creating the invoice",
   "paiementInvoices": "Invoices",
   "paiementInvoicesPerPage": "{quantity} invoices/page",
   "@paiementInvoicesPerPage": {
