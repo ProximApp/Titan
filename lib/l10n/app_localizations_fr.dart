@@ -2495,6 +2495,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Votre version de l\'application est trop ancienne.\n\nVeuillez mettre à jour l\'application.';
 
   @override
+  String get othersTooOldWebVersion =>
+      'Cette page est trop ancienne.\n\nVeuillez la recharger pour obtenir la dernière version.';
+
+  @override
+  String get othersReload => 'Recharger';
+
+  @override
   String othersUnableToConnectToServer(String url) {
     return 'Impossible de se connecter au serveur : $url';
   }

@@ -955,6 +955,8 @@
   "othersNoValue": "Veuillez entrer une valeur",
   "othersRetry": "Réessayer",
   "othersTooOldVersion": "Votre version de l'application est trop ancienne.\n\nVeuillez mettre à jour l'application.",
+  "othersTooOldWebVersion": "Cette page est trop ancienne.\n\nVeuillez la recharger pour obtenir la dernière version.",
+  "othersReload": "Recharger",
   "othersUnableToConnectToServer": "Impossible de se connecter au serveur : {url}",
   "@othersUnableToConnectToServer": {
     "description": "Message when the app can't connect to the server with the url of the server",

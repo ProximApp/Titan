@@ -4768,6 +4768,18 @@ abstract class AppLocalizations {
   /// **'Votre version de l\'application est trop ancienne.\n\nVeuillez mettre à jour l\'application.'**
   String get othersTooOldVersion;
 
+  /// No description provided for @othersTooOldWebVersion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette page est trop ancienne.\n\nVeuillez la recharger pour obtenir la dernière version.'**
+  String get othersTooOldWebVersion;
+
+  /// No description provided for @othersReload.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recharger'**
+  String get othersReload;
+
   /// Message when the app can't connect to the server with the url of the server
   ///
   /// In fr, this message translates to:

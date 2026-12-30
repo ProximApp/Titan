@@ -2480,6 +2480,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your app version is too old.\n\nPlease update the app.';
 
   @override
+  String get othersTooOldWebVersion =>
+      'This page is too old.\n\nPlease reload it to get the latest version.';
+
+  @override
+  String get othersReload => 'Reload';
+
+  @override
   String othersUnableToConnectToServer(String url) {
     return 'Unable to connect to the server: $url';
   }

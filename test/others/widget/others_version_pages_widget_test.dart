@@ -98,6 +98,20 @@ void main() {
     await scaffold.unmountApp(tester);
   });
 
+  testWidgets('UpdatePage offers to reload on the web only', (tester) async {
+    var reloads = 0;
+    await pump(tester, UpdatePage(isWeb: true, onReload: () => reloads++));
+    expect(find.textContaining('Please reload it'), findsOneWidget);
+    await tester.tap(find.text('Reload'));
+    await tester.pump();
+    expect(reloads, 1);
+    await scaffold.unmountApp(tester);
+
+    await pump(tester, const UpdatePage());
+    expect(find.text('Reload'), findsNothing);
+    await scaffold.unmountApp(tester);
+  });
+
   testWidgets('UpdatePage fits a 360px phone', (tester) async {
     // The whole surface, not an artificial box: the page is three Spacers
     // around ~100px of icon plus two Texts, so its minimum height is about
