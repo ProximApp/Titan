@@ -8,11 +8,10 @@ import 'package:titan/tools/ui/heroicons.dart';
 
 import '../../shared/app_scaffold.dart';
 
-/// The delete closure on `/advert/admin` has two arms that do the same thing,
-/// one per `isAdminProvider`. The admin-group member's arm is covered by
-/// `advert_admin_session_integration_test.dart`; this file covers the arm a
-/// plain association member takes — the member who passes AdminMiddleware on
-/// membership alone, without the `admin` group.
+/// The members of an association can delete its adverts on `/advert/admin`,
+/// even without the `admin` group: they pass AdminMiddleware on membership
+/// alone. The members of the admin group are covered by
+/// `advert_admin_session_integration_test.dart`.
 void main() {
   late IntegrationScaffold scaffold;
   final myAssociation = Association.empty().copyWith(
@@ -38,8 +37,7 @@ void main() {
   testWidgets('a member who is not an app admin can still delete an advert', (
     tester,
   ) async {
-    // No `admin` group: the gate passes on membership, isAdminProvider stays
-    // false, and the delete's other arm is the one that runs.
+    // No `admin` group: the gate passes on membership.
     final container = scaffold.makeContainer(myAssociations: [myAssociation]);
     addTearDown(container.dispose);
     scaffold.setWideSurface(tester);
