@@ -20,11 +20,15 @@ class WebSignIn extends StatelessWidget {
                 ),
               ),
             ),
-            const Row(
-              children: [
-                Expanded(child: LeftPanel()),
-                Expanded(child: RightPanel()),
-              ],
+            LayoutBuilder(
+              builder: (context, constraints) => Row(
+                children: [
+                  const Expanded(child: LeftPanel()),
+                  // Only decorative: narrower, it would squeeze the sign in
+                  if (constraints.maxWidth >= 900)
+                    const Expanded(child: RightPanel()),
+                ],
+              ),
             ),
           ],
         ),

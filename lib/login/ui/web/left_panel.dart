@@ -74,46 +74,43 @@ class LeftPanel extends HookConsumerWidget {
       children: [
         SizedBox(
           height: 160,
-          child: Row(
-            children: [
-              Expanded(
-                flex: 3,
-                child: Center(
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Image.asset(getTitanLogo(), width: 70, height: 70),
-                      const SizedBox(width: 20),
-                      Text(
-                        getAppName(),
-                        style: TextStyle(
-                          fontSize: 30,
-                          fontWeight: FontWeight.bold,
-                        ),
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  children: [
+                    Image.asset(getTitanLogo(), width: 70, height: 70),
+                    const SizedBox(width: 20),
+                    Text(
+                      getAppName(),
+                      style: TextStyle(
+                        fontSize: 30,
+                        fontWeight: FontWeight.bold,
                       ),
-                      const SizedBox(width: 15),
-                      const Text(
-                        "-",
-                        style: TextStyle(
-                          fontSize: 25,
-                          color: ColorConstants.onTertiary,
-                        ),
+                    ),
+                    const SizedBox(width: 15),
+                    const Text(
+                      "-",
+                      style: TextStyle(
+                        fontSize: 25,
+                        color: ColorConstants.onTertiary,
                       ),
-                      const SizedBox(width: 15),
-                      Text(
-                        AppLocalizations.of(context)!.loginShortDescription,
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                          color: ColorConstants.onTertiary,
-                        ),
+                    ),
+                    const SizedBox(width: 15),
+                    Text(
+                      AppLocalizations.of(context)!.loginShortDescription,
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: ColorConstants.onTertiary,
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
-              const Spacer(flex: 1),
-            ],
+            ),
           ),
         ),
         Expanded(

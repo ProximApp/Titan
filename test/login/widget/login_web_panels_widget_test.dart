@@ -22,13 +22,6 @@ import '../../shared/app_scaffold.dart';
 /// would report overflows for a layout that only ever runs on a desktop, which
 /// is convention 20's mistake in reverse.
 ///
-/// [LeftPanel] turns out to be unmountable under the CI command at all:
-/// `getBaseSchoolName()` reads the `SCHOOL_NAME` dart-define and throws
-/// `StateError` when it is absent, and the CI command does not pass it. That
-/// is pinned as its own test rather than worked around, because the workaround
-/// (adding `--dart-define=SCHOOL_NAME=` to the test command) would make the
-/// suite pass on a configuration CI never runs.
-///
 /// Five login lines stay dark, none of them untested behaviour:
 ///
 /// * `router.dart:19` and `:25` are the true arms of `kIsWeb && …` — the
@@ -51,6 +44,12 @@ import '../../shared/app_scaffold.dart';
 
 void main() {
   late IntegrationScaffold scaffold;
+
+  // The translations are deferred libraries, which only load in the real zone
+  setUpAll(() async {
+    await lookupAppLocalizations(const Locale('en', 'US'));
+    await lookupAppLocalizations(const Locale('fr', 'FR'));
+  });
 
   setUp(() {
     scaffold = IntegrationScaffold();
@@ -247,7 +246,11 @@ void main() {
     /// picks on desktop web, and neither panel test above builds it, so its
     /// own build (the `getBaseSchoolName()` backdrop behind the two-panel
     /// Row) was never executed at all.
-    Future<void> pumpWebSignIn(WidgetTester tester) async {
+    Future<void> pumpWebSignIn(
+      WidgetTester tester, {
+      ui.Size surface = const ui.Size(1400, 900),
+      Locale? locale,
+    }) async {
       final container = scaffold.makeLoggedOutContainer(
         // The real repository, so the sign-in button below runs the actual
         // `authorizeAndExchangeCode` path against the stubbed channel.
@@ -258,7 +261,8 @@ void main() {
         tester,
         WebSignIn(),
         container,
-        surface: const ui.Size(1400, 900),
+        surface: surface,
+        locale: locale,
         appFonts: true,
       );
       await settle(tester, frames: 6);
@@ -294,6 +298,52 @@ void main() {
 
       await scaffold.unmountApp(tester);
     });
+
+    for (final (width, hasRightPanel) in [
+      (1280.0, true),
+      (900.0, true),
+      (899.0, false),
+      (564.0, false),
+      // The narrowest window that gets the web layout
+      (501.0, false),
+    ]) {
+      for (final language in ['fr', 'en']) {
+        testWidgets('fits a ${width.toInt()}px window in $language', (
+          tester,
+        ) async {
+          await pumpWebSignIn(
+            tester,
+            surface: ui.Size(width, 860),
+            locale: Locale(language),
+          );
+
+          // An overflow would be reported as an exception
+          expect(tester.takeException(), isNull);
+          expect(
+            find.byType(RightPanel),
+            hasRightPanel ? findsOneWidget : findsNothing,
+          );
+          final l10n = AppLocalizations.of(
+            tester.element(find.byType(LeftPanel)),
+          )!;
+          for (final text in [
+            getAppName(),
+            l10n.loginShortDescription,
+            l10n.loginSignIn,
+          ]) {
+            final box = tester.getRect(find.text(text));
+            expect(box.left, greaterThanOrEqualTo(0), reason: text);
+            expect(
+              box.right,
+              lessThanOrEqualTo(hasRightPanel ? width / 2 : width),
+              reason: text,
+            );
+          }
+
+          await scaffold.unmountApp(tester);
+        });
+      }
+    }
 
     testWidgets('the left panel links launch their calypsso URLs', (
       tester,
