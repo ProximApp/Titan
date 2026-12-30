@@ -248,28 +248,6 @@ class _EditTicketEventForm extends HookConsumerWidget {
       Navigator.of(context).pop();
     }
 
-    Future<void> cancelEvent() async {
-      if (!await showCancelConfirm(context, ref)) return;
-      if (!context.mounted) return;
-
-      final success = await ticketEventNotifier.cancelEvent(ticketEvent.id);
-      if (!context.mounted) return;
-      if (!success) {
-        // The endpoint is still missing, so the only failure the user can hit
-        // today is that one. See TicketEventNotifier.cancelEvent.
-        showEditError(
-          context,
-          l10n,
-          reason: l10n.ticketsCancelEventUnavailable,
-        );
-        return;
-      }
-
-      await ref.read(ticketEventListProvider.notifier).loadShotgunList();
-      if (!context.mounted) return;
-      displayToast(context, TypeMsg.msg, l10n.ticketsCancelEventSuccess);
-    }
-
     Future<void> deleteEvent() async {
       if (!await showDeleteConfirm(context, ref)) return;
       if (!context.mounted) return;
@@ -412,11 +390,6 @@ class _EditTicketEventForm extends HookConsumerWidget {
                 const SizedBox(height: 24),
                 Button(text: l10n.ticketsSaveChanges, onPressed: save),
                 const SizedBox(height: 24),
-                Button.danger(
-                  text: l10n.ticketsCancelEvent,
-                  onPressed: cancelEvent,
-                ),
-                const SizedBox(height: 12),
                 if (!canDeleteEvent)
                   ReadOnlyBanner(message: l10n.ticketsCannotDeleteDueSales),
                 Button.danger(

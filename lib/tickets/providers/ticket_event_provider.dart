@@ -42,10 +42,6 @@ class TicketEventNotifier extends SingleNotifierAPI<EventAdmin> {
     );
   }
 
-  Future<bool> cancelEvent(String eventId) async {
-    return false;
-  }
-
   Future<SessionAdmin?> createSession(
     EventAdmin event,
     SessionCreate session,

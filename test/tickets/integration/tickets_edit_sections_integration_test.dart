@@ -250,29 +250,6 @@ void main() {
     await scaffold.drainToast(tester);
   });
 
-  testWidgets('cancel event reports the unavailable-endpoint toast', (
-    tester,
-  ) async {
-    await pumpEdit(
-      scaffold,
-      tester,
-      sellerContainer(scaffold),
-      ticketEventFixture(),
-    );
-
-    await scrollTo(tester, find.text('Cancel event'));
-    await tester.tap(find.text('Cancel event'));
-    await pumpFrames(tester, 14);
-
-    expect(find.text('Cancel this event?'), findsOneWidget);
-    await tester.tap(find.text('Confirm'));
-    await pumpFrames(tester, 16);
-
-    // cancelEvent always returns false today: the reason toast shows.
-    expect(find.text('Cancellation is not available yet'), findsOneWidget);
-    await scaffold.drainToast(tester);
-  });
-
   testWidgets('delete event is disabled while sales exist', (tester) async {
     await pumpEdit(
       scaffold,
