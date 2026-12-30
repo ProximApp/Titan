@@ -9445,13 +9445,13 @@ abstract class AppLocalizations {
   /// No description provided for @ticketsOfferDescription.
   ///
   /// In fr, this message translates to:
-  /// **'La personne recevra un email pour accepter le transfert. Toute invitation en cours sera remplacée.'**
+  /// **'Un email sera envoyé à cette adresse. La personne doit avoir un compte pour accepter le transfert. Toute invitation en cours sera remplacée.'**
   String get ticketsOfferDescription;
 
   /// No description provided for @ticketsOfferSuccess.
   ///
   /// In fr, this message translates to:
-  /// **'Invitation de transfert envoyée'**
+  /// **'Demande enregistrée. Un email va être envoyé à cette adresse ; un compte est nécessaire pour accepter le transfert.'**
   String get ticketsOfferSuccess;
 
   /// No description provided for @ticketsOfferError.

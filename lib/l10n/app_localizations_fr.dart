@@ -4934,10 +4934,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get ticketsOfferDescription =>
-      'La personne recevra un email pour accepter le transfert. Toute invitation en cours sera remplacée.';
+      'Un email sera envoyé à cette adresse. La personne doit avoir un compte pour accepter le transfert. Toute invitation en cours sera remplacée.';
 
   @override
-  String get ticketsOfferSuccess => 'Invitation de transfert envoyée';
+  String get ticketsOfferSuccess =>
+      'Demande enregistrée. Un email va être envoyé à cette adresse ; un compte est nécessaire pour accepter le transfert.';
 
   @override
   String get ticketsOfferError => 'Erreur lors de l\'envoi de l\'invitation';
