@@ -168,8 +168,13 @@ void main() {
     test('defaults to the current month', () {
       final interval = container.read(selectedIntervalProvider);
       final now = DateTime.now();
-      expect(interval.start.year, now.year);
-      expect(interval.start.month, now.month - 1);
+      // The interval starts on the same day one month earlier. In January
+      // that day is in December of the previous year.
+      final previousMonth = DateTime(now.year, now.month - 1, 1);
+      expect(interval.start.year, previousMonth.year);
+      expect(interval.start.month, previousMonth.month);
+      expect(interval.end.year, now.year);
+      expect(interval.end.month, now.month);
       expect(interval.end.day, now.day);
     });
 
@@ -186,8 +191,12 @@ void main() {
 
       notifier.clearSelectedInterval();
       final cleared = container.read(selectedIntervalProvider);
-      expect(cleared.start.year, DateTime.now().year);
-      expect(cleared.end.year, DateTime.now().year);
+      final now = DateTime.now();
+      final previousMonth = DateTime(now.year, now.month - 1, 1);
+      expect(cleared.start.year, previousMonth.year);
+      expect(cleared.start.month, previousMonth.month);
+      expect(cleared.end.year, now.year);
+      expect(cleared.end.month, now.month);
     });
   });
 

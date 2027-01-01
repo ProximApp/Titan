@@ -16,8 +16,9 @@ Request$ request(String id, String name, RequestStatus status, int total) =>
     Request$(
       id: id,
       walletId: 'wallet-1',
-      creation: DateTime(2026, 1, 5, 12, 30),
-      expirationDate: DateTime(2026, 12, 31),
+      // Relative to the run date, so a proposed request stays live.
+      creation: DateTime.now().subtract(const Duration(hours: 2)),
+      expirationDate: DateTime.now().add(const Duration(days: 30)),
       total: total,
       storeId: 'store-1',
       name: name,

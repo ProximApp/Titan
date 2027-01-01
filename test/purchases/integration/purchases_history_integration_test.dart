@@ -21,13 +21,13 @@ PurchaseReturn purchase({
   String? description,
   int quantity = 2,
   int priceCents = 350,
-  int year = 2026,
+  int? year,
 }) => PurchaseReturn.empty().copyWith(
   product: product(name, description: description),
   validated: validated,
   quantity: quantity,
   price: priceCents,
-  purchasedOn: DateTime(year, 6, 15),
+  purchasedOn: DateTime(year ?? DateTime.now().year, 6, 15),
 );
 
 /// The history list and the purchase detail page it pushes, in one
@@ -35,6 +35,9 @@ PurchaseReturn purchase({
 /// purchase years, both card branches (paid price line / not-paid banner),
 /// and the card tap that pushes the detail page.
 void main() {
+  // The history page selects the current year by default.
+  final currentYear = DateTime.now().year;
+  final previousYear = currentYear - 1;
   late IntegrationScaffold scaffold;
 
   setUp(() {
@@ -55,7 +58,7 @@ void main() {
           purchase(name: 'Deferred payment', validated: false),
           // Another year: filtered out of the default view (SizedBox
           // branch) but present once its chip is selected.
-          purchase(name: 'Last year', validated: true, year: 2025),
+          purchase(name: 'Last year', validated: true, year: previousYear),
         ]),
       );
 
@@ -68,8 +71,8 @@ void main() {
       await settle(tester, frames: 16);
 
       // The year chip strip is built from the purchase years.
-      expect(find.text('2026'), findsOneWidget);
-      expect(find.text('2025'), findsOneWidget);
+      expect(find.text('$currentYear'), findsOneWidget);
+      expect(find.text('$previousYear'), findsOneWidget);
       expect(find.text('Consumption'), findsOneWidget);
       expect(find.text('Deferred payment'), findsOneWidget);
       // The paid card shows its price line; the unpaid one its banner.
@@ -91,12 +94,12 @@ void main() {
       verify(() => scaffold.repository.cdrMePurchasesGet()).called(2);
 
       // Selecting the other year swaps the visible cards.
-      await tester.tap(find.text('2025'));
+      await tester.tap(find.text('$previousYear'));
       await settle(tester, frames: 6);
       expect(find.text('Last year'), findsOneWidget);
       expect(find.text('Consumption'), findsNothing);
 
-      await tester.tap(find.text('2026'));
+      await tester.tap(find.text('$currentYear'));
       await settle(tester, frames: 6);
 
       // Tapping the unpaid card pushes the detail page with the banner.
