@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -207,14 +208,15 @@ void main() {
       (_) async =>
           chopper.Response<List<int>>(http.Response.bytes(png, 200), png),
     );
+    final uploaded = Completer<void>();
     when(
       () => scaffold.repository.usersMeProfilePicturePost(
         image: any(named: 'image'),
       ),
-    ).thenAnswer(
-      (_) async =>
-          scaffold.repository.ok(AppTypesStandardResponsesResult.empty()),
-    );
+    ).thenAnswer((_) async {
+      if (!uploaded.isCompleted) uploaded.complete();
+      return scaffold.repository.ok(AppTypesStandardResponsesResult.empty());
+    });
 
     final me = CoreUser.empty().copyWith(
       email: 'me@myemapp.com',
@@ -251,7 +253,10 @@ void main() {
     // pumps: awaiting the cropper future directly inside runAsync would
     // deadlock (its completion needs the very pumps we'd be blocked from
     // making). Interleave real-async slices with pumps instead.
-    for (var i = 0; i < 25; i++) {
+    // Poll until the pipeline has reached the upload rather than waiting a
+    // fixed number of slices: a slow CI machine needs more real time for the
+    // File I/O.
+    for (var i = 0; i < 200 && !uploaded.isCompleted; i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 20)),
       );
