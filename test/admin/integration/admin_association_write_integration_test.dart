@@ -347,6 +347,12 @@ void main() {
     // The two badges are Positioned over the avatar inside a Stack that clips
     // its children, so a pixel tap never lands on them: the badge's own
     // GestureDetector is invoked instead, which runs the real handler.
+    //
+    // The handler reads the picked file and, for oversized pictures, runs the
+    // compressor on a real isolate: both need real async, which the test's
+    // fake clock would otherwise never advance. Interleave real slices with
+    // pumps and poll for the toast instead of waiting a fixed 800ms that a
+    // slow CI machine can outrun (a late toast races the next drain).
     Future<void> tapBadge(HeroIcons icon) async {
       final badge = find.byWidgetPredicate(
         (w) => w is PictureButton && w.icon == icon,
@@ -354,19 +360,24 @@ void main() {
       final detector = tester.widget<GestureDetector>(
         find.ancestor(of: badge, matching: find.byType(GestureDetector)).first,
       );
-      // The handler reads the picked file and, for oversized pictures, runs
-      // the compressor on a real isolate: both need real async, which the
-      // test's fake clock would otherwise never advance.
-      await tester.runAsync(() async {
-        detector.onTap!();
-        await Future<void>.delayed(const Duration(milliseconds: 800));
-      });
-      await settle(tester, frames: 18);
+      detector.onTap!();
+      await settle(tester, frames: 4);
+    }
+
+    Future<void> waitForToast(String text) async {
+      for (var i = 0; i < 300; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump(const Duration(milliseconds: 50));
+        if (anyVisibleTextContains(tester, text)) return;
+      }
     }
 
     // 1. Gallery, a real picture: uploaded and reported.
     picker.bytes = _tinyPng;
     await tapBadge(HeroIcons.photo);
+    await waitForToast('Association logo updated');
     verify(
       () => scaffold.repository.associationsAssociationIdLogoPost(
         associationId: 'asso-1',
@@ -379,6 +390,7 @@ void main() {
     // refused before any request is made.
     picker.bytes = _overWeight();
     await tapBadge(HeroIcons.photo);
+    await waitForToast('Logo too heavy');
     expect(
       anyVisibleTextContains(tester, 'heavy'),
       isTrue,
@@ -389,6 +401,7 @@ void main() {
     // 3. Gallery, the picker backed out: nothing was uploaded.
     picker.bytes = null;
     await tapBadge(HeroIcons.photo);
+    await waitForToast('Failed to update association logo');
     expect(
       anyVisibleTextContains(tester, 'logo'),
       isTrue,
@@ -434,15 +447,23 @@ void main() {
       final detector = tester.widget<GestureDetector>(
         find.ancestor(of: badge, matching: find.byType(GestureDetector)).first,
       );
-      await tester.runAsync(() async {
-        detector.onTap!();
-        await Future<void>.delayed(const Duration(milliseconds: 800));
-      });
-      await settle(tester, frames: 18);
+      detector.onTap!();
+      await settle(tester, frames: 4);
+    }
+
+    Future<void> waitForToast(String text) async {
+      for (var i = 0; i < 300; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump(const Duration(milliseconds: 50));
+        if (anyVisibleTextContains(tester, text)) return;
+      }
     }
 
     picker.bytes = _tinyPng;
     await tapCamera();
+    await waitForToast('Association logo updated');
     await scaffold.drainToast(tester);
 
     // The two refusals: an oversized picture and a cancelled pick. Neither
@@ -450,8 +471,11 @@ void main() {
     // mocktail stops counting a call after it has been verified.
     picker.bytes = _overWeight();
     await tapCamera();
+    await waitForToast('Logo too heavy');
     picker.bytes = null;
     await tapCamera();
+    await waitForToast('Failed to update association logo');
+    await scaffold.drainToast(tester);
 
     expect(picker.picks, 3);
     verify(

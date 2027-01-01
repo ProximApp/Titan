@@ -11,7 +11,7 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
 
     steps:
       - name: Check out the code
@@ -32,7 +32,8 @@ jobs:
         run: flutter pub get
 
       - name: Test project
-        run: flutter test --flavor prod --dart-define=flavor=prod --dart-define=APP_ID_PREFIX=test --dart-define=APP_NAME=MyEMApp --dart-define=BACKEND_HOST=https://myemapp.com/ --dart-define=TITAN_URL=https://myemapp.com/ --coverage
+        # -j: flutter test defaults to half the CPU cores; use all of them.
+        run: flutter test -j "$(nproc)" --flavor prod --dart-define=flavor=prod --dart-define=APP_ID_PREFIX=test --dart-define=APP_NAME=MyEMApp --dart-define=BACKEND_HOST=https://myemapp.com/ --dart-define=TITAN_URL=https://myemapp.com/ --coverage
 
       - name: Coverage report and threshold gate
         env:

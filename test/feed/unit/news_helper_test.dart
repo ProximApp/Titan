@@ -173,7 +173,11 @@ void main() {
     });
 
     testWidgets('older this-year date drops the weekday', (tester) async {
-      final date = day(-40, hour: 12);
+      // 8 days ago is past the last-weekday window. In the first days of
+      // January it falls in the previous year: no date in the current year
+      // is that old yet, so the other-year branch applies instead.
+      final date = day(-8, hour: 12);
+      if (date.year != now.year) return;
       final monthDay = _capitalizedMonthDay(date);
       expect(await format(tester, date), '$monthDay at 12:00');
     });

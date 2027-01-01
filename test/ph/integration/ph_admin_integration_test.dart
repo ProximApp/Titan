@@ -10,6 +10,8 @@ import '../ph_fixtures.dart';
 /// signed-in user carries the admin_ph group id.
 
 void main() {
+  // The admin list selects the current year by default.
+  final currentYear = DateTime.now().year;
   late IntegrationScaffold scaffold;
 
   setUp(() {
@@ -33,8 +35,9 @@ void main() {
       addTearDown(container.dispose);
       scaffold.setWideSurface(tester);
       when(() => scaffold.repository.phGet()).thenAnswer(
-        (_) async =>
-            chopperListResponse([paperFixture('p1', 'Journal 2026', 2026)]),
+        (_) async => chopperListResponse([
+          paperFixture('p1', 'Journal $currentYear', currentYear),
+        ]),
       );
 
       await scaffold.pumpApp(
@@ -47,7 +50,7 @@ void main() {
 
       // The admin list renders the card for the current year's journal plus
       // the add button.
-      expect(find.text('Journal 2026'), findsOneWidget);
+      expect(find.text('Journal $currentYear'), findsOneWidget);
       expect(find.textContaining('March'), findsOneWidget);
       expect(find.text('Add a new journal'), findsOneWidget);
     },

@@ -32,6 +32,9 @@ Finder cardButton(HeroIcons icon) => find.byWidgetPredicate(
 );
 
 void main() {
+  // The admin list selects the current year by default.
+  final currentYear = DateTime.now().year;
+  final previousYear = currentYear - 1;
   late IntegrationScaffold scaffold;
 
   setUp(() {
@@ -54,8 +57,8 @@ void main() {
     scaffold.setWideSurface(tester);
     when(() => scaffold.repository.phGet()).thenAnswer(
       (_) async => chopperListResponse(<PaperComplete>[
-        paperFixture('p1', 'Journal 2026', 2026),
-        paperFixture('p2', 'Journal 2025', 2025),
+        paperFixture('p1', 'Journal $currentYear', currentYear),
+        paperFixture('p2', 'Journal $previousYear', previousYear),
       ]),
     );
     // Without a stub the DELETE throws a MissingStubError inside delete()'s
@@ -80,14 +83,17 @@ void main() {
     tester,
   ) async {
     await pumpAdminList(tester);
-    expect(find.text('Journal 2026'), findsOneWidget);
+    expect(find.text('Journal $currentYear'), findsOneWidget);
 
     await tester.tap(cardButton(HeroIcons.pencil).first);
     await settle(tester);
 
     // The form is in edit mode with the tapped journal loaded.
     expect(find.text('Edit PDF file'), findsOneWidget);
-    expect(find.widgetWithText(TextFormField, 'Journal 2026'), findsOneWidget);
+    expect(
+      find.widgetWithText(TextFormField, 'Journal $currentYear'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('year chips filter the list and the card body tap is inert', (
@@ -101,16 +107,16 @@ void main() {
     await tester.tapAt(cardRect.topLeft + const Offset(15, 15));
     await settle(tester);
 
-    // Add 2025 to the selection, then remove the default 2026.
-    await tester.tap(find.text('2025'));
+    // Add the previous year to the selection, then remove the default year.
+    await tester.tap(find.text('$previousYear'));
     await settle(tester);
-    expect(find.text('Journal 2026'), findsOneWidget);
-    expect(find.text('Journal 2025'), findsOneWidget);
+    expect(find.text('Journal $currentYear'), findsOneWidget);
+    expect(find.text('Journal $previousYear'), findsOneWidget);
 
-    await tester.tap(find.text('2026'));
+    await tester.tap(find.text('$currentYear'));
     await settle(tester);
-    expect(find.text('Journal 2026'), findsNothing);
-    expect(find.text('Journal 2025'), findsOneWidget);
+    expect(find.text('Journal $currentYear'), findsNothing);
+    expect(find.text('Journal $previousYear'), findsOneWidget);
   });
 
   testWidgets('the trash button confirms through the dialog and DELETEs', (
@@ -129,12 +135,12 @@ void main() {
     await settle(tester);
 
     verify(() => scaffold.repository.phPaperIdDelete(paperId: 'p1')).called(1);
-    // p1 is gone; p2 (2025) still exists but stays hidden behind the
-    // default year selection — re-select 2025 to see it.
-    expect(find.text('Journal 2026'), findsNothing);
+    // p1 is gone; p2 (previous year) still exists but stays hidden behind the
+    // default year selection — re-select it to see it.
+    expect(find.text('Journal $currentYear'), findsNothing);
     expect(find.byType(AdminPhCard), findsNothing);
-    await tester.tap(find.text('2025'));
+    await tester.tap(find.text('$previousYear'));
     await settle(tester);
-    expect(find.text('Journal 2025'), findsOneWidget);
+    expect(find.text('Journal $previousYear'), findsOneWidget);
   });
 }

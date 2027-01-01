@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:mocktail/mocktail.dart';
 import 'package:titan/generated/openapi.swagger.dart';
+import 'package:titan/ph/providers/selected_year_list_provider.dart';
 import 'package:titan/ph/router.dart';
 import 'package:titan/ph/ui/pages/past_ph_selection_page/ph_card.dart';
 import 'package:titan/tools/ui/heroicons.dart';
@@ -54,10 +55,17 @@ void main() {
     final container = scaffold.makeContainer();
     addTearDown(container.dispose);
     scaffold.setWideSurface(tester);
+    // The journals grid lists the selected year's journals only. Select last
+    // year, so the fixture is in the past on any run date.
+    final now = DateTime.now();
+    final pastYear = now.year - 1;
+    final selectedYears = container.read(selectedYearListProvider.notifier);
+    selectedYears.removeYear(now.year);
+    selectedYears.addYear(pastYear);
 
     when(() => scaffold.repository.phGet()).thenAnswer(
       (_) async => chopperListResponse(<PaperComplete>[
-        paperFixture('p1', 'Journal April', 2026, 4),
+        paperFixture('p1', 'Journal April', pastYear, 4),
       ]),
     );
     when(
