@@ -11,6 +11,7 @@ import 'package:titan/l10n/app_localizations.dart';
 import 'package:titan/navigation/providers/navbar_visibility_provider.dart';
 import 'package:titan/mypayment/providers/can_pay_provider.dart';
 import 'package:titan/mypayment/providers/my_wallet_provider.dart';
+import 'package:titan/mypayment/providers/tos_provider.dart';
 import 'package:titan/mypayment/tools/can_pay.dart' show CanPayError;
 import 'package:titan/navigation/ui/scroll_to_hide_navbar.dart';
 import 'package:titan/generated/openapi.swagger.dart';
@@ -19,6 +20,7 @@ import 'package:titan/tickets/providers/checkout_provider.dart';
 import 'package:titan/tickets/providers/ticket_event_provider.dart';
 import 'package:titan/tickets/providers/user_tickets_provider.dart';
 import 'package:titan/tickets/router.dart';
+import 'package:titan/tickets/tools/prices.dart';
 import 'package:titan/tickets/ui/components/sold_out_badge.dart';
 import 'package:titan/tickets/ui/tickets_module.dart';
 import 'package:titan/tools/constants.dart';
@@ -99,7 +101,8 @@ class _TicketEventContent extends HookConsumerWidget {
 
     final selectedCategory = useState<CategoryPublic?>(null);
     final selectedSession = useState<SessionPublic?>(null);
-    final selectedPaymentProvider = useState<String?>('helloasso');
+    // What the user asked for; what is used also depends on the total.
+    final preferredMethod = useState(_PaymentMethod.helloAsso);
     final answersMap = useState<Map<String, dynamic>>({});
     final checkoutState = ref.watch(checkoutProvider);
     final walletAsync = ref.watch(myWalletProvider);
@@ -130,13 +133,6 @@ class _TicketEventContent extends HookConsumerWidget {
         .toList();
     final isEventSoldOut = ticketEvent.soldOut;
 
-    // Helper to get payment method from provider value
-    RequestType getPaymentMethod(String? provider) {
-      return provider == 'helloasso'
-          ? RequestType.transferRequest
-          : RequestType.transactionRequest;
-    }
-
     // Helper to get redirect URL
     String getRedirectUrl() {
       return isWebPlatform
@@ -144,10 +140,78 @@ class _TicketEventContent extends HookConsumerWidget {
           : "${getTitanURLScheme()}://tickets";
     }
 
+    // A field that was filled then cleared is no answer: sending it would have
+    // the backend charge for the question.
+    bool isAnswered(QuestionPublic question) {
+      final answer = answersMap.value[question.id];
+      return answer != null && !(answer is String && answer.trim().isEmpty);
+    }
+
+    final answeredQuestions = ticketEvent.questions.where(isAnswered).toList();
+    final hasUnreadableAnswer = answersMap.value.values.contains(
+      _unreadableAnswer,
+    );
+
+    // What the backend charges: the category, plus every question answered,
+    // whatever the answer is.
+    final totalCents = answeredQuestions.fold(
+      selectedCategory.value?.price ?? 0,
+      (total, question) => total + (question.price ?? 0),
+    );
+
+    // Why each method cannot pay this total. The balance and the terms are
+    // unknown until loaded: that is no reason to report them as lacking.
+    final helloAssoError = totalCents < minHelloAssoPrice
+        ? l10n.ticketsHelloAssoMinimum
+        : null;
+    final tos = ref.watch(tosProvider);
+    // A failed readiness check is retried in the background, still "loading".
+    final isWalletLoading =
+        tos.isLoading ||
+        (canPayAsync.isLoading && !canPayAsync.hasError) ||
+        walletAsync.isLoading;
+    // The terms of a user without a wallet are refused rather than empty: they
+    // do have to accept them, unlike one whose terms could not be read.
+    final areTermsUnreadable =
+        tos.hasError &&
+        !tos.error.toString().contains('User is not registered for MyPayment');
+    // On error the value is the previous answer, given for other terms.
+    final canPay = canPayAsync.hasError ? null : canPayAsync.value;
+    final balance = walletAsync.value?.balance;
+    String? walletError() {
+      if (isWalletLoading) return null;
+      if (canPay == null || areTermsUnreadable) {
+        return l10n.ticketsWalletUnavailable;
+      }
+      final reason = canPay.error;
+      if (reason != null) {
+        return switch (reason) {
+          CanPayError.tosNotAccepted => l10n.paiementPleaseAcceptTOS,
+          CanPayError.noDevice => l10n.paiementDeviceNotRegistered,
+          CanPayError.deviceInactive => l10n.paiementDeviceNotActivated,
+          CanPayError.deviceRevoked => l10n.paiementDeviceRevoked,
+          CanPayError.insufficientBalance => l10n.paiementInsufficientFunds,
+        };
+      }
+      if (balance == null) return l10n.ticketsWalletUnavailable;
+      return balance < totalCents ? l10n.paiementInsufficientFunds : null;
+    }
+
+    final myempayError = walletError();
+    final availableMethods = [
+      if (helloAssoError == null) _PaymentMethod.helloAsso,
+      if (!isWalletLoading && myempayError == null) _PaymentMethod.myempay,
+    ];
+
+    // The user's choice as long as it can pay, else the other method, else
+    // none.
+    final paymentMethod = availableMethods.contains(preferredMethod.value)
+        ? preferredMethod.value
+        : availableMethods.firstOrNull;
+
     // Helper to build answers list from answersMap
     List<AnswerCreate> buildAnswersList() {
-      return ticketEvent.questions
-          .where((q) => answersMap.value.containsKey(q.id))
+      return answeredQuestions
           .map(
             (q) =>
                 AnswerCreate(questionId: q.id, answer: answersMap.value[q.id]),
@@ -156,72 +220,17 @@ class _TicketEventContent extends HookConsumerWidget {
     }
 
     // Check if all required questions are answered
-    bool areAllRequiredQuestionsAnswered() {
-      final requiredQuestions = ticketEvent.questions.where((q) => q.required);
-      for (final question in requiredQuestions) {
-        final answer = answersMap.value[question.id];
-        if (answer == null || (answer is String && answer.trim().isEmpty)) {
-          return false;
-        }
-      }
-      return true;
-    }
+    bool areAllRequiredQuestionsAnswered() =>
+        ticketEvent.questions.where((q) => q.required).every(isAnswered);
 
-    // Helper to get the effective category ID (handles auto-selection)
-    String getEffectiveCategoryId() {
-      if (selectedCategory.value != null) {
-        return selectedCategory.value!.id;
-      }
-      if (validCategories.length == 1) {
-        return validCategories.first.id;
-      }
-      return '';
-    }
-
-    // Helper to get the effective session ID (handles auto-selection)
-    String getEffectiveSessionId() {
-      if (selectedSession.value != null) {
-        return selectedSession.value!.id;
-      }
-      if (validSessions.length == 1) {
-        return validSessions.first.id;
-      }
-      return '';
-    }
-
-    // Update checkout when category or session changes
-    final checkout = useState<Checkout>(
-      Checkout(
-        categoryId: getEffectiveCategoryId(),
-        sessionId: getEffectiveSessionId(),
-        answers: [],
-        mypaymentRequestMethod: getPaymentMethod(selectedPaymentProvider.value),
-        mypaymentTransferRedirectUrl: getRedirectUrl(),
-      ),
-    );
-
-    // Sync checkout with selection changes
-    useEffect(
-      () {
-        checkout.value = Checkout(
-          categoryId: getEffectiveCategoryId(),
-          sessionId: getEffectiveSessionId(),
-          answers: buildAnswersList(),
-          mypaymentRequestMethod: getPaymentMethod(
-            selectedPaymentProvider.value,
-          ),
-          mypaymentTransferRedirectUrl: getRedirectUrl(),
-        );
-        return null;
-      },
-      [
-        selectedCategory.value,
-        selectedSession.value,
-        selectedPaymentProvider.value,
-        answersMap.value,
-        validCategories,
-        validSessions,
-      ],
+    Checkout buildCheckout() => Checkout(
+      categoryId: selectedCategory.value?.id ?? '',
+      sessionId: selectedSession.value?.id ?? '',
+      answers: buildAnswersList(),
+      mypaymentRequestMethod: paymentMethod == _PaymentMethod.myempay
+          ? RequestType.transactionRequest
+          : RequestType.transferRequest,
+      mypaymentTransferRedirectUrl: getRedirectUrl(),
     );
 
     // Helper functions for payment
@@ -338,23 +347,6 @@ class _TicketEventContent extends HookConsumerWidget {
       }
       if (validSessions.length == 1 && selectedSession.value == null) {
         selectedSession.value = validSessions.first;
-      }
-      // Also update checkout immediately when auto-selection happens
-      if ((validCategories.length == 1 || validSessions.length == 1) &&
-          (selectedCategory.value == null || selectedSession.value == null)) {
-        checkout.value = Checkout(
-          categoryId:
-              selectedCategory.value?.id ??
-              (validCategories.length == 1 ? validCategories.first.id : ''),
-          sessionId:
-              selectedSession.value?.id ??
-              (validSessions.length == 1 ? validSessions.first.id : ''),
-          answers: buildAnswersList(),
-          mypaymentRequestMethod: getPaymentMethod(
-            selectedPaymentProvider.value,
-          ),
-          mypaymentTransferRedirectUrl: getRedirectUrl(),
-        );
       }
       return null;
     }, [validCategories, validSessions]);
@@ -642,7 +634,7 @@ class _TicketEventContent extends HookConsumerWidget {
                           ?.copyWith(color: ColorConstants.onTertiary),
                     ),
                     Text(
-                      '${selectedCategory.value!.priceInEuros}€',
+                      '${totalCents / 100}€',
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         color: ColorConstants.main,
                         fontWeight: FontWeight.bold,
@@ -652,7 +644,7 @@ class _TicketEventContent extends HookConsumerWidget {
                 ),
                 const SizedBox(height: 16),
                 // Only show payment method if price > 0
-                if (selectedCategory.value!.priceInEuros > 0) ...[
+                if (totalCents > 0) ...[
                   Text(
                     l10n.ticketsPaymentMethod,
                     style: Theme.of(context).textTheme.labelLarge
@@ -664,193 +656,43 @@ class _TicketEventContent extends HookConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Expanded(
-                          child: InkWell(
-                            onTap: () =>
-                                selectedPaymentProvider.value = 'helloasso',
-                            borderRadius: BorderRadius.circular(12),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 16),
-                              decoration: BoxDecoration(
-                                color:
-                                    selectedPaymentProvider.value == 'helloasso'
-                                    ? ColorConstants.main.withValues(alpha: 0.1)
-                                    : ColorConstants.background2.withValues(
-                                        alpha: 0.05,
-                                      ),
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color:
-                                      selectedPaymentProvider.value ==
-                                          'helloasso'
-                                      ? ColorConstants.main
-                                      : ColorConstants.mainBorder.withValues(
-                                          alpha: 0.3,
-                                        ),
-                                ),
-                              ),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  SizedBox(
-                                    height: 28,
-                                    child: SvgPicture.asset(
-                                      'assets/images/helloasso.svg',
-                                      fit: BoxFit.contain,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 10),
-                                  Text(
-                                    'HelloAsso',
-                                    style: Theme.of(context).textTheme.bodySmall
-                                        ?.copyWith(
-                                          color:
-                                              selectedPaymentProvider.value ==
-                                                  'helloasso'
-                                              ? ColorConstants.main
-                                              : ColorConstants.tertiary,
-                                          fontWeight:
-                                              selectedPaymentProvider.value ==
-                                                  'helloasso'
-                                              ? FontWeight.w600
-                                              : FontWeight.normal,
-                                        ),
-                                  ),
-                                ],
-                              ),
+                          child: _PaymentMethodTile(
+                            name: 'HelloAsso',
+                            logo: SvgPicture.asset(
+                              'assets/images/helloasso.svg',
+                              fit: BoxFit.contain,
                             ),
+                            isSelected:
+                                paymentMethod == _PaymentMethod.helloAsso,
+                            isAvailable: availableMethods.contains(
+                              _PaymentMethod.helloAsso,
+                            ),
+                            error: helloAssoError,
+                            onTap: () => preferredMethod.value =
+                                _PaymentMethod.helloAsso,
                           ),
                         ),
                         const SizedBox(width: 12),
-                        Builder(
-                          builder: (context) {
-                            final canPayResult = canPayAsync.asData?.value;
-                            final canPayOk = canPayResult?.success ?? false;
-                            final balanceInCents =
-                                walletAsync.value?.balance ?? 0;
-                            final categoryPriceCents =
-                                selectedCategory.value?.price ?? 0;
-                            final hasInsufficientBalance =
-                                canPayOk && balanceInCents < categoryPriceCents;
-                            final isDisabled =
-                                !canPayOk || hasInsufficientBalance;
-                            final isSelected =
-                                selectedPaymentProvider.value == 'myempay';
-
-                            // Auto-switch to helloasso if myempay can't pay
-                            if (isDisabled && isSelected) {
-                              WidgetsBinding.instance.addPostFrameCallback((_) {
-                                selectedPaymentProvider.value = 'helloasso';
-                              });
-                            }
-
-                            String? disabledReason;
-                            if (!canPayOk && canPayResult?.error != null) {
-                              disabledReason = switch (canPayResult!.error!) {
-                                CanPayError.tosNotAccepted =>
-                                  l10n.paiementPleaseAcceptTOS,
-                                CanPayError.noDevice =>
-                                  l10n.paiementDeviceNotRegistered,
-                                CanPayError.deviceInactive =>
-                                  l10n.paiementDeviceNotActivated,
-                                CanPayError.deviceRevoked =>
-                                  l10n.paiementDeviceRevoked,
-                                CanPayError.insufficientBalance =>
-                                  l10n.paiementInsufficientFunds,
-                              };
-                            } else if (hasInsufficientBalance) {
-                              disabledReason = l10n.paiementInsufficientFunds;
-                            }
-
-                            return Expanded(
-                              child: InkWell(
-                                onTap: isDisabled
-                                    ? null
-                                    : () => selectedPaymentProvider.value =
-                                          'myempay',
-                                borderRadius: BorderRadius.circular(12),
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 16,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: isSelected
-                                        ? ColorConstants.main.withValues(
-                                            alpha: 0.1,
-                                          )
-                                        : isDisabled
-                                        ? ColorConstants.background2.withValues(
-                                            alpha: 0.02,
-                                          )
-                                        : ColorConstants.background2.withValues(
-                                            alpha: 0.05,
-                                          ),
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(
-                                      color: isSelected
-                                          ? ColorConstants.main
-                                          : isDisabled
-                                          ? ColorConstants.mainBorder
-                                                .withValues(alpha: 0.1)
-                                          : ColorConstants.mainBorder
-                                                .withValues(alpha: 0.3),
-                                    ),
-                                  ),
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      SizedBox(
-                                        height: 28,
-                                        child: Image.asset(
-                                          'assets/images/logo_prod.webp',
-                                          fit: BoxFit.contain,
-                                          color: isDisabled
-                                              ? ColorConstants.tertiary
-                                                    .withValues(alpha: 0.5)
-                                              : null,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 10),
-                                      Text(
-                                        'myempay',
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodySmall
-                                            ?.copyWith(
-                                              color: isSelected
-                                                  ? ColorConstants.main
-                                                  : isDisabled
-                                                  ? ColorConstants.tertiary
-                                                        .withValues(alpha: 0.5)
-                                                  : ColorConstants.tertiary,
-                                              fontWeight: isSelected
-                                                  ? FontWeight.w600
-                                                  : FontWeight.normal,
-                                            ),
-                                      ),
-                                      if (disabledReason != null)
-                                        Text(
-                                          disabledReason,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodySmall
-                                              ?.copyWith(
-                                                color: ColorConstants.error,
-                                                fontSize: 10,
-                                              ),
-                                          textAlign: TextAlign.center,
-                                        ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
+                        Expanded(
+                          child: _PaymentMethodTile(
+                            name: 'myempay',
+                            logo: Image.asset(
+                              'assets/images/logo_prod.webp',
+                              fit: BoxFit.contain,
+                            ),
+                            isSelected: paymentMethod == _PaymentMethod.myempay,
+                            isAvailable: availableMethods.contains(
+                              _PaymentMethod.myempay,
+                            ),
+                            error: myempayError,
+                            onTap: () =>
+                                preferredMethod.value = _PaymentMethod.myempay,
+                          ),
                         ),
                       ],
                     ),
                   ),
-                  if (selectedPaymentProvider.value == 'helloasso') ...[
+                  if (paymentMethod == _PaymentMethod.helloAsso) ...[
                     const SizedBox(height: 8),
                     Text(
                       l10n.ticketsHelloAssoPersonalLinkWarning,
@@ -875,12 +717,14 @@ class _TicketEventContent extends HookConsumerWidget {
                           (validSessions.isNotEmpty &&
                               selectedSession.value == null) ||
                           (selectedSession.value?.soldOut ?? false) ||
-                          !areAllRequiredQuestionsAnswered()
+                          !areAllRequiredQuestionsAnswered() ||
+                          hasUnreadableAnswer ||
+                          (totalCents > 0 && paymentMethod == null)
                       ? null
                       : () async {
                           final notifier = ref.read(checkoutProvider.notifier);
                           await notifier.createCheckout(
-                            checkout.value,
+                            buildCheckout(),
                             ticketEvent.id,
                           );
                         },
@@ -926,6 +770,88 @@ class _TicketEventContent extends HookConsumerWidget {
   }
 }
 
+enum _PaymentMethod { helloAsso, myempay }
+
+class _PaymentMethodTile extends StatelessWidget {
+  final String name;
+  final Widget logo;
+  final bool isSelected;
+  final bool isAvailable;
+
+  /// Why the method is not available, shown under its name.
+  final String? error;
+  final VoidCallback onTap;
+
+  const _PaymentMethodTile({
+    required this.name,
+    required this.logo,
+    required this.isSelected,
+    required this.isAvailable,
+    required this.error,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final error = this.error;
+    return InkWell(
+      onTap: isAvailable ? onTap : null,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? ColorConstants.main.withValues(alpha: 0.1)
+              : ColorConstants.background2.withValues(
+                  alpha: isAvailable ? 0.05 : 0.02,
+                ),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isSelected
+                ? ColorConstants.main
+                : ColorConstants.mainBorder.withValues(
+                    alpha: isAvailable ? 0.3 : 0.1,
+                  ),
+          ),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Opacity(
+              opacity: isAvailable ? 1 : 0.5,
+              child: SizedBox(height: 28, child: logo),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              name,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: isSelected
+                    ? ColorConstants.main
+                    : ColorConstants.tertiary.withValues(
+                        alpha: isAvailable ? 1 : 0.5,
+                      ),
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+              ),
+            ),
+            if (error != null)
+              Text(
+                error,
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: ColorConstants.error, fontSize: 10),
+                textAlign: TextAlign.center,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Stands for a number field holding something else, which is neither an answer
+/// nor the absence of one: the booking waits for it to be corrected.
+const Object _unreadableAnswer = Object();
+
 // Widget for displaying a question and its answer input field
 class _QuestionAnswerField extends StatelessWidget {
   final QuestionPublic question;
@@ -942,6 +868,7 @@ class _QuestionAnswerField extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final isRequired = question.required;
+    final price = question.price ?? 0;
     final hasError =
         isRequired &&
         (value == null || (value is String && value.trim().isEmpty));
@@ -949,12 +876,30 @@ class _QuestionAnswerField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          '${question.question}${isRequired ? ' *' : ''}',
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: hasError ? ColorConstants.error : ColorConstants.onTertiary,
-            fontWeight: isRequired ? FontWeight.w500 : FontWeight.normal,
-          ),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                '${question.question}${isRequired ? ' *' : ''}',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: hasError
+                      ? ColorConstants.error
+                      : ColorConstants.onTertiary,
+                  fontWeight: isRequired ? FontWeight.w500 : FontWeight.normal,
+                ),
+              ),
+            ),
+            if (price > 0) ...[
+              const SizedBox(width: 8),
+              Text(
+                '+ ${price / 100}€',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: ColorConstants.main,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ],
         ),
         const SizedBox(height: 8),
         _buildAnswerInput(context, l10n, isRequired),
@@ -1086,7 +1031,9 @@ class _QuestionAnswerField extends StatelessWidget {
             return null;
           },
           decoration: _answerDecoration(l10n.ticketsAnswerTypeNumber),
-          onChanged: (val) => onChanged(val.isEmpty ? null : num.tryParse(val)),
+          onChanged: (val) => onChanged(
+            val.isEmpty ? null : num.tryParse(val) ?? _unreadableAnswer,
+          ),
         );
 
       case AnswerType.text:

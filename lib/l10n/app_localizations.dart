@@ -9298,6 +9298,18 @@ abstract class AppLocalizations {
   /// **'Total'**
   String get ticketsTotal;
 
+  /// No description provided for @ticketsHelloAssoMinimum.
+  ///
+  /// In fr, this message translates to:
+  /// **'À partir de 1€'**
+  String get ticketsHelloAssoMinimum;
+
+  /// No description provided for @ticketsWalletUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Portefeuille indisponible'**
+  String get ticketsWalletUnavailable;
+
   /// No description provided for @ticketsPaymentMethod.
   ///
   /// In fr, this message translates to:
@@ -9375,6 +9387,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Le prix doit être 0€ ou supérieur à 1€'**
   String get ticketsMinPriceError;
+
+  /// No description provided for @ticketsCreateError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Erreur lors de la création de la billetterie'**
+  String get ticketsCreateError;
+
+  /// No description provided for @ticketsInvalidFields.
+  ///
+  /// In fr, this message translates to:
+  /// **'Certains champs sont invalides'**
+  String get ticketsInvalidFields;
 
   /// No description provided for @ticketsSessionSoldOut.
   ///

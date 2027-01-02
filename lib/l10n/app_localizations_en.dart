@@ -4689,7 +4689,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ticketsStartDateLabel => 'Ticket opening date *';
 
   @override
-  String get ticketsEndDateLabel => 'Ticketing closing date (optional)';
+  String get ticketsEndDateLabel => 'Ticketing closing date';
 
   @override
   String get ticketsTitleRequired => 'Title is required';
@@ -4793,6 +4793,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ticketsTotal => 'Total';
 
   @override
+  String get ticketsHelloAssoMinimum => 'From 1€';
+
+  @override
+  String get ticketsWalletUnavailable => 'Wallet unavailable';
+
+  @override
   String get ticketsPaymentMethod => 'Payment method';
 
   @override
@@ -4834,6 +4840,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ticketsMinPriceError => 'Price must be 0€ or greater than 1€';
+
+  @override
+  String get ticketsCreateError => 'Error while creating the ticketing';
+
+  @override
+  String get ticketsInvalidFields => 'Some fields are invalid';
 
   @override
   String get ticketsSessionSoldOut => 'This session is sold out';

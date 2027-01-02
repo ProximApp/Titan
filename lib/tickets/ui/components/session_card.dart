@@ -3,6 +3,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:titan/tools/ui/heroicons.dart';
 import 'package:titan/l10n/app_localizations.dart';
 import 'package:titan/generated/openapi.swagger.dart';
+import 'package:titan/tickets/tools/names.dart';
 import 'package:titan/tools/constants.dart';
 import 'package:titan/tools/functions.dart';
 import 'package:titan/tools/ui/widgets/date_entry.dart';
@@ -78,6 +79,8 @@ class SessionCard extends HookWidget {
                           TextEntry(
                             label: l10n.ticketsSessionLabelNumbered(i + 1),
                             controller: entries.value[i]['label']!,
+                            noValueError: l10n.othersNoValue,
+                            validator: (value) => blankNameError(l10n, value),
                             textCapitalization: TextCapitalization.sentences,
                             onChanged: (_) => notify(),
                           ),
@@ -107,6 +110,7 @@ class SessionCard extends HookWidget {
                                   controller: entries.value[i]['quota']!,
                                   keyboardType: TextInputType.number,
                                   isInt: true,
+                                  canBeEmpty: true,
                                   onChanged: (_) => notify(),
                                 ),
                               ),

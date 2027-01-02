@@ -4852,6 +4852,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ticketsTotal => 'Total';
 
   @override
+  String get ticketsHelloAssoMinimum => 'À partir de 1€';
+
+  @override
+  String get ticketsWalletUnavailable => 'Portefeuille indisponible';
+
+  @override
   String get ticketsPaymentMethod => 'Moyen de paiement';
 
   @override
@@ -4894,6 +4900,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get ticketsMinPriceError => 'Le prix doit être 0€ ou supérieur à 1€';
+
+  @override
+  String get ticketsCreateError =>
+      'Erreur lors de la création de la billetterie';
+
+  @override
+  String get ticketsInvalidFields => 'Certains champs sont invalides';
 
   @override
   String get ticketsSessionSoldOut => 'Cette session est complète';

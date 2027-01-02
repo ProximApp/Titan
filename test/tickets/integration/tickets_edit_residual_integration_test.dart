@@ -199,9 +199,7 @@ void main() {
     await scaffold.drainToast(tester);
   });
 
-  testWidgets('saving an unparseable quota reports the parse error', (
-    tester,
-  ) async {
+  testWidgets('saving an unparseable quota marks its field', (tester) async {
     await pumpEdit(
       scaffold,
       tester,
@@ -215,8 +213,8 @@ void main() {
     await tester.tap(find.text('Save changes'));
     await settle(tester, frames: 10);
 
-    // The catch-all wraps the FormatException in the generic error toast.
-    expect(find.textContaining('An error occurred'), findsOneWidget);
+    expect(find.text('Some fields are invalid'), findsOneWidget);
+    expect(find.text('Invalid number'), findsOneWidget);
     verifyNever(
       () => scaffold.repository.ticketsAdminEventsEventIdPatch(
         eventId: any(named: 'eventId'),
@@ -432,9 +430,9 @@ void main() {
       findsOneWidget,
     );
 
-    // Submitting the name with no date returns before the parse: no POST, and
-    // no error toast — the round-trip never has an unparseable string to fail
-    // on, which is why the toast below the modal cannot be reached.
+    // Submitting the name with no date is refused in the sheet, before the
+    // parse: no POST, and no error toast — the round-trip never has an
+    // unparseable string to fail on.
     await tester.enterText(
       find.descendant(of: modal, matching: find.byType(TextFormField)).first,
       'Sunday',
@@ -442,6 +440,7 @@ void main() {
     await tester.tap(find.text('Add session').last);
     await pumpFrames(tester, 12);
 
+    expect(find.text('Date required'), findsOneWidget);
     verifyNever(
       () => scaffold.repository.ticketsAdminEventsEventIdSessionsPost(
         eventId: any(named: 'eventId'),
@@ -516,7 +515,7 @@ void main() {
     );
 
     expect(rowFor('Ticket opening date *').subtitle, '10/01/2026 18:00');
-    expect(rowFor('Ticketing closing date (optional)').subtitle, 'Not set');
+    expect(rowFor('Ticketing closing date (Optional)').subtitle, 'Not set');
     // The label renders once, on the closing row.
     expect(find.text('Not set'), findsOneWidget);
   });

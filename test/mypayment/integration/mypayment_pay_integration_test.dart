@@ -515,6 +515,28 @@ void main() {
     await scaffold.unmountApp(tester);
   });
 
+  testWidgets('the whole balance can be paid', (tester) async {
+    // 1.10 * 100 is 110.00000000000001, which used to read as above 110.
+    stubPayFlow(balance: 110);
+    final auth = FakeLocalAuth(true);
+    stubLocalAuth(auth);
+    final container = boot(tester);
+
+    await openPaySheet(tester, container);
+
+    for (final key in ['1', ',', '1']) {
+      await tester.tap(find.text(key).last, warnIfMissed: false);
+      await tester.pump();
+    }
+    await tester.tap(find.byType(ConfirmButton), warnIfMissed: false);
+    await settle(tester, frames: 20);
+
+    expect(auth.authenticateCalls, 1);
+    expect(find.byType(QrCode), findsOneWidget);
+
+    await scaffold.unmountApp(tester);
+  });
+
   testWidgets('closing the QR sheet clears the amount', (tester) async {
     stubPayFlow(balance: 5000);
     final auth = FakeLocalAuth(true);

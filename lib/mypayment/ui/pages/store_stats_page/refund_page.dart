@@ -8,6 +8,7 @@ import 'package:titan/mypayment/providers/selected_store_history.dart';
 import 'package:titan/mypayment/providers/transaction_provider.dart';
 import 'package:titan/mypayment/ui/components/digit_fade_in_animation.dart';
 import 'package:titan/mypayment/ui/components/keyboard.dart';
+import 'package:titan/tools/amount.dart';
 import 'package:titan/tools/functions.dart';
 import 'package:titan/tools/providers/locale_notifier.dart';
 import 'package:titan/tools/ui/builders/waiting_button.dart';
@@ -28,9 +29,9 @@ class ReFundPage extends ConsumerWidget {
       symbol: "ʍ",
     );
 
+    final refundCents = parseEurosToCents(refundAmount);
     final isValid =
-        double.tryParse(refundAmount.replaceAll(",", ".")) != null &&
-        double.parse(refundAmount.replaceAll(",", ".")) <= history.total / 100;
+        refundCents != null && refundCents > 0 && refundCents <= history.total;
 
     void displayToastWithContext(TypeMsg type, String msg) {
       displayToast(context, type, msg);
@@ -145,13 +146,7 @@ class ReFundPage extends ConsumerWidget {
                       }
                       final value = await transactionNotifier.refundTransaction(
                         history.id,
-                        RefundInfo(
-                          completeRefund: false,
-                          amount:
-                              (double.parse(refundAmount.replaceAll(",", ".")) *
-                                  100) ~/
-                              1,
-                        ),
+                        RefundInfo(completeRefund: false, amount: refundCents),
                       );
                       value.when(
                         data: (value) {

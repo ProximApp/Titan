@@ -85,6 +85,8 @@ class TextEntry extends StatelessWidget {
         enabledBorder: UnderlineInputBorder(
           borderSide: BorderSide(color: enabledColor),
         ),
+        // Narrow fields, such as prices, would cut the message.
+        errorMaxLines: 5,
         errorBorder: UnderlineInputBorder(
           borderSide: BorderSide(color: errorColor, width: 2.0),
         ),

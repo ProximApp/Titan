@@ -91,4 +91,28 @@ void main() {
       await settle(tester, frames: 4);
     },
   );
+
+  testWidgets('a disabled entry never blocks the form', (tester) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    final formKey = GlobalKey<FormState>();
+
+    Future<void> pump({required bool enabled}) => pumpWidgetAt(
+      tester,
+      Form(
+        key: formKey,
+        child: TextEntry(
+          label: 'Amount',
+          controller: controller,
+          enabled: enabled,
+          isInt: true,
+        ),
+      ),
+    );
+
+    await pump(enabled: true);
+    expect(formKey.currentState!.validate(), isFalse);
+    await pump(enabled: false);
+    expect(formKey.currentState!.validate(), isTrue);
+  });
 }

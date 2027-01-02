@@ -217,6 +217,54 @@ void main() {
     await drainToast(tester);
   });
 
+  testWidgets('refunding everything sends the exact cents', (tester) async {
+    // 1.15 * 100 is 114.99999999999999: truncated, it refunded 1.14.
+    stubRefund(scaffold, storeHistory: [refundableTransaction(total: 115)]);
+    await openStoreStats(tester);
+    await tester.tap(find.byType(TransactionCard).first);
+    await settle(tester, frames: 30);
+
+    for (final key in ['1', ',', '1', '5']) {
+      await tester.tap(find.widgetWithText(InkWell, key).first);
+      await settle(tester, frames: 4);
+    }
+    await tester.tap(find.widgetWithText(WaitingButton, 'Refund'));
+    await settle(tester, frames: 40);
+
+    final captured =
+        verify(
+              () => scaffold.repository
+                  .mypaymentTransactionsTransactionIdRefundPost(
+                    transactionId: 'h-1',
+                    body: captureAny(named: 'body'),
+                  ),
+            ).captured.single
+            as RefundInfo;
+    expect(captured.amount, 115);
+    await drainToast(tester);
+  });
+
+  testWidgets('a refund of zero is refused', (tester) async {
+    stubRefund(scaffold, storeHistory: [refundableTransaction(total: 5000)]);
+    await openStoreStats(tester);
+    await tester.tap(find.byType(TransactionCard).first);
+    await settle(tester, frames: 30);
+
+    await tester.tap(find.widgetWithText(InkWell, '0').first);
+    await settle(tester, frames: 4);
+    await tester.tap(find.widgetWithText(WaitingButton, 'Refund'));
+    await settle(tester, frames: 20);
+
+    expect(find.text('Please enter a valid amount'), findsOneWidget);
+    verifyNever(
+      () => scaffold.repository.mypaymentTransactionsTransactionIdRefundPost(
+        transactionId: any(named: 'transactionId'),
+        body: any(named: 'body'),
+      ),
+    );
+    await drainToast(tester);
+  });
+
   testWidgets('an amount above the maximum is refused', (tester) async {
     stubRefund(scaffold, storeHistory: [refundableTransaction(total: 5000)]);
     await openStoreStats(tester);

@@ -216,7 +216,7 @@ void main() {
     // picker.
     for (final row in [
       'Ticket opening date *',
-      'Ticketing closing date (optional)',
+      'Ticketing closing date (Optional)',
     ]) {
       await scrollTo(tester, find.text(row));
       await tester.tap(find.text(row));
@@ -257,17 +257,23 @@ void main() {
 
       // Stage one edit on every editable row plus the header fields.
       await tester.enterText(find.byType(TextFormField).first, 'Gala renamed');
-      await tester.enterText(fieldOf(find.text('Quota')), '150'); // places
+      await tester.enterText(
+        fieldOf(find.text('Quota (Optional)')),
+        '150',
+      ); // places
       await scrollTo(tester, find.text('Normal'));
       await tester.enterText(fieldOf(find.text('Normal')), 'VIP');
       await tester.enterText(fieldOf(find.text('10.0')), '7'); // category price
-      await tester.enterText(fieldOf(find.text('Quota (Optional)')), '25');
+      await tester.enterText(
+        fieldOf(find.text('Quota (Optional)').at(1)),
+        '25',
+      );
       await tester.tap(find.byType(Switch).at(1)); // category deactivated
       await pumpFrames(tester, 4);
       await scrollTo(tester, find.text('Saturday'));
       await tester.enterText(fieldOf(find.text('Saturday')), 'Saturday night');
       await tester.enterText(
-        fieldOf(find.text('Quota (Optional)').at(1)),
+        fieldOf(find.text('Quota (Optional)').at(2)),
         '60',
       );
       await tester.tap(find.byType(Switch).at(2)); // session deactivated
@@ -485,19 +491,17 @@ void main() {
       await tester.tap(find.text('Add category').last);
       await pumpFrames(tester, 16);
 
-      expect(find.text('Price must be 0€ or greater than 1€'), findsOneWidget);
+      expect(find.text('Invalid number'), findsOneWidget);
       verifyNever(
         () => scaffold.repository.ticketsAdminEventsEventIdCategoriesPost(
           eventId: any(named: 'eventId'),
           body: any(named: 'body'),
         ),
       );
-      await scaffold.drainToast(tester);
 
-      // A valid price plus a typed quota round-trips through the POST.
-      await tester.tap(find.text('Add category'));
-      await pumpFrames(tester, 14);
-      await tester.enterText(modalFields.first, 'Gold');
+      // The sheet stays open on what was typed. A valid price plus a typed
+      // quota round-trips through the POST.
+      expect(find.text('Gold'), findsOneWidget);
       await tester.enterText(modalFields.at(1), '25');
       await tester.enterText(modalFields.at(2), '10');
       await tester.tap(find.text('Add category').last);

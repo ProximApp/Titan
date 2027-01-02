@@ -13,12 +13,15 @@ import 'package:titan/tickets/adapters/ticket_event.dart';
 import 'package:titan/tickets/providers/selected_ticket_event_provider.dart';
 import 'package:titan/tickets/providers/ticket_event_list_provider.dart';
 import 'package:titan/tickets/providers/ticket_event_provider.dart';
+import 'package:titan/tickets/tools/names.dart';
+import 'package:titan/tickets/tools/prices.dart';
 import 'package:titan/tickets/ui/components/edit_ticket_event_helpers.dart';
 import 'package:titan/tickets/ui/components/read_only_banner.dart';
 import 'package:titan/tickets/ui/components/stats_card.dart';
 import 'package:titan/tickets/ui/components/switch_row.dart';
 import 'package:titan/tickets/ui/components/ticket_event_status_chip.dart';
 import 'package:titan/tickets/ui/tickets_module.dart';
+import 'package:titan/tools/amount.dart';
 import 'package:titan/tools/constants.dart';
 import 'package:titan/tools/functions.dart';
 import 'package:titan/tools/ui/styleguide/bottom_modal_template.dart';
@@ -90,6 +93,8 @@ class _EditTicketEventForm extends HookConsumerWidget {
         ticketEvent.ticketsSold + ticketEvent.ticketsInCheckout;
     final canDeleteEvent = soldOrPending == 0;
 
+    final formKey = useMemoized(GlobalKey<FormState>.new);
+
     // Controllers pour les champs principaux
     final titleController = useTextEditingController(text: ticketEvent.name);
     final placesController = useTextEditingController(
@@ -158,28 +163,32 @@ class _EditTicketEventForm extends HookConsumerWidget {
 
       final DateTime openDatetime;
       DateTime? closeDatetime;
-      final int quota;
       try {
         openDatetime = dateFormatter.parse(startDateController.text);
         if (endDateController.text.trim().isNotEmpty) {
           closeDatetime = dateFormatter.parse(endDateController.text);
         }
-        quota = placesController.text.trim().isEmpty
-            ? 0
-            : int.parse(placesController.text);
       } catch (e) {
         displayToast(context, TypeMsg.error, "${l10n.othersError}: $e");
         return;
       }
+      if (!formKey.currentState!.validate()) {
+        displayToast(context, TypeMsg.error, l10n.ticketsInvalidFields);
+        return;
+      }
+      // The form only lets an empty quota or a number through.
+      final quota = int.tryParse(placesController.text);
 
       final success = await ticketEventNotifier.editTicketEvent(
-        ticketEvent.copyWith(
-          name: titleController.text.trim(),
-          quota: quota,
-          openDatetime: openDatetime,
-          closeDatetime: closeDatetime,
-          disabled: disabled.value,
-        ),
+        ticketEvent
+            .copyWith(
+              name: titleController.text.trim(),
+              openDatetime: openDatetime,
+              closeDatetime: closeDatetime,
+              disabled: disabled.value,
+            )
+            // Unlike copyWith, this one can empty the quota.
+            .copyWithWrapped(quota: Wrapped.value(quota)),
       );
       if (!context.mounted) return;
       if (!success) {
@@ -291,128 +300,133 @@ class _EditTicketEventForm extends HookConsumerWidget {
     final scrollController = useScrollController();
 
     return TicketTemplate(
-      child: ScrollToHideNavbar(
-        controller: scrollController,
-        child: SingleChildScrollView(
+      child: Form(
+        key: formKey,
+        child: ScrollToHideNavbar(
           controller: scrollController,
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.ticketsEditTitle,
-                          style: const TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                            color: ColorConstants.title,
+          child: SingleChildScrollView(
+            controller: scrollController,
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.ticketsEditTitle,
+                            style: const TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                              color: ColorConstants.title,
+                            ),
                           ),
-                        ),
-                        Text(
-                          ticketEvent.name,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            color: ColorConstants.onTertiary,
+                          Text(
+                            ticketEvent.name,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              color: ColorConstants.onTertiary,
+                            ),
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  TicketEventStatusChip(status: ticketEvent.status),
-                ],
-              ),
-              const SizedBox(height: 16),
-              // Same card as the results page, so both screens report the sales
-              // the same way.
-              StatsCard(
-                ticketsSold: ticketEvent.ticketsSold,
-                ticketsInCheckout: ticketEvent.ticketsInCheckout,
-                quota: ticketEvent.quota,
-              ),
-              const SizedBox(height: 24),
-              TextEntry(
-                maxLines: 1,
-                label: l10n.ticketsTitleLabel,
-                controller: titleController,
-                onChanged: (_) {},
-              ),
-              const SizedBox(height: 16),
-              TextEntry(
-                maxLines: 1,
-                label: l10n.ticketsPlacesLabel,
-                controller: placesController,
-                keyboardType: TextInputType.number,
-                onChanged: (_) {},
-              ),
-              const SizedBox(height: 24),
-              DateEntry(
-                title: l10n.ticketsStartDateLabel,
-                subtitle: startDate.isEmpty
-                    ? l10n.ticketsDateNotSet
-                    : startDate,
-                onTap: () => pickDate(startDateController),
-              ),
-              DateEntry(
-                title: l10n.ticketsEndDateLabel,
-                subtitle: endDate.isEmpty ? l10n.ticketsDateNotSet : endDate,
-                onTap: () => pickDate(endDateController),
-              ),
-              const SizedBox(height: 8),
-              SwitchRow(
-                title: disabled.value
-                    ? l10n.ticketsEventDeactivated
-                    : l10n.ticketsEventActivated,
-                subtitle: l10n.ticketsCloseEventHint,
-                value: !disabled.value,
-                onChanged: (value) => disabled.value = !value,
-              ),
-              const SizedBox(height: 16),
-              _EditCategoriesSection(
-                key: ValueKey('categories:$categoryIds'),
-                event: ticketEvent,
-                categories: categories.value,
-                onChanged: (value) => categories.value = value,
-              ),
-              const SizedBox(height: 16),
-              _EditSessionsSection(
-                key: ValueKey('sessions:$sessionIds'),
-                event: ticketEvent,
-                sessions: sessions.value,
-                onChanged: (value) => sessions.value = value,
-              ),
-              const SizedBox(height: 16),
-              _EditQuestionsSection(
-                key: ValueKey('questions:$questionIds'),
-                event: ticketEvent,
-                questions: questions.value,
-                locked: !canDeleteEvent,
-                onChanged: (value) => questions.value = value,
-              ),
-              const SizedBox(height: 24),
-              Button(text: l10n.ticketsSaveChanges, onPressed: save),
-              const SizedBox(height: 24),
-              Button.danger(
-                text: l10n.ticketsCancelEvent,
-                onPressed: cancelEvent,
-              ),
-              const SizedBox(height: 12),
-              if (!canDeleteEvent)
-                ReadOnlyBanner(message: l10n.ticketsCannotDeleteDueSales),
-              Button.danger(
-                text: l10n.ticketsDeleteEvent,
-                disabled: !canDeleteEvent,
-                onPressed: deleteEvent,
-              ),
-              const SizedBox(height: 80),
-            ],
+                    const SizedBox(width: 12),
+                    TicketEventStatusChip(status: ticketEvent.status),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                // Same card as the results page, so both screens report the sales
+                // the same way.
+                StatsCard(
+                  ticketsSold: ticketEvent.ticketsSold,
+                  ticketsInCheckout: ticketEvent.ticketsInCheckout,
+                  quota: ticketEvent.quota,
+                ),
+                const SizedBox(height: 24),
+                TextEntry(
+                  maxLines: 1,
+                  label: l10n.ticketsTitleLabel,
+                  controller: titleController,
+                  onChanged: (_) {},
+                ),
+                const SizedBox(height: 16),
+                TextEntry(
+                  maxLines: 1,
+                  label: l10n.ticketsPlacesLabel,
+                  controller: placesController,
+                  keyboardType: TextInputType.number,
+                  canBeEmpty: true,
+                  isInt: true,
+                  onChanged: (_) {},
+                ),
+                const SizedBox(height: 24),
+                DateEntry(
+                  title: l10n.ticketsStartDateLabel,
+                  subtitle: startDate.isEmpty
+                      ? l10n.ticketsDateNotSet
+                      : startDate,
+                  onTap: () => pickDate(startDateController),
+                ),
+                DateEntry(
+                  title: l10n.globalOptionnal(l10n.ticketsEndDateLabel),
+                  subtitle: endDate.isEmpty ? l10n.ticketsDateNotSet : endDate,
+                  onTap: () => pickDate(endDateController),
+                ),
+                const SizedBox(height: 8),
+                SwitchRow(
+                  title: disabled.value
+                      ? l10n.ticketsEventDeactivated
+                      : l10n.ticketsEventActivated,
+                  subtitle: l10n.ticketsCloseEventHint,
+                  value: !disabled.value,
+                  onChanged: (value) => disabled.value = !value,
+                ),
+                const SizedBox(height: 16),
+                _EditCategoriesSection(
+                  key: ValueKey('categories:$categoryIds'),
+                  event: ticketEvent,
+                  categories: categories.value,
+                  onChanged: (value) => categories.value = value,
+                ),
+                const SizedBox(height: 16),
+                _EditSessionsSection(
+                  key: ValueKey('sessions:$sessionIds'),
+                  event: ticketEvent,
+                  sessions: sessions.value,
+                  onChanged: (value) => sessions.value = value,
+                ),
+                const SizedBox(height: 16),
+                _EditQuestionsSection(
+                  key: ValueKey('questions:$questionIds'),
+                  event: ticketEvent,
+                  questions: questions.value,
+                  locked: !canDeleteEvent,
+                  onChanged: (value) => questions.value = value,
+                ),
+                const SizedBox(height: 24),
+                Button(text: l10n.ticketsSaveChanges, onPressed: save),
+                const SizedBox(height: 24),
+                Button.danger(
+                  text: l10n.ticketsCancelEvent,
+                  onPressed: cancelEvent,
+                ),
+                const SizedBox(height: 12),
+                if (!canDeleteEvent)
+                  ReadOnlyBanner(message: l10n.ticketsCannotDeleteDueSales),
+                Button.danger(
+                  text: l10n.ticketsDeleteEvent,
+                  disabled: !canDeleteEvent,
+                  onPressed: deleteEvent,
+                ),
+                const SizedBox(height: 80),
+              ],
+            ),
           ),
         ),
       ),
@@ -452,22 +466,14 @@ class _EditCategoriesSection extends ConsumerWidget {
         ),
       );
       final submitted = result;
-      if (submitted == null || submitted.name.isEmpty || !context.mounted) {
-        return;
-      }
-
-      final priceInEuros = int.tryParse(submitted.priceText) ?? 0;
-      if (priceInEuros < 0) {
-        displayToast(context, TypeMsg.error, l10n.ticketsMinPriceError);
-        return;
-      }
+      if (submitted == null || !context.mounted) return;
 
       final created = await ticketEventNotifier.createCategory(
         event,
         CategoryCreate(
           name: submitted.name,
-          price: priceInEuros * 100,
-          quota: int.tryParse(submitted.quotaText),
+          price: submitted.price,
+          quota: submitted.quota,
           requiredMembership: null,
         ),
       );
@@ -564,6 +570,8 @@ class _CategoryRow extends HookWidget {
                 child: TextEntry(
                   label: l10n.ticketsTariffLabel(index + 1),
                   controller: nameController,
+                  noValueError: l10n.othersNoValue,
+                  validator: (value) => blankNameError(l10n, value),
                   enabled: !locked,
                   onChanged: (value) =>
                       onChanged(category.copyWith(name: value)),
@@ -575,12 +583,18 @@ class _CategoryRow extends HookWidget {
                 child: TextEntry(
                   label: l10n.ticketsPriceLabel,
                   controller: priceController,
-                  keyboardType: TextInputType.number,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  noValueError: l10n.othersNoValue,
                   enabled: !locked,
+                  validator: (value) => categoryPriceError(l10n, value),
                   onChanged: (value) {
-                    final euros =
-                        double.tryParse(value) ?? category.priceInEuros;
-                    onChanged(category.copyWith(price: (euros * 100).round()));
+                    // An unreadable price is not staged: the form refuses to
+                    // save until it is corrected.
+                    final price = parseEurosToCents(value);
+                    if (price == null) return;
+                    onChanged(category.copyWith(price: price));
                   },
                 ),
               ),
@@ -602,10 +616,13 @@ class _CategoryRow extends HookWidget {
             controller: quotaController,
             keyboardType: TextInputType.number,
             canBeEmpty: true,
+            isInt: true,
             enabled: !locked,
             onChanged: (value) => onChanged(
-              category.copyWith(
-                quota: value.isEmpty ? null : int.tryParse(value),
+              category.copyWithWrapped(
+                quota: Wrapped.value(
+                  value.isEmpty ? null : int.tryParse(value) ?? category.quota,
+                ),
               ),
             ),
           ),
@@ -633,13 +650,15 @@ class _CategoryRow extends HookWidget {
 class _CategoryFormResult {
   const _CategoryFormResult({
     required this.name,
-    required this.priceText,
-    required this.quotaText,
+    required this.price,
+    required this.quota,
   });
 
   final String name;
-  final String priceText;
-  final String quotaText;
+
+  /// In cents.
+  final int price;
+  final int? quota;
 }
 
 class _AddCategoryModal extends HookWidget {
@@ -651,50 +670,62 @@ class _AddCategoryModal extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final formKey = useMemoized(GlobalKey<FormState>.new);
     final nameController = useTextEditingController();
     final priceController = useTextEditingController(text: '0');
     final quotaController = useTextEditingController();
 
     return BottomModalTemplate(
       title: l10n.ticketsAddCategory,
-      child: Column(
-        children: [
-          TextEntry(
-            maxLines: 1,
-            label: l10n.ticketsTariffLabel(tariffIndex),
-            controller: nameController,
-            onChanged: (_) {},
-          ),
-          const SizedBox(height: 8),
-          TextEntry(
-            label: l10n.ticketsPriceLabel,
-            controller: priceController,
-            keyboardType: TextInputType.number,
-            onChanged: (_) {},
-          ),
-          const SizedBox(height: 8),
-          TextEntry(
-            label: l10n.ticketsQuotaLabel,
-            controller: quotaController,
-            keyboardType: TextInputType.number,
-            canBeEmpty: true,
-            onChanged: (_) {},
-          ),
-          const SizedBox(height: 24),
-          Button(
-            text: l10n.ticketsAddCategory,
-            onPressed: () {
-              Navigator.of(context).pop();
-              onSubmit(
-                _CategoryFormResult(
-                  name: nameController.text.trim(),
-                  priceText: priceController.text,
-                  quotaText: quotaController.text,
-                ),
-              );
-            },
-          ),
-        ],
+      child: Form(
+        key: formKey,
+        child: Column(
+          children: [
+            TextEntry(
+              maxLines: 1,
+              label: l10n.ticketsTariffLabel(tariffIndex),
+              controller: nameController,
+              noValueError: l10n.othersNoValue,
+              validator: (value) => blankNameError(l10n, value),
+              onChanged: (_) {},
+            ),
+            const SizedBox(height: 8),
+            TextEntry(
+              label: l10n.ticketsPriceLabel,
+              controller: priceController,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              noValueError: l10n.othersNoValue,
+              validator: (value) => categoryPriceError(l10n, value),
+              onChanged: (_) {},
+            ),
+            const SizedBox(height: 8),
+            TextEntry(
+              label: l10n.ticketsQuotaLabel,
+              controller: quotaController,
+              keyboardType: TextInputType.number,
+              canBeEmpty: true,
+              isInt: true,
+              onChanged: (_) {},
+            ),
+            const SizedBox(height: 24),
+            Button(
+              text: l10n.ticketsAddCategory,
+              onPressed: () {
+                if (!formKey.currentState!.validate()) return;
+                Navigator.of(context).pop();
+                onSubmit(
+                  _CategoryFormResult(
+                    name: nameController.text.trim(),
+                    price: parseEurosToCents(priceController.text)!,
+                    quota: int.tryParse(quotaController.text),
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -732,7 +763,6 @@ class _EditSessionsSection extends ConsumerWidget {
       );
       final submitted = result;
       if (submitted == null || !context.mounted) return;
-      if (submitted.name.isEmpty || submitted.dateText.isEmpty) return;
 
       final DateTime startDatetime;
       try {
@@ -749,7 +779,7 @@ class _EditSessionsSection extends ConsumerWidget {
         SessionCreate(
           name: submitted.name,
           startDatetime: startDatetime,
-          quota: int.tryParse(submitted.quotaText),
+          quota: submitted.quota,
         ),
       );
       if (!context.mounted) return;
@@ -847,6 +877,8 @@ class _SessionRow extends HookWidget {
                 child: TextEntry(
                   label: l10n.ticketsSessionLabelNumbered(index + 1),
                   controller: nameController,
+                  noValueError: l10n.othersNoValue,
+                  validator: (value) => blankNameError(l10n, value),
                   enabled: !locked,
                   onChanged: (value) =>
                       onChanged(session.copyWith(name: value)),
@@ -893,10 +925,13 @@ class _SessionRow extends HookWidget {
             controller: quotaController,
             keyboardType: TextInputType.number,
             canBeEmpty: true,
+            isInt: true,
             enabled: !locked,
             onChanged: (value) => onChanged(
-              session.copyWith(
-                quota: value.isEmpty ? null : int.tryParse(value),
+              session.copyWithWrapped(
+                quota: Wrapped.value(
+                  value.isEmpty ? null : int.tryParse(value) ?? session.quota,
+                ),
               ),
             ),
           ),
@@ -924,12 +959,12 @@ class _SessionFormResult {
   const _SessionFormResult({
     required this.name,
     required this.dateText,
-    required this.quotaText,
+    required this.quota,
   });
 
   final String name;
   final String dateText;
-  final String quotaText;
+  final int? quota;
 }
 
 class _AddSessionModal extends HookWidget {
@@ -941,50 +976,73 @@ class _AddSessionModal extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final formKey = useMemoized(GlobalKey<FormState>.new);
     final nameController = useTextEditingController();
     final dateController = useTextEditingController();
     final quotaController = useTextEditingController();
     final date = useValueListenable(dateController).text;
+    // The date row is not a form field, so its error is tracked here.
+    final submitted = useState(false);
 
     return BottomModalTemplate(
       title: l10n.ticketsAddSession,
-      child: Column(
-        children: [
-          TextEntry(
-            maxLines: 1,
-            label: l10n.ticketsSessionLabelNumbered(sessionIndex),
-            controller: nameController,
-            onChanged: (_) {},
-          ),
-          const SizedBox(height: 8),
-          DateEntry(
-            title: l10n.ticketsDateLabel,
-            subtitle: date.isEmpty ? l10n.ticketsDateNotSet : date,
-            onTap: () => getFullDate(context, dateController),
-          ),
-          const SizedBox(height: 8),
-          TextEntry(
-            label: l10n.ticketsQuotaLabel,
-            controller: quotaController,
-            keyboardType: TextInputType.number,
-            canBeEmpty: true,
-            onChanged: (_) {},
-          ),
-          const SizedBox(height: 24),
-          Button(
-            text: l10n.ticketsAddSession,
-            onPressed: () {
-              Navigator.of(context).pop();
-              onSubmit(
-                _SessionFormResult(
-                  name: nameController.text.trim(),
-                  dateText: dateController.text,
-                  quotaText: quotaController.text,
+      child: Form(
+        key: formKey,
+        child: Column(
+          children: [
+            TextEntry(
+              maxLines: 1,
+              label: l10n.ticketsSessionLabelNumbered(sessionIndex),
+              controller: nameController,
+              noValueError: l10n.othersNoValue,
+              validator: (value) => blankNameError(l10n, value),
+              onChanged: (_) {},
+            ),
+            const SizedBox(height: 8),
+            DateEntry(
+              title: l10n.ticketsDateLabel,
+              subtitle: date.isEmpty ? l10n.ticketsDateNotSet : date,
+              onTap: () => getFullDate(context, dateController),
+            ),
+            if (submitted.value && date.isEmpty)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  l10n.toolDateRequired,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: ColorConstants.error,
+                  ),
                 ),
-              );
-            },
-          ),
-        ],
+              ),
+            const SizedBox(height: 8),
+            TextEntry(
+              label: l10n.ticketsQuotaLabel,
+              controller: quotaController,
+              keyboardType: TextInputType.number,
+              canBeEmpty: true,
+              isInt: true,
+              onChanged: (_) {},
+            ),
+            const SizedBox(height: 24),
+            Button(
+              text: l10n.ticketsAddSession,
+              onPressed: () {
+                submitted.value = true;
+                final fieldsAreValid = formKey.currentState!.validate();
+                if (!fieldsAreValid || dateController.text.isEmpty) return;
+                Navigator.of(context).pop();
+                onSubmit(
+                  _SessionFormResult(
+                    name: nameController.text.trim(),
+                    dateText: dateController.text,
+                    quota: int.tryParse(quotaController.text),
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1024,17 +1082,14 @@ class _EditQuestionsSection extends ConsumerWidget {
         ),
       );
       final submitted = result;
-      if (submitted == null || submitted.text.isEmpty || !context.mounted) {
-        return;
-      }
+      if (submitted == null || !context.mounted) return;
 
-      final priceInEuros = int.tryParse(submitted.priceText);
       final created = await ticketEventNotifier.createQuestion(
         event,
         QuestionCreate(
           question: submitted.text,
           answerType: submitted.answerType,
-          price: priceInEuros == null ? null : priceInEuros * 100,
+          price: submitted.price,
           required: submitted.required,
         ),
       );
@@ -1147,6 +1202,8 @@ class _QuestionRow extends HookWidget {
                       maxLines: 1,
                       label: l10n.ticketsQuestionLabel(index + 1),
                       controller: textController,
+                      noValueError: l10n.othersNoValue,
+                      validator: (value) => blankNameError(l10n, value),
                       enabled: !locked,
                       onChanged: (value) =>
                           onChanged(question.copyWith(question: value)),
@@ -1197,15 +1254,17 @@ class _QuestionRow extends HookWidget {
                     child: TextEntry(
                       label: l10n.ticketsPriceLabel,
                       controller: priceController,
-                      keyboardType: TextInputType.number,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
                       canBeEmpty: true,
                       enabled: !locked,
+                      validator: (value) => questionPriceError(l10n, value),
                       onChanged: (value) {
-                        final euros = int.tryParse(value);
+                        final price = parseEurosToCents(value);
+                        if (price == null && value.isNotEmpty) return;
                         onChanged(
-                          question.copyWith(
-                            price: euros == null ? null : euros * 100,
-                          ),
+                          question.copyWithWrapped(price: Wrapped.value(price)),
                         );
                       },
                     ),
@@ -1256,13 +1315,15 @@ class _QuestionFormResult {
     required this.text,
     required this.answerType,
     required this.required,
-    required this.priceText,
+    required this.price,
   });
 
   final String text;
   final AnswerType answerType;
   final bool required;
-  final String priceText;
+
+  /// In cents, or null for a free question.
+  final int? price;
 }
 
 class _AddQuestionModal extends HookWidget {
@@ -1277,6 +1338,7 @@ class _AddQuestionModal extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final formKey = useMemoized(GlobalKey<FormState>.new);
     final textController = useTextEditingController();
     final priceController = useTextEditingController();
     final answerType = useState(AnswerType.text);
@@ -1284,57 +1346,66 @@ class _AddQuestionModal extends HookWidget {
 
     return BottomModalTemplate(
       title: l10n.ticketsAddQuestion,
-      child: Column(
-        children: [
-          TextEntry(
-            maxLines: 1,
-            label: l10n.ticketsQuestionLabel(questionIndex),
-            controller: textController,
-            onChanged: (_) {},
-          ),
-          const SizedBox(height: 8),
-          DropdownButtonFormField<AnswerType>(
-            initialValue: answerType.value,
-            decoration: InputDecoration(
-              labelText: l10n.ticketsQuestionTypeLabel,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
+      child: Form(
+        key: formKey,
+        child: Column(
+          children: [
+            TextEntry(
+              maxLines: 1,
+              label: l10n.ticketsQuestionLabel(questionIndex),
+              controller: textController,
+              noValueError: l10n.othersNoValue,
+              validator: (value) => blankNameError(l10n, value),
+              onChanged: (_) {},
             ),
-            items: _answerTypeItems(l10n),
-            onChanged: (value) {
-              if (value != null) answerType.value = value;
-            },
-          ),
-          const SizedBox(height: 8),
-          TextEntry(
-            label: l10n.ticketsPriceLabel,
-            controller: priceController,
-            keyboardType: TextInputType.number,
-            canBeEmpty: true,
-            onChanged: (_) {},
-          ),
-          SwitchRow(
-            title: l10n.ticketsQuestionRequiredLabel,
-            value: required.value,
-            onChanged: (value) => required.value = value,
-          ),
-          const SizedBox(height: 24),
-          Button(
-            text: l10n.ticketsAddQuestion,
-            onPressed: () {
-              Navigator.of(context).pop();
-              onSubmit(
-                _QuestionFormResult(
-                  text: textController.text.trim(),
-                  answerType: answerType.value,
-                  required: required.value,
-                  priceText: priceController.text,
+            const SizedBox(height: 8),
+            DropdownButtonFormField<AnswerType>(
+              initialValue: answerType.value,
+              decoration: InputDecoration(
+                labelText: l10n.ticketsQuestionTypeLabel,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
                 ),
-              );
-            },
-          ),
-        ],
+              ),
+              items: _answerTypeItems(l10n),
+              onChanged: (value) {
+                if (value != null) answerType.value = value;
+              },
+            ),
+            const SizedBox(height: 8),
+            TextEntry(
+              label: l10n.ticketsPriceLabel,
+              controller: priceController,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              canBeEmpty: true,
+              validator: (value) => questionPriceError(l10n, value),
+              onChanged: (_) {},
+            ),
+            SwitchRow(
+              title: l10n.ticketsQuestionRequiredLabel,
+              value: required.value,
+              onChanged: (value) => required.value = value,
+            ),
+            const SizedBox(height: 24),
+            Button(
+              text: l10n.ticketsAddQuestion,
+              onPressed: () {
+                if (!formKey.currentState!.validate()) return;
+                Navigator.of(context).pop();
+                onSubmit(
+                  _QuestionFormResult(
+                    text: textController.text.trim(),
+                    answerType: answerType.value,
+                    required: required.value,
+                    price: parseEurosToCents(priceController.text),
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
       ),
     );
   }

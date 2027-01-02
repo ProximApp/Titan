@@ -87,6 +87,8 @@ class TextEntry extends StatelessWidget {
         enabledBorder: UnderlineInputBorder(
           borderSide: BorderSide(color: enabledColor),
         ),
+        // Narrow fields, such as prices, would cut the message.
+        errorMaxLines: 5,
         errorBorder: UnderlineInputBorder(
           borderSide: BorderSide(color: errorColor, width: 2.0),
         ),
@@ -94,33 +96,37 @@ class TextEntry extends StatelessWidget {
           borderSide: BorderSide(color: color, width: 2.0),
         ),
       ),
-      validator: (value) {
-        if (value == null || value.isEmpty) {
-          if (canBeEmpty) {
-            return null;
-          }
-          return noValueError;
-        }
+      // Form.validate() also runs on disabled fields, whose value the user has
+      // no way to correct.
+      validator: !enabled
+          ? null
+          : (value) {
+              if (value == null || value.isEmpty) {
+                if (canBeEmpty) {
+                  return null;
+                }
+                return noValueError;
+              }
 
-        if (isInt) {
-          final intValue = int.tryParse(value);
-          if (intValue == null || (intValue < 0 && !isNegative)) {
-            return localizeWithContext.toolInvalidNumber;
-          }
-        }
+              if (isInt) {
+                final intValue = int.tryParse(value);
+                if (intValue == null || (intValue < 0 && !isNegative)) {
+                  return localizeWithContext.toolInvalidNumber;
+                }
+              }
 
-        if (isDouble) {
-          final doubleValue = double.tryParse(value.replaceAll(',', '.'));
-          if (doubleValue == null || (doubleValue < 0 && !isNegative)) {
-            return localizeWithContext.toolInvalidNumber;
-          }
-        }
+              if (isDouble) {
+                final doubleValue = double.tryParse(value.replaceAll(',', '.'));
+                if (doubleValue == null || (doubleValue < 0 && !isNegative)) {
+                  return localizeWithContext.toolInvalidNumber;
+                }
+              }
 
-        if (validator == null) {
-          return null;
-        }
-        return validator!(value);
-      },
+              if (validator == null) {
+                return null;
+              }
+              return validator!(value);
+            },
     );
   }
 }

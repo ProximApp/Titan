@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:titan/generated/openapi.swagger.dart';
 import 'package:titan/tickets/adapters/category.dart';
@@ -119,7 +120,9 @@ class TicketEventNotifier extends SingleNotifierAPI<EventAdmin> {
       () => repository.ticketsAdminEventsEventIdCategoriesCategoryIdPatch(
         eventId: event.id,
         categoryId: category.id,
-        body: category.toCategoryUpdate(),
+        body: category.toCategoryUpdate(
+          event.categories.firstWhereOrNull((c) => c.id == category.id),
+        ),
       ),
       event.copyWith(
         categories: [
@@ -170,7 +173,9 @@ class TicketEventNotifier extends SingleNotifierAPI<EventAdmin> {
       () => repository.ticketsAdminEventsEventIdQuestionsQuestionIdPatch(
         eventId: event.id,
         questionId: question.id,
-        body: question.toQuestionUpdate(),
+        body: question.toQuestionUpdate(
+          event.questions.firstWhereOrNull((q) => q.id == question.id),
+        ),
       ),
       event.copyWith(
         questions: [
