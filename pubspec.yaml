@@ -81,7 +81,7 @@ dependencies:
   material_ui: 1.14.0
   cupertino_ui: any
 dev_dependencies:
-  analyzer: ^14.6.0
+  analyzer: ^14.8.0
   args: ^2.4.2
   build_runner: ^2.9.0
   chopper_generator: ^8.4.0
